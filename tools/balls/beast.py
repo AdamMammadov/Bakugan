@@ -67,7 +67,7 @@ def paw(S, a, b, at, ang, n, gap, w, L, top, col, tip):
         k = i - (n - 1) / 2; u, v = turn(U, V - k * gap, k * .11 + .03 * np.sin(i * 2.3)); l = L * (1 - .09 * abs(k) - .035 * k); v = v + .05 * (u / l - .5)**2 * np.sign(k + .1); t = np.clip(u / l, 0, 1); ww = w * (1.10 - .30 * t); end = lambda x, m: np.maximum(np.maximum(x - m, -x), 0); dome = lambda r: np.sqrt(np.clip(1 - (v / r)**2, 0, 1)) * r
         d = np.hypot(end(u, l), v) - ww; S.put(d, top, col, bev=.012, low=.045, extra=.75 * dome(ww) + .020 * np.exp(-((t - .22) / .13)**2) + .015 * np.exp(-((t - .66) / .11)**2))
         for f in (.40, .47, .82): S.line(np.where(d < -.004, np.abs(u - f * l), 9), w=.005, deep=.007)
-        x = u - l * .93; m = .52 * w + .30 * L; c = np.clip(x / m, 0, 1); wn = ww * .82 * (1 - .60 * c); S.put(np.hypot(end(x, m), v) - wn, top + .012, np.asarray(tip, float) * (1.2 - .5 * c)[:, None] if S.tone else 0, bev=.010, low=.02, extra=.95 * dome(wn))
+        x = u - l * .93; m = .52 * w + .30 * L; c = np.clip(x / m, 0, 1); wn = ww * .84 * (1 - .40 * c); S.put(np.hypot(end(x, m), v) - wn, top + .012, np.asarray(tip, float) * (1.2 - .5 * c)[:, None] if S.tone else 0, bev=.010, low=.02, extra=.95 * dome(wn))
 def digits(q, col, tip, n=3, spread=.46, L=.34, r=.072, arch=.13, nail=.13, back=0., lap=None):
     """Long jointed toes arching out of the ankle, banded on top, each with a blunt talon; lap=(colour, glow) sheathes them in plates."""
     col = np.asarray(col, float); full = np.tile(col, (len(q), 1)) if col.ndim == 1 else col; res = [(ellipsoid(q, (0, .115, -.01), (r * 1.95, .125, r * 2.05)), full)]
