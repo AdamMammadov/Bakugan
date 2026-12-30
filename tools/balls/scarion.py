@@ -4,6 +4,8 @@ wing cases shut over its back, its great horns bent round its face, its legs dra
 wing cases swing off its back, wings of light unfold from under them and its twin horns rise.
 """
 from beast import *
+from kit import STONE
+STONE[0] = .20
 
 PEARL, SHADE, GOLD, DEEP = np.array([238, 233, 222.]), np.array([206, 200, 188.]), np.array([218, 166, 58.]), np.array([146, 102, 34.])
 UMBER, NIGHT, CYAN, SUN = np.array([72, 50, 38.]), np.array([34, 24, 20.]), np.array([112, 232, 255.]), np.array([255, 214, 110.])
@@ -142,4 +144,4 @@ def leg_moves(): return {f'leg_{k}{s}': dict(at=np.array([sx, 1, 1]) * leg(k)[1]
 MOVES = dict(head=dict(at=HEAD, fold=HEAD - [0, .02, .62]), case_l=dict(at=OPEN, fold=H0, turn=(1, YAW)), case_r=dict(at=OPEN * F, fold=H0 * F, turn=(1, -YAW)), wing_l=dict(at=W0, fold=(.20, .36, -.22), turn=(1, 1.35)), wing_r=dict(at=W0 * F, fold=(-.20, .36, -.22), turn=(1, -1.35)),
     horn_l=dict(at=HORN, fold=(.22, .36, .20), turn=(0, -1.1)), horn_r=dict(at=HORN * F, fold=(-.22, .36, .20), turn=(0, -1.1)), **leg_moves())
 LIFT = 1.24 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.18, rough=.34)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.16, rough=.40)

@@ -5,6 +5,8 @@ the head comes out under its bone shield, the two halves of the shell swing up o
 out behind.
 """
 from beast import *
+from kit import SCRATCH, STONE
+SCRATCH[0] = .05; STONE[0] = .75
 
 SAND, HIDE, DARK = np.array([204, 170, 122.]), np.array([84, 60, 46.]), np.array([52, 38, 32.])
 RUST, BONE, STONE = np.array([134, 78, 50.]), np.array([232, 226, 212.]), np.array([134, 132, 126.])
@@ -53,29 +55,34 @@ def plates(S, x, y, z, opened, parted=False):
 def shell(S, x, y, z, N, p, M, lon, lat, a, b, bw, parted):
     """The shell: great sand-coloured plates fitted together, cracked, crystals growing out of them."""
     grown = [c for c in CROWN if c[0][0] or not parted]; tone = S.tone; up = lat > .045; ax = np.abs(x); cz = np.arctan2(-z, y); S.rocks(p * [1, 1, 1], grain(.40, 47), .108, rock(p) if tone else 0, up, bev=.045, low=.05, rough=.010, gap=.011)
-    e, i = grain(.17, 41).at(p); S.line(e / (step(-.3, .2, bumps(p, 4)) + .02), w=.006, deep=.008, mask=up)
+    e, i = grain(.17, 41).at(p, True); S.line(e / (step(-.3, .2, bumps(p, 4)) + .02), w=.006, deep=.008, mask=up)
     S.line(x, w=.014, deep=.03, mask=up); S.put(np.maximum(np.abs(np.hypot(a + .12, b - .34) - .50) - .030, .045 - lat), .124, rock(p, SAND * .92) if tone else 0, bev=.028, low=.03)
     for at, r, h in grown: S.put(np.arccos(np.clip(M @ (np.array(at) / np.linalg.norm(at)), -1, 1)) - r * 1.35, .118, RUST * .9, bev=.02, low=.03, mask=up)
     for i, (at, r, h) in enumerate(grown): S.crystal(M, at, r, h, .122, AMB, HONEY, spin=i * .7)
     for pts in ([(.67, .45, .55), (.74, .53, .36), (.77, .60, .12)],): d, t = rope(M, pts); S.tube(np.where(t < .995, d, 9), .070 * (1 - .9 * t**1.3), .120, BONE if tone else 0, high=1.5)
 
 def face(S, x, y, z, N, M, lon, lat, p):
-    """The head in its ring, chin down: a sand-coloured helmet with a great nose horn, dark cheeks, amber eyes."""
-    tone = S.tone; W = np.abs(lon) * np.cos(lat); U = lon * np.cos(lat); H = lat - .12; near = z > .1; r = np.hypot(U / 1.02, H)
+    """The head in its ring, chin down on its chest: a fan of bone behind it, long brow horns laid back over the fan, a hooked beak."""
+    tone = S.tone; W = np.abs(lon) * np.cos(lat); U = lon * np.cos(lat); H = lat - .12; near = z > .1; r = np.hypot(U / 1.02, H); at_ = lambda u, h: (np.sin(u / np.cos(h + .12)) * np.cos(h + .12), np.sin(h + .12), np.cos(u / np.cos(h + .12)) * np.cos(h + .12))
     S.put(np.where(near, r - .500, 9), .134, RUST, bev=.04, low=.06); S.line(np.where(near, r - .462, 9)); S.put(np.where(near, r - .430, 9), .058, DARK * .8, bev=.02)
-    # jaw and cheeks
-    f = poly(W, H, [(0, -.40), (.17, -.38), (.30, -.24), (.37, -.02), (.30, .10), (0, .10)]); S.put(f, .100, HIDE * .92, bev=.09, low=.05, mask=near); e, i = grain(.075, 43).at(p); S.line(e, w=.005, deep=.006, mask=near & (f < -.02))
-    S.put(poly(W, H, [(0, -.30), (.10, -.30), (.20, -.22), (.24, -.12), (.12, -.17), (0, -.18)]), .112, DARK * .7, bev=.01, low=.01, mask=near)
-    for u, h, s in ((.055, -.225, .9), (.135, -.205, 1.1), (.205, -.150, .9)): S.put(np.hypot((W - u) / (.026 * s), (H - h) / (.050 * s)) * .03 - .03, .130, BONE, bev=.02, low=.025, mask=near)
-    # helmet
-    c = poly(W, H, [(0, -.16), (.10, -.15), (.18, -.08), (.23, .0), (.38, .04), (.42, .16), (.36, .30), (.20, .40), (0, .42)]); mz = np.clip(1 - (W / .20)**2, 0, 1) * step(.30, -.10, H); S.put(c, .150, rock(p) if tone else 0, bev=.07, low=.07, extra=.050 * mz, mask=near); m = near & (c < -.02); e, i = grain(.15, 41).at(p); S.line(e, w=.005, deep=.008, mask=m)
-    S.line(W - .15 - .3 * np.maximum(H - .05, 0), w=.008, deep=.014, mask=m & (H > .02)); S.dye(near & (np.hypot(W - .075, H + .105) < .020), DARK * .6)
-    # eyes
-    S.put(poly(W, H, [(.155, -.030), (.20, .025), (.325, .055), (.330, -.005), (.25, -.060), (.18, -.065)]), .172, DARK * .6, bev=.012, low=.02, mask=near); S.put(poly(W, H, [(.180, -.030), (.215, .008), (.305, .034), (.308, .004), (.245, -.040), (.195, -.045)]), .180, HONEY, bev=.012, low=.01, glow=AMB * .9, mask=near)
-    S.put(poly(W, H, [(.13, .015), (.20, .050), (.36, .085), (.40, .14), (.26, .15), (.14, .085)]), .200, rock(p, SAND * 1.05) if tone else 0, bev=.03, low=.04, mask=near)
-    # horns: one tall on the nose, a pair over the brow, a small one behind each eye
-    for i, (u, h, r0, hh) in enumerate(((0, .02, .085, .185), (.125, .22, .062, .150), (.30, .20, .050, .110), (0, .235, .050, .085))):
-        d = np.hypot(W - u, (H - h)) ; k = np.clip(1 - d / r0, 0, 1); S.put(d - r0 * 1.22, .200, RUST * .9, bev=.02, low=.03, mask=near); S.put(d - r0, .190, (BONE * (.72 + .30 * k)[:, None]) if tone else 0, bev=.004, low=.006, extra=hh * k**.80, mask=near)
+    horn = lambda t, k=26: (BONE * (.70 + .32 * step(0, .35, t)) [:, None] * (1 - .20 * step(.45, 1, np.sin(t * k + bumps(p, 9))) * step(.75, .2, t))[:, None]) if tone else 0
+    # the fan: ribs run out to its edge, each ending in a stud of horn, no two alike
+    h_ = H + .05; ang = np.arctan2(W, h_); rr = np.hypot(W, h_); S.put(np.maximum(rr - .425 - .016 * np.cos(ang * 7.4), ang - 2.0), .112, rock(p, SAND * .96) if tone else 0, bev=.05, low=.05, extra=.030 * step(.18, .40, rr), mask=near)
+    S.line(np.abs((ang * 7.4 / np.pi / 2 + .5) % 1 - .5) * rr * .85, w=.006, deep=.012, mask=near & (rr > .23) & (rr < .405) & (ang < 1.9)); e, i = grain(.12, 45).at(p, True); S.line(e, w=.004, deep=.006, mask=near & (rr < .41) & (ang < 1.95) & (bumps(p, 5) > 0))
+    for a_, l, w in ((0, .070, .034), (.85, .088, .040), (1.70, .062, .033)): u, v = np.sin(a_), np.cos(a_); d, t = rope(M, [at_(u * .385, v * .385 - .05), at_(u * (.385 + l * .6), v * (.385 + l * .6) - .05), at_(u * (.385 + l * 1.2), v * (.385 + l * 1.2) - .05)]); S.tube(np.where(near & (t < .995), d, 9), w * (1 - .60 * t), .148, horn(t, 14), high=1.3)
+    # the skull: dark hide, broad at the brow, narrow at the beak, a plate of stone down its nose
+    f = poly(W, H, [(0, -.38), (.09, -.36), (.15, -.26), (.23, -.17), (.285, -.06), (.27, .06), (.18, .14), (0, .16)]); snout = np.sqrt(np.clip(1 - (W / .21)**2, 0, 1)) * step(.14, -.16, H); S.put(f, .150, HIDE * .95, bev=.08, low=.06, extra=.055 * snout, mask=near); e, i = grain(.060, 43).at(p, True); S.line(e, w=.004, deep=.006, mask=near & (f < -.02))
+    c = poly(W, H, [(0, -.215), (.075, -.195), (.120, -.10), (.170, -.035), (.255, .02), (.25, .08), (.16, .155), (0, .175)]); S.put(c, .176, rock(p, SAND * 1.02) if tone else 0, bev=.05, low=.05, extra=.060 * snout + .012 * bumps(p, 13), mask=near); e, i = grain(.10, 41).at(p, True); S.line(e, w=.004, deep=.007, mask=near & (c < -.015))
+    # the beak: dark horn worn pale along its edge, hooked over the lower jaw; the line of the mouth runs back to the cheek
+    k = poly(W, H, [(0, -.405), (.038, -.396), (.098, -.330), (.138, -.250), (.112, -.180), (.055, -.190), (0, -.205)]); S.put(k, .178, (np.array([128., 104, 82]) * (.66 + .55 * step(-.045, -.004, k) + .08 * bumps(p, 22) + .10 * np.sin(W * 170 + 3 * bumps(p, 8)) * step(-.40, -.22, H))[:, None]) if tone else 0, bev=.05, low=.04, extra=.075 * np.sqrt(np.clip(1 - (W / .145)**2, 0, 1)), mask=near)
+    d, t = rope(M, [at_(.105, -.322), at_(.155, -.240), at_(.210, -.185), at_(.235, -.130)]); S.line(np.where(near, d, 9), w=.013, deep=.030); S.dye(near & (np.hypot((W - .052) / 1.5, H + .225 - .4 * (W - .052)) < .011), DARK * .4)
+    for q, w in (([(.215, -.085), (.300, -.105), (.385, -.165)], .042), ([(.165, -.250), (.190, -.300), (.178, -.352)], .021)): d, t = rope(M, [at_(*o) for o in q]); S.tube(np.where(near & (t < .995), d, 9), w * (1 - .62 * t), .172, horn(t, 16), high=1.35)   # (a cheek horn, a tusk at the corner of the mouth)
+    # eyes: small, deep under the brow
+    S.put(poly(W, H, [(.108, -.085), (.135, -.025), (.215, .008), (.235, -.040), (.185, -.090)]), .186, DARK * .5, bev=.014, low=.03, mask=near); S.put(poly(W, H, [(.135, -.068), (.152, -.036), (.208, -.014), (.212, -.040), (.178, -.070)]), .182, HONEY, bev=.014, low=.01, glow=AMB * .9, mask=near); S.dye(near & (np.hypot((W - .176) / .45, H + .044) < .024), DARK * .3)
+    S.put(poly(W, H, [(.085, -.040), (.130, .000), (.225, .035), (.285, .030), (.265, .085), (.150, .080), (.085, .030)]), .214, rock(p, SAND * .98) if tone else 0, bev=.035, low=.05, mask=near)
+    # the brow horns, ringed at the root, laid back over the fan; a stub of a horn on the nose
+    d, t = rope(M, [at_(.125, .045), at_(.150, .170), at_(.215, .300), at_(.330, .405)]); S.tube(np.where(near & (t < .995), d, 9), .062 * (1 - .66 * t**1.2), .200, horn(t), high=1.5)
+    d = np.hypot(W, H + .115); k = np.clip(1 - d / .058, 0, 1); S.put(d - .066, .232, RUST * .8, bev=.02, low=.02, mask=near); S.put(d - .055, .236, (BONE * (.72 + .28 * k)[:, None]) if tone else 0, bev=.01, low=.008, extra=.115 * k**.62, mask=near)
 
 # ---- the pieces of the open form
 HEAD = np.array([0, .10, 1.16])
@@ -133,4 +140,4 @@ F = np.array([-1, 1, 1])
 MOVES = dict(head=dict(at=HEAD, fold=HEAD - [0, .02, .62]), shell_l=dict(at=HINGE, fold=HINGE, turn=(2, -LEAN)), shell_r=dict(at=HINGE * F, fold=HINGE * F, turn=(2, LEAN)), tail=dict(at=(0, -.2, -.8), fold=(0, .10, .50)),
     **{f'leg_{k}{s}': dict(at=(sx * .58, -.52, sz * .50), fold=(sx * .30, -.06, sz * .28)) for k, sz in (('f', 1), ('b', -1)) for s, sx in (('l', 1), ('r', -1))})
 LIFT = 1.24 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.04, rough=.62)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.02, rough=.80)

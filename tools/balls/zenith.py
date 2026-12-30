@@ -5,6 +5,8 @@ mask. Open: the plates turn out one after another like the petals of a flower, a
 its back, four high-kneed legs lift it and two broad digging arms are raised before it.
 """
 from beast import *
+from kit import STONE
+STONE[0] = .26
 
 COAT, DARK, AMBER, PEARL = np.array([84, 50, 28.]), np.array([40, 24, 16.]), np.array([226, 150, 54.]), np.array([234, 226, 208.])
 BONE, NIGHT, CYAN, ICE = np.array([224, 212, 180.]), np.array([24, 16, 12.]), np.array([96, 226, 255.]), np.array([206, 250, 255.])
@@ -149,4 +151,4 @@ for s, nm in ((1, 'l'), (-1, 'r')):
     for k in range(3): MOVES[f'petal_{k}{nm}'] = dict(at=OPEN[k] * X, fold=H0[k] * X, turn=(2, ANG[k] * s))
     for k in range(2): MOVES[f'leg_{k}{nm}'] = dict(at=leg(k)[1] * X, fold=leg(k)[1] * X * [.30, .5, .30])
 LIFT = 1.24 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.12, rough=.36)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.10, rough=.42)

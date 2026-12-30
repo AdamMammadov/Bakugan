@@ -5,6 +5,8 @@ frill spread round its head, trident in hand, its tail curling up behind with a 
 """
 from tidevane import *
 from tidevane import INK, armpart, sea
+from kit import STONE
+STONE[0] = .46
 
 IVORY, GLASS = np.array([232, 224, 206.]), np.array([30, 128, 214.])
 R0 = .90; TALL = .40
@@ -113,4 +115,4 @@ def open_parts(faces=40000):
         P('tail', tail, tuple(lo), tuple(hi), .013, 20000, 'tail')]
 MOVES = dict(head=dict(at=HEAD, fold=HEAD - [0, 1.02, .62]), arm_l=dict(at=SH, fold=(.34, .26, .0)), arm_r=dict(at=SH * [-1, 1, 1], fold=(.12, .42, -.72)), tail=dict(at=(0, -.95, 0), fold=(0, -.50, 0)))
 LIFT = 1.27 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.05, rough=.54)

@@ -5,6 +5,8 @@ side. Open: a giant on four pillars, its shields pushed out on shafts of crystal
 its tail ending in a burst of crystals.
 """
 from beast import *
+from kit import SCRATCH, STONE
+SCRATCH[0] = .05; STONE[0] = 1.
 
 BAS, DEEP, GRAN = np.array([66, 58, 55.]), np.array([34, 29, 28.]), np.array([176, 152, 120.])
 LIT, AMB, HONEY = np.array([255, 168, 52.]), np.array([240, 134, 20.]), np.array([255, 214, 104.])
@@ -124,4 +126,4 @@ F = np.array([-1, 1, 1]); SHIELD = np.array([R0 + OUT, .02, 0])
 MOVES = dict(crown=dict(at=(0, 0, 0), fold=(0, -.20, .04)), head=dict(at=HEAD, fold=HEAD - [0, .06, .66]), shield_l=dict(at=SHIELD, fold=(R0, .02, 0), turn=(2, TIP)), shield_r=dict(at=SHIELD * F, fold=(-R0, .02, 0), turn=(2, -TIP)), tail=dict(at=(0, -.18, -.78), fold=(0, .06, .56)),
     **{f'leg_{k}{s}': dict(at=(sx * .62, -.52, sz * .56), fold=(sx * .28, -.02, sz * .26)) for k, sz in (('f', 1), ('b', -1)) for s, sx in (('l', 1), ('r', -1))})
 LIFT = 1.24 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.06, rough=.52)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.03, rough=.80)

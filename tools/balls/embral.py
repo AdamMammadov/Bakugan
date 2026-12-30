@@ -4,6 +4,8 @@ black gauntlets cracked with lava in front, its wings folded down both sides and
 Open: the ball stands on two broad legs, head up on its neck, wings spread, tail alight behind it.
 """
 from beast import *
+from kit import STONE
+STONE[0] = .42   # (hide and old horn have a grain too)
 from plates import feather, rope
 
 RED, DARK, SKIN = np.array([176, 26, 26.]), np.array([112, 16, 22.]), np.array([128, 16, 48.])
@@ -168,4 +170,4 @@ def open_parts(faces=40000):
 MOVES = dict(head=dict(at=HEAD, fold=HEAD - [0, .78, .52]), wing_l=dict(at=ROOT, fold=(.40, .40, -.30), turn=(1, 1.25)), wing_r=dict(at=ROOT * [-1, 1, 1], fold=(-.40, .40, -.30), turn=(1, -1.25)),
     arm_l=dict(at=(.70, .46, .44), fold=(.30, .20, .02)), arm_r=dict(at=(-.70, .46, .44), fold=(-.30, .20, .02)), leg_l=dict(at=(.56, -.52, .20), fold=(.30, -.05, .05)), leg_r=dict(at=(-.56, -.52, .20), fold=(-.30, -.05, .05)), tail=dict(at=(0, -.28, -.78), fold=(-.15, .20, .55)))
 LIFT = 1.26 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.05, rough=.58)

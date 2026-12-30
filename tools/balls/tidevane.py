@@ -5,6 +5,8 @@ webbed feet, crested head up, the fins spread flat and wide, the trident upright
 """
 from beast import *
 from plates import feather, rope
+from kit import STONE
+STONE[0] = .36
 
 NAVY, DEEP, SEA = np.array([22, 44, 116.]), np.array([12, 24, 70.]), np.array([26, 92, 158.])
 STEEL, IRON = np.array([118, 146, 182.]), np.array([62, 82, 116.])
@@ -167,4 +169,4 @@ def open_parts(faces=40000):
 MOVES = dict(head=dict(at=HEAD, fold=HEAD - [0, .80, .46]), fin_l=dict(at=ROOT, fold=(.38, .36, -.28), turn=(1, 1.25)), fin_r=dict(at=ROOT * [-1, 1, 1], fold=(-.38, .36, -.28), turn=(1, -1.25)),
     arm_l=dict(at=SH, fold=(.36, .30, .02)), arm_r=dict(at=SH * [-1, 1, 1], fold=(.10, .42, -.70)), leg_l=dict(at=(.52, -.54, .16), fold=(.28, -.06, .02)), leg_r=dict(at=(-.52, -.54, .16), fold=(-.28, -.06, .02)), tail=dict(at=(0, -.32, -.76), fold=(0, .22, .50)))
 LIFT = 1.26 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.06, rough=.50)

@@ -5,7 +5,8 @@ chest. Open: a heavy beast on two legs, four wings, craters on its shoulders, a 
 """
 from embral import *
 from embral import flame, lava, skin
-from kit import PLAIN
+from kit import PLAIN, STONE
+STONE[0] = .60
 
 OBS, CRUST, WHITE = np.array([40, 34, 38.]), np.array([24, 18, 20.]), np.array([255, 226, 140.])
 R0 = .90
@@ -146,4 +147,4 @@ F = np.array([-1, 1, 1])
 MOVES = dict(head=dict(at=HEAD, fold=HEAD - [0, .78, .52]), wing_l=dict(at=R1, fold=(.40, .42, -.30), turn=(1, 1.25)), wing_r=dict(at=R1 * F, fold=(-.40, .42, -.30), turn=(1, -1.25)), small_l=dict(at=R2, fold=(.42, .10, -.24), turn=(1, 1.15)), small_r=dict(at=R2 * F, fold=(-.42, .10, -.24), turn=(1, -1.15)),
     arm_l=dict(at=SH, fold=(.28, .16, .0)), arm_r=dict(at=SH * F, fold=(-.28, .16, .0)), leg_l=dict(at=(.56, -.54, .16), fold=(.28, -.06, .02)), leg_r=dict(at=(-.56, -.54, .16), fold=(-.28, -.06, .02)), tail=dict(at=(0, -.32, -.78), fold=(.20, .16, .62)))
 LIFT = 1.26 - .944
-if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT)
+if __name__ == '__main__': run(closed_parts, open_parts, MOVES, LIFT, metal=.05, rough=.54)

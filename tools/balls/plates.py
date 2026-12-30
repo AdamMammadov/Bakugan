@@ -48,7 +48,7 @@ class Sheet:
             done |= m
     def rocks(s, p, grain, top, col, mask, bev=.05, low=.05, rough=.012, seam=None, power=.9, gap=.010):
         """Broken plates fitted together, each a little higher or lower than the next; the seams may glow."""
-        d, i = grain.at(p); h = np.sin(i * 12.9898) * 43758.5453; h = h - np.floor(h); e = np.clip((d - gap) / bev, 0, 1); t = top + .022 * (h - .5)
+        d, i = grain.at(p, True); h = np.sin(i * 12.9898) * 43758.5453; h = h - np.floor(h); e = np.clip((d - gap) / bev, 0, 1); t = top + .022 * (h - .5)
         s.h = np.where(mask, np.maximum(t - low * (1 - np.sqrt(1 - (1 - e)**2)), t - low - .012) + rough * bumps(p, 11) * e, s.h)
         if s.tone:
             c = np.asarray(col, float) * (.82 + .36 * h + .10 * bumps(p, 17))[:, None]; q = (1 - step(gap * .3, gap * 1.3, d))[:, None]
@@ -96,10 +96,12 @@ class Grain:
         from scipy.spatial import cKDTree
         r = np.random.default_rng(seed); n = int(np.ceil(reach / size)); g = np.stack(np.meshgrid(*[np.arange(-n, n + 1)] * 3, indexing='ij'), -1).reshape(-1, 3)
         s.S = (g + r.uniform(-.42, .42, g.shape)) * size; s.S = s.S[np.linalg.norm(s.S, axis=1) < reach]; s.tree = cKDTree(s.S); s.size, s.bend = size, bend
-    def at(s, p):
+    def at(s, p, flat=False):
+        """How far each point is from the edge of its cell, and which cell. flat: measured along the ball's surface, so a seam that
+        runs nearly level with it does not smear out wide."""
         q = p + s.bend * s.size * np.stack([bumps(p, 2.6 / s.size), bumps(p[:, [1, 2, 0]], 2.3 / s.size), bumps(p[:, [2, 0, 1]], 2.9 / s.size)], 1)
         _, i = s.tree.query(q, k=3); a = s.S[i[:, 0]]; d = np.full(len(p), 9.)
-        for k in (1, 2): b = s.S[i[:, k]]; d = np.minimum(d, (((a + b) / 2 - q) * unit(b - a)).sum(1))
+        for k in (1, 2): b = s.S[i[:, k]]; g = unit(b - a); e = (((a + b) / 2 - q) * g).sum(1); d = np.minimum(d, e / np.maximum(np.sqrt(np.clip(1 - (g * unit(p)).sum(1)**2, 0, 1)), .16) if flat else e)
         return np.maximum(d, 0), i[:, 0]
     def dots(s, p, r):
         """Round spots of uneven size strewn about: 1 inside one."""

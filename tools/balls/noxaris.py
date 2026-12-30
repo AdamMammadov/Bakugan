@@ -8,7 +8,8 @@ from beast import *
 
 STEEL, IRON, SILVER, VIOLET = np.array([58, 56, 70.]), np.array([34, 32, 42.]), np.array([186, 188, 202.]), np.array([88, 42, 122.])
 DEEP, NIGHT, ROSE, HORNY = np.array([48, 24, 72.]), np.array([14, 12, 20.]), np.array([255, 70, 205.]), np.array([92, 80, 92.])
-from kit import SCRATCH
+from kit import SCRATCH, STONE
+STONE[0] = .34
 SCRATCH[0] = .07; R0 = .90; GROUND = -1.50
 def side(a, b, s=1): r = max(np.hypot(a, b), 1e-6); return (s * np.cos(r), b / r * np.sin(r), a / r * np.sin(r))
 def at_(lon, lat): return (np.sin(lon) * np.cos(lat), np.sin(lat), np.cos(lon) * np.cos(lat))

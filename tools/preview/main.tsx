@@ -65,6 +65,17 @@ function showSides(scene: THREE.Object3D) {
 
 function Model() {
   const { scene } = useGLTF(`/models/${model}`)
+  useMemo(() => {
+    if (q.get('faces') === '1') showSides(scene)
+    scene.traverse((o) => {
+      const u = o.userData
+      if (u.openOnly || u.openSwap) o.visible = open
+      if (u.closedOnly || u.closedSwap) o.visible = !open
+      if (open && u.openPos) o.position.add(new THREE.Vector3(...u.openPos))
+      if (open && u.openRot) o.rotation.set(o.rotation.x + u.openRot[0], o.rotation.y + u.openRot[1], o.rotation.z + u.openRot[2])
+      for (const [name, x, y, z] of pose) if (o.name === name) o.rotation.set(Number(x), Number(y), Number(z))
+    })
+  }, [scene])
   const stand = useMemo(() => {
     if (!studio) return null
     scene.traverse((o) => {
@@ -76,7 +87,11 @@ function Model() {
         m.visible = false
     })
     scene.updateMatrixWorld(true)
-    const box = new THREE.Box3().setFromObject(scene)
+    // only what is shown is measured: a ball's other form (open or closed) must not push it off the ground
+    const box = new THREE.Box3()
+    scene.traverseVisible((o) => {
+      if ((o as THREE.Mesh).isMesh) box.expandByObject(o)
+    })
     const c = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
     // a soft shadow on the ground under it: a dark round patch fading out, as wide and long as the model
@@ -94,17 +109,6 @@ function Model() {
       shadow: new THREE.CanvasTexture(canvas),
       size: [size.x * 1.25, size.z * 1.15] as const,
     }
-  }, [scene])
-  useMemo(() => {
-    if (q.get('faces') === '1') showSides(scene)
-    scene.traverse((o) => {
-      const u = o.userData
-      if (u.openOnly || u.openSwap) o.visible = open
-      if (u.closedOnly || u.closedSwap) o.visible = !open
-      if (open && u.openPos) o.position.add(new THREE.Vector3(...u.openPos))
-      if (open && u.openRot) o.rotation.set(o.rotation.x + u.openRot[0], o.rotation.y + u.openRot[1], o.rotation.z + u.openRot[2])
-      for (const [name, x, y, z] of pose) if (o.name === name) o.rotation.set(Number(x), Number(y), Number(z))
-    })
   }, [scene])
   if (stand)
     return (

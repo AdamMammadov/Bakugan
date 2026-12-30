@@ -154,13 +154,24 @@ def normals(V, F, sharp=60):
 
 
 SCRATCH = [.17]  # how strongly scratches show (none on feathers)
+STONE = [0.]     # how much everything is cut from coarse stone: grain of light and dark, little pits (0: none)
+def speck(p, f, k=0):
+    """Noise as coarse stone has it, not in waves: -1 to 1, its grains 1/f across."""
+    q = p * f + 57.3 * (k + 1); i = np.floor(q).astype(np.int64); t = q - i; t = t * t * (3 - 2 * t); out = 0
+    for c in range(8):
+        o = np.array([c & 1, c >> 1 & 1, c >> 2 & 1]); j = i + o; h = (j[:, 0] * 73856093 ^ j[:, 1] * 19349663 ^ j[:, 2] * 83492791 ^ k * 2654435) & 0x7fffffff; h = (h ^ h >> 13) * 1274126177 & 0x7fffffff; out = out + ((h ^ h >> 16) & 0xffff) / 32767.5 * np.prod(np.where(o, t, 1 - t), 1)
+    return out - 1
 def worn(p, n):
     """What use does to a thing: uneven tone, grime, fine scratches. Gives the tone, how scratched, and a push for the normal."""
     w = lambda f, a, b, c: np.sin(p[:, 0] * f + a + 1.7 * np.sin(p[:, 1] * f * .63 + b)) * np.sin(p[:, 1] * f * 1.07 + b + 1.5 * np.sin(p[:, 2] * f * .71 + c)) + np.sin(p[:, 2] * f * .93 + c + 1.3 * np.sin(p[:, 0] * f * .81 + a))
     big, mid, fine = w(4.3, .4, 1.9, 3.1) / 2, w(13., 2.2, .7, 5.3) / 2, w(47., 1.1, 4.2, 2.6) / 2; tone = 1 + .055 * big + .045 * mid + .030 * fine; grime = step(.25, .9, big * .5 + mid * .6) * .10; scr = np.zeros(len(p))
     for k, (dx, dy, dz) in enumerate(((.8, .55, .24), (-.35, .87, .34), (.20, -.42, .88), (.66, -.30, -.69))):  # long thin strokes, here and there
         a = p[:, 0] * dx + p[:, 1] * dy + p[:, 2] * dz; b = p[:, 0] * dy - p[:, 1] * dx + p[:, 2] * .3; s = np.abs((a * 9.7 + .35 * np.sin(b * 2.1 + k)) % 1 - .5) * 2; here = step(.72, .95, np.sin(b * 6.3 + 5.1 * np.floor(a * 9.7 + .35 * np.sin(b * 2.1 + k)) + k * 2)); scr = np.maximum(scr, (1 - step(.010, .045, s)) * here)
-    return tone * (1 - grime), scr, np.stack([mid * .5 + fine, w(43., 3.3, .2, 1.4) / 2, w(39., 5., 2.4, .3) / 2], 1) * .035
+    push = np.stack([mid * .5 + fine, w(43., 3.3, .2, 1.4) / 2, w(39., 5., 2.4, .3) / 2], 1) * .035
+    if STONE[0]:
+        a, b, c = speck(p, 9), speck(p, 30, 1), speck(p, 72, 2); pit = step(.30, .62, .6 * speck(p, 44, 3) + .5 * b); k = STONE[0]
+        tone = tone * (1 + k * (.20 * a + .17 * b + .20 * c)) * (1 - .34 * k * pit); push = push + k * (.10 * np.stack([speck(p, 60, 4), speck(p, 60, 5), speck(p, 60, 6)], 1) + .09 * np.stack([speck(p, 24, 7), speck(p, 24, 8), speck(p, 24, 9)], 1))
+    return tone * (1 - grime), scr, push
 
 
 def shade(a):

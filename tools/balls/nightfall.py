@@ -8,8 +8,9 @@ python3 tools/balls/nightfall.py out.glb [picture size] [closed|open|both]
 """
 import sys
 import numpy as np
-from kit import Part, box, box2, build, chain, curve, ellipsoid, melt, mix, poly, slab, sphere, step, turn, write
+from kit import STONE, Part, box, box2, build, chain, curve, ellipsoid, melt, mix, poly, slab, sphere, step, turn, write
 from plates import body, feather
+STONE[0] = .30
 
 PUR, DEEP, BLK = np.array([108, 48, 142.]), np.array([72, 32, 98.]), np.array([27, 26, 34.])
 SIL, GUN = np.array([203, 205, 217.]), np.array([60, 60, 74.])
