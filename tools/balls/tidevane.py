@@ -149,7 +149,7 @@ def leg(p):
     q = p - FOOT; u, w = turn(q[:, 2], q[:, 0], .34); f = np.c_[w, q[:, 1], u]; c, g = sea(p); th = ellipsoid(p, (.52, -.54, .16), (.25, .34, .30)); sh = limb(p, [(.54, -.74, .28), (.57, -.96, .18), FOOT + [0, .12, 0]], (.155, .118, .110))[0]; kn = np.maximum(ellipsoid(p, (.545, -.68, .36), (.165, .180, .125)), .30 - p[:, 2]); kc = np.tile(STEEL, (len(p), 1)); m = np.abs(p[:, 1] + .68 + .06 * np.sin(p[:, 0] * 18)) < .010; kc[m] = TIDE
     y = q[:, 1]; r = np.hypot(q[:, 0], q[:, 2] + .02); gr = np.maximum(r - .140, np.abs(y - .22) - .044) - .006; web = np.maximum(np.maximum(np.abs(q[:, 1] - .030) - .022, np.hypot(f[:, 0], f[:, 2]) - .335), .55 * np.abs(f[:, 0]) - f[:, 2] * .62)
     calf = fan(p, FOOT + [.04, .30, -.05], (.25, .1, -.9), (0, 1, 0), np.array([-.3, .2, .7]), np.array([.22, .32, .30]), INK, STEEL, .008, .012, .2)
-    return [(th, c, g), (sh, c, g), (kn, kc, np.where(m, .5, 0)), (gr, GOLD), (web * .9, SEA), calf] + [(d * .9, k) for d, k in toes(f, NAVY * 1.2, GOLD, 3, .50, 1.10)]
+    return [(th, c, g), (sh, c, g), (kn, kc, np.where(m, .5, 0)), (gr, GOLD), (web * .9, SEA), calf] + digits(f, scaly(p, NAVY * 1.3, .04), GOLD, 4, .33, .30, .046, .080, .060)
 TAIL = [(0, -.32, -.76), (0, -.62, -1.10), (0, -.98, -1.34), (0, -1.10, -1.72), (0, -.90, -2.02)]
 def tail(p):
     c = curve(TAIL, 9); d, t = chain(p, c, thick(len(c), .225, .185, .140, .095, .055)); col, g = sea(p); m = np.c_[np.abs(p[:, 0]), p[:, 1], p[:, 2]]; res = [(d, col, g)]

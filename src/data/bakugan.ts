@@ -358,39 +358,35 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // the game's own Terra Bakugan, from the owner's own model: a low, heavy beast on four legs under a shell of rock
   // plates, a ridge of amber crystals on its back and on its tail's maul, a horned head with a bone shield behind
   // it. Given one closed skin (so nothing of its inside shows), its crystals and eyes glow, skinned and inked. Long
-  // and low, so it is given its whole length. Its ball is the owner's own two models: closed, the shell of rock plates
-  // with the head curled in its ring; open, the ball standing on its four legs, its head out, its rear plate up on its
-  // springs and its tail out behind (the closed one gives way to it as the ball opens). Both given one closed skin and
-  // amber crystals that glow
+  // and low, so it is given its whole length. Its ball is drawn in code
+  // (tools/balls/cragmaul.py): closed, a shell of sand-coloured rock with the bone-crested head sunk in its ring; as it
+  // opens, the shell parts in two halves, the crystals stand up from under it, the head, legs and maul tail come out
   cragmaul: { ball: 'models/cragmaul/ball.glb', monster: 'models/cragmaul/monster.glb', scale: 1.45, length: 2.5, stage: 0.92 },
   // the game's own Ventus Bakugan, from the owner's own model: a great green bird with a pale breast, a crest of jade
   // plumes, wide wings and a fan of tail feathers. Its eyes, which sat dark under its brow, are painted glowing cyan
   // as in the owner's picture, and the leaf-shaped gem in its breast glows. Given one closed skin, cut into its head,
   // wings, tail fan and feet, skinned and inked (inkThin for the thin feathers). It hovers, its wings spread, so it is
-  // given their whole span. Its ball is the owner's own two models, each given one closed skin: closed, a ball of
-  // green feather plates with the eagle's head on its front (its pale V crest made to glow and its eyes glowing in
-  // the owner's own almond sockets beside the beak, its beak the bronze-grey of the owner's picture); as it opens, the open model (Aeryx crouched on its talons, wings raised, its
-  // eyes aglow) takes its place at the same size, half way through
+  // given their whole span. Its ball is drawn in code (tools/balls/aeryx.py): closed, an eagle
+  // asleep with its wings drawn round it, its hooked beak on its breast; as it opens, the wings go up feather by
+  // feather, the head rises on its neck, the tail fans out and it stands on its talons
   aeryx: { ball: 'models/aeryx/ball.glb', monster: 'models/aeryx/monster.glb', fly: true, scale: 1.3, length: 2.2 },
   // the game's own Haos Bakugan, from the owner's own model: a great beetle of light on six armoured legs, pearl and
   // gold armour, a twin pair of long curved horns arching forward from its shield (the owner modelled one; its twin,
   // which broke off in the owner's tool, is the same horn mirrored to the other side, both turned a little outward so
   // they stand side by side), a short gold horn on its head and cyan eyes that glow. Given one closed skin, cut into
-  // its head and front and back legs (the middle pair stay with the body), skinned and inked. Its ball is the owner's
-  // own two models, each given one closed skin: closed, a ball of pearl and gold plates with the beetle's face on its
-  // front (the short gold horn between round cyan eyes, two more eyes above); as it opens, the open model (the ball
-  // body on six legs, its two great horns spread wide, its eyes aglow) takes its place at the same size, half way
+  // its head and front and back legs (the middle pair stay with the body), skinned and inked. Its ball is
+  // drawn in code (tools/balls/scarion.py): closed, a scarab rolled up under its wing cases; as it opens, the cases
+  // swing off its back, veined wings unfold from under them, its twin horns rise and it stands on six jointed legs
   scarion: { ball: 'models/scarion/ball.glb', monster: 'models/scarion/monster.glb', scale: 1.35, length: 2.3, stage: 0.95 },
   // the game's own Darkus Bakugan, from the owner's own model: a centaur knight of the eclipse in violet and black
   // armour, a ring of dark spikes behind its horned helmet, a crescent-bladed staff and a round shield. The knob on its
   // halo, which floated loose in the owner's tool, is joined back onto the ring, and the thin horn on its helmet is
   // made as thick as in the owner's picture. Given one closed skin, its chest stone, visor and shield ring (and its
   // halo, softly) made to glow; cut into its helmet and four legs, skinned and inked. It stands tall (its halo and
-  // staff reach high over its back), so it is shown a size up. Its ball is the owner's own two models, each given one
-  // closed skin and its magenta made to glow: closed, a ball of violet and black plates banded with silver, a round
-  // disc on each side (the shield's, with its spiral, on the side the shield opens to); as it opens, the open model
-  // (the knight folded round the ball body on its four legs, staff and shield out to the sides, its halo and the
-  // ball's back half raised over it) takes its place at the same size, half way through
+  // staff reach high over its back), so it is shown a size up. Its ball is drawn in code
+  // (tools/balls/noxaris.py): closed, a knight rolled up in his cloak, his shield on one side, his moon-bladed staff
+  // in his fist on the other; as it opens, four horse's legs lift it, the knight rises out of it, the shield comes off
+  // the ball's side onto his arm, the cloak streams behind him and a crescent stands at his back
   noxaris: { ball: 'models/noxaris/ball.glb', monster: 'models/noxaris/monster.glb', scale: 1.55 },
   // made from an anime picture (sent by the player); its wings are crystal sheets, so the outline
   // skips thin spots (inkThin); skinned and inked
@@ -488,11 +484,9 @@ const monolith = ROSTER.find((b) => b.id === 'cragmaul')?.evolutions.find((e) =>
 // came out half dark filled in), dark granite plates with molten lava glowing in the cracks between them, tan brow
 // and cheek horns, tusks and claws, and glowing amber eyes under its helm. Given one closed skin, cut into its neck,
 // head, jaw (the tusks stay with the upper lip), four legs, tail and club, skinned and inked.
-// Its ball is the owner's own two models, coloured after the owner's pictures (amber crystals that glow, lava in the
-// gaps between the rock plates, tan horns and claws, orange eyes) and each given one closed skin (their holes and
-// breaks sealed). Closed, the ball of rock plates with the head curled in it under a crown of crystals; as it opens,
-// the open model (the beast on its legs, its side plates out on their springs, its tail out) takes its place at the
-// same size, half way through
+// Its ball is drawn in code (tools/balls/monolith.py): closed, black basalt lit by amber seams under a crown of crystals,
+// the ram's horns curled at its sides; as it opens, the side shields slide out on shafts of crystal, the crown grows and
+// it stands up on legs of stacked stone
 if (monolith)
   monolith.models = {
     ...ROSTER_MODELS.cragmaul,
@@ -507,10 +501,9 @@ const tempest = ROSTER.find((b) => b.id === 'aeryx')?.evolutions.find((e) => e.n
 // crest, a breastplate with a glowing gem and three long tail plumes. Given one closed skin (the middle plume, which
 // stood loose behind the body, joined to its back), its eyes and gem made to glow, cut into its head, wings, tail and
 // legs, skinned and inked. It stands rather than hovers.
-// Its ball is the owner's own two models, each given one closed skin: closed, a ball of green feather plates under a
-// cyan crest, the eagle's face with its beak, and a breastplate holding the gem (the gem and eyes glow); as it opens,
-// the open model (the ball stood on its legs, its head up on its neck, wings spread on their hinges, its tail fan out,
-// its body as big as the ball) takes its place half way through
+// Its ball is drawn in code (tools/balls/tempest.py): closed, a whirl of curved feathers round an eye of light on each
+// side, the masked head over a white breastplate; as it opens, it stands up on a wader's long legs, its neck rises in
+// an S, the wings arch under silver blades and the tail plumes are thrown up behind it
 if (tempest)
   tempest.models = {
     ...ROSTER_MODELS.aeryx,
@@ -546,11 +539,9 @@ const zenith = ROSTER.find((b) => b.id === 'scarion')?.evolutions.find((e) => e.
 // horn on its face and cyan light glowing between its plates. Given one closed skin, its crystals, eyes and the light
 // between its plates made to glow, cut into its face horn and its front and back legs (the middle pair stay with the
 // body), skinned and inked.
-// Its ball is the owner's own two models, each given one closed skin and its cyan made to glow: closed, the ball of
-// bronze and gold plates under the crystal crest, its great white horn and gold face horn (which had fused into one
-// ring where they met) parted with clean ends, as in the owner's picture; as it opens, the open model (the ball body on
-// six legs, its wing cases spread on their hinges, the gold beads hung from its horn on short stems) takes its place
-// at the same size, half way through
+// Its ball is drawn in code (tools/balls/zenith.py): closed, a stag beetle rolled up in six striped plates, its toothed
+// jaws shut round a pearl mask; as it opens, the plates turn out like petals round a bed of light crystals, four
+// high-kneed legs lift it and its two digging arms reach out before it
 if (zenith)
   zenith.models = {
     ...ROSTER_MODELS.scarion,

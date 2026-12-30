@@ -153,6 +153,16 @@ def normals(V, F, sharp=60):
     return unit(out)
 
 
+SCRATCH = [.17]  # how strongly scratches show (none on feathers)
+def worn(p, n):
+    """What use does to a thing: uneven tone, grime, fine scratches. Gives the tone, how scratched, and a push for the normal."""
+    w = lambda f, a, b, c: np.sin(p[:, 0] * f + a + 1.7 * np.sin(p[:, 1] * f * .63 + b)) * np.sin(p[:, 1] * f * 1.07 + b + 1.5 * np.sin(p[:, 2] * f * .71 + c)) + np.sin(p[:, 2] * f * .93 + c + 1.3 * np.sin(p[:, 0] * f * .81 + a))
+    big, mid, fine = w(4.3, .4, 1.9, 3.1) / 2, w(13., 2.2, .7, 5.3) / 2, w(47., 1.1, 4.2, 2.6) / 2; tone = 1 + .055 * big + .045 * mid + .030 * fine; grime = step(.25, .9, big * .5 + mid * .6) * .10; scr = np.zeros(len(p))
+    for k, (dx, dy, dz) in enumerate(((.8, .55, .24), (-.35, .87, .34), (.20, -.42, .88), (.66, -.30, -.69))):  # long thin strokes, here and there
+        a = p[:, 0] * dx + p[:, 1] * dy + p[:, 2] * dz; b = p[:, 0] * dy - p[:, 1] * dx + p[:, 2] * .3; s = np.abs((a * 9.7 + .35 * np.sin(b * 2.1 + k)) % 1 - .5) * 2; here = step(.72, .95, np.sin(b * 6.3 + 5.1 * np.floor(a * 9.7 + .35 * np.sin(b * 2.1 + k)) + k * 2)); scr = np.maximum(scr, (1 - step(.010, .045, s)) * here)
+    return tone * (1 - grime), scr, np.stack([mid * .5 + fine, w(43., 3.3, .2, 1.4) / 2, w(39., 5., 2.4, .3) / 2], 1) * .035
+
+
 def shade(a):
     """One block of the picture: where on which part, painted."""
     pid, P, N, du, dv, others = a; parts = NOW; n = len(P); C = np.zeros((n, 3)); G = np.zeros((n, 3)); NN = np.empty((n, 3)); e = .0042
@@ -178,8 +188,8 @@ def shade(a):
         line = ln(p) if ln else 0
         light = np.clip(1 - .80 * occ, .25, 1) * np.clip(1 - gap, .22, 1) * (1 - .55 * line)
         edge = (np.clip((bend - .10) * 1.1, 0, .30) * np.clip(((fine * nn).sum(1) - .55) * 3, 0, 1))[:, None]
-        q = p * 9; wave = 1 + .035 * np.sin(q[:, 0] + 2 * np.sin(q[:, 1])) * np.sin(q[:, 2] * 1.3 + np.sin(q[:, 0]))
-        c = c * (light * wave)[:, None]; C[m] = c + (255 - c) * edge * .55; G[m] = g * np.clip(light + .15, 0, 1)[:, None]; NN[m] = fine
+        tone, scr, push = worn(p, nn); lit = np.clip(g.max(1) / 60, 0, 1); wave = 1 + (tone - 1) * (1 - lit); scr = (scr * (1 - lit) * SCRATCH[0])[:, None]; fine = unit(fine + push * (1 - lit)[:, None])
+        c = c * (light * wave)[:, None]; c = c + (255 - c) * edge * .55; C[m] = c + (np.clip(c * 1.5 + 34, 0, 255) - c) * scr; G[m] = g * np.clip(light + .15, 0, 1)[:, None]; NN[m] = fine
     return C, G, NN
 
 

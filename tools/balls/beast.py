@@ -60,6 +60,34 @@ def toes(q, col, tip, n=3, spread=.42, size=1.):
         a = (i - (n - 1) / 2) * spread; u, w = turn(z, x, a); d = ellipsoid(np.c_[w, y, u], (0, .060, .175), (.066, .072, .150)); c = np.tile(np.asarray(col, float), (len(q), 1)) if np.ndim(col) == 1 else np.array(col); nail = u > .235; c[nail] = tip; c[np.abs(u - .235) < .007] = np.asarray(tip) * .4; res.append((d * size, c))
     return [(np.maximum(d, -q[:, 1]), c) for d, c in res]
 
+def paw(S, a, b, at, ang, n, gap, w, L, top, col, tip):
+    """Fingers lying on the ball: each with its own length and slant, knuckles standing up, a blunt talon grown out of its end."""
+    U, V = turn(a - at[0], b - at[1], ang)
+    for i in sorted(range(n), key=lambda i: -abs(i - (n - 1) / 2)):
+        k = i - (n - 1) / 2; u, v = turn(U, V - k * gap, k * .11 + .03 * np.sin(i * 2.3)); l = L * (1 - .09 * abs(k) - .035 * k); v = v + .05 * (u / l - .5)**2 * np.sign(k + .1); t = np.clip(u / l, 0, 1); ww = w * (1.10 - .30 * t); end = lambda x, m: np.maximum(np.maximum(x - m, -x), 0); dome = lambda r: np.sqrt(np.clip(1 - (v / r)**2, 0, 1)) * r
+        d = np.hypot(end(u, l), v) - ww; S.put(d, top, col, bev=.012, low=.045, extra=.75 * dome(ww) + .020 * np.exp(-((t - .22) / .13)**2) + .015 * np.exp(-((t - .66) / .11)**2))
+        for f in (.40, .47, .82): S.line(np.where(d < -.004, np.abs(u - f * l), 9), w=.005, deep=.007)
+        x = u - l * .93; m = .52 * w + .30 * L; c = np.clip(x / m, 0, 1); wn = ww * .82 * (1 - .60 * c); S.put(np.hypot(end(x, m), v) - wn, top + .012, np.asarray(tip, float) * (1.2 - .5 * c)[:, None] if S.tone else 0, bev=.010, low=.02, extra=.95 * dome(wn))
+def digits(q, col, tip, n=3, spread=.46, L=.34, r=.072, arch=.13, nail=.13, back=0., lap=None):
+    """Long jointed toes arching out of the ankle, banded on top, each with a blunt talon; lap=(colour, glow) sheathes them in plates."""
+    col = np.asarray(col, float); full = np.tile(col, (len(q), 1)) if col.ndim == 1 else col; res = [(ellipsoid(q, (0, .115, -.01), (r * 1.95, .125, r * 2.05)), full)]
+    for i, (a, l) in enumerate([((i - (n - 1) / 2) * spread, L * (1 - .11 * abs(i - (n - 1) / 2))) for i in range(n)] + ([(np.pi, back)] if back else [])):
+        o = np.array([np.sin(a), 0, np.cos(a)]); e = o * l + [0, r * .86, 0]; d, t = limb(q, [(0, .12, 0), o * l * .52 + [0, arch, 0], e], (r * 1.12, r * 1.03, r * .90), 6); c = np.array(full); g = np.zeros(len(q))
+        if lap: s = (t * 3.4 + .2) % 1; d = d - .024 * s; c = np.where((s < .15)[:, None], lap[1], np.asarray(lap[0], float) * (.75 + .35 * s)[:, None]); g = .7 * (s < .15) * (q[:, 1] > r * .5)
+        else: k = np.abs((t * 6) % 1 - .5); d = d + .007 * (1 - step(.02, .14, k)); c[(k < .07) & (q[:, 1] > r * .9)] *= .55
+        res.append((d, c, g)); d, t = limb(q, [e - o * .02 + [0, .012, 0], e + o * nail * .5 + [0, .030, 0], e + o * nail + [0, -.018, 0]], (r * .76, r * .62, r * .36)); res.append((d, np.asarray(tip, float) * (1.15 - .45 * t)[:, None]))
+    return [(np.maximum(s[0], -q[:, 1]) * .9,) + tuple(s[1:]) for s in res]
+def stump(q, col, nail, R=.215, n=5):
+    """A tortoise's foot: a wrinkled column spreading under the weight, short flat nails round its front."""
+    x, y, z = q.T; r = np.hypot(x, z); a = np.arctan2(x, z); f = R * (1 + .22 * np.exp(-np.maximum(y, 0) / .065) + .035 * np.cos(2 * a)); d = np.maximum(np.maximum(r - f + .008 * np.sin(y * 80 + 1.8 * np.sin(a * 3)), y - .30), -y) * .8; res = [(d, np.asarray(col, float) * (.86 + .22 * (np.sin(y * 80 + 1.8 * np.sin(a * 3)) < 0))[:, None])]
+    for i in range(n): u, w = turn(z, x, (i - (n - 1) / 2) * .50); h = np.abs(i - (n - 1) / 2); e = ellipsoid(np.c_[w, y, u], (0, .030, R * 1.17), (.050 - .004 * h, .066 - .006 * h, .046)); res.append((np.maximum(e, -y), np.asarray(nail, float) * (.70 + 4.2 * np.clip(y, 0, .07))[:, None]))
+    return res
+def hewn(q, stone, seam):
+    """A foot of broken blocks: a heel stone and three toe stones, no two alike, light between them."""
+    def block(c, h): e = np.abs(c) - np.asarray(h); a, b, d = e.T; return np.maximum(e.max(1), np.maximum(np.maximum(a + b, b + d), a + d) * .7071 + .022)
+    x, y, z = q.T; res = [(ellipsoid(q, (0, .085, .06), (.215, .085, .24)), seam, .6), (block(np.c_[x + .04 * (y - .1), y - .150 + .10 * z, z + .045], (.200, .150, .165)), *stone)]
+    for a, u0, h, tl in ((-.44, .245, (.086, .080, .125), .30), (.02, .285, (.094, .108, .140), .45), (.47, .235, (.080, .092, .115), .20)): u, w = turn(z, x, a); res.append((block(np.c_[w - .06 * (y - .08) * np.sign(a), y - h[1] * .92 + tl * (u - u0), u - u0], h), *stone))
+    return [(np.maximum(s[0], -y) * .9,) + tuple(s[1:]) for s in res]
 def shard(p, base, along, r, L, col, tip, sides=6, spin=0., power=.35):
     """A cut crystal from `base` pointing `along`: a prism narrowing to a point; its colour changes from face to face."""
     k = unit(np.asarray(along, float)); a = unit(np.cross(k, [0, 1., 0] if abs(k[1]) < .9 else [1., 0, 0])); b = np.cross(k, a); q = p - np.asarray(base); w = q @ k; u, v = q @ a, q @ b; t = np.arange(sides) * 2 * np.pi / sides + spin; f = np.stack([u * np.cos(i) + v * np.sin(i) for i in t]); side = f.argmax(0); e = f.max(0)

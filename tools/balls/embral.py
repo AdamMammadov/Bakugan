@@ -66,7 +66,7 @@ def limbs(S, a, b, N, lavaplate, cracks):
     e, i = grain(.085, 5).at(N * R0); S.line(e, w=.006, deep=.008, mask=th < -.02)
     k = poly(a, b, [(.14, -.30), (.42, -.36), (.52, -.58), (.40, -.80), (.16, -.74), (.06, -.52)]); S.put(k, .118, BLK, bev=.05, low=.05); cracks(k < -.02)
     S.put(poly(a, b, [(-.44, -.80), (.06, -.92), (.44, -.92), (.62, -1.04), (.40, -1.20), (-.10, -1.18), (-.50, -1.0)]), .084, DARK, bev=.05, low=.045)
-    for i, (cx, cy) in enumerate(((.66, -.93), (.70, -1.06), (.62, -1.19))): u, v = turn(a - cx, b - cy, -.30 - .1 * i); S.put(box2(u, v, .135, .056, .05), .104, RED * 1.02, bev=.05, low=.05); S.put(box2(u - .105, v, .050, .046, .04), .116, BLK * 1.3, bev=.03, low=.03)
+    paw(S, a, b, (.50, -1.05), -.34, 3, .118, .052, .150, .106, RED * 1.0, BLK * 1.5)
     # shoulder: three black plates one under the other, cracked with lava
     for i in range(3):
         c, w, h = .02 + .175 * i, .40 - .045 * i, .30; e = np.abs(a - .30) / w; d = np.maximum(np.abs(a - .30) - w * np.clip((.98 - b) / .42, 0, 1)**.5, np.maximum(c + .16 * e**1.6 - .10 * (e < 9) - b, b - .92)) * .9
@@ -74,7 +74,7 @@ def limbs(S, a, b, N, lavaplate, cracks):
     # forearm: elbow, black gauntlet with gold edges, fist on the chest
     g = poly(a, b, [(.42, .16), (.98, .13), (1.05, -.06), (1.0, -.27), (.44, -.28), (.34, -.06)]); S.put(np.hypot(a - .42, b + .04) - .17, .090, RED, bev=.06, low=.05); lavaplate(g, .112, bev=.05, low=.05)
     for c in (.50, .93): S.put(np.maximum(np.abs(a - c + .04 * b) - .026, np.abs(b + .06) - .195), .128, GOLD, bev=.02, low=.022)
-    for i in range(4): S.put(box2(a - 1.13, b - .070 + .090 * i, .125, .042, .038), .122 + .008 * (i in (1, 2)), RED * 1.08, bev=.042, low=.05); S.put(box2(a - 1.225, b - .070 + .090 * i, .034, .032, .028), .136 + .008 * (i in (1, 2)), BLK * 1.3, bev=.025, low=.025)
+    S.put((np.hypot((a - 1.06) / .115, (b + .065) / .185) - 1) * .115, .112, RED, bev=.06, low=.05); paw(S, a, b, (1.07, -.065), .02, 4, .094, .043, .150, .126, RED * 1.02, BLK * 1.5)
 
 def S_flame(S, d, top, t):
     m = d <= 0
@@ -146,7 +146,7 @@ def leg(p):
     q = p - FOOT; u, w = turn(q[:, 2], q[:, 0], .30); f = np.c_[w, q[:, 1], u]; hide = scaly(p, RED); th = ellipsoid(p, (.56, -.52, .20), (.265, .335, .33)); sh = limb(p, [(.58, -.72, .34), (.62, -.94, .22), FOOT + [0, .12, .0]], (.165, .125, .120))[0]
     kn = np.maximum(ellipsoid(p, (.60, -.66, .44), (.190, .185, .130)), .36 - p[:, 2] + .3 * np.abs(p[:, 0] - .6)); c, g = lava(p, BLK * 1.1, size=.18, w=.010); y = q[:, 1]; r = np.hypot(q[:, 0], q[:, 2] + .02)
     gr = np.maximum(r - .150, np.abs(y - .235) - .050) - .006; shin = np.maximum(ellipsoid(p, (.62, -.90, .315), (.120, .165, .085)), .26 - p[:, 2])
-    return [(th, hide), (sh, hide), (kn, c, g), (shin, c, g), (gr, GOLD)] + [(d * .9, c_) for d, c_ in toes(f, RED, BLK * 1.3, 3, .46, 1.18)]
+    return [(th, hide), (sh, hide), (kn, c, g), (shin, c, g), (gr, GOLD)] + digits(f, scaly(p, RED * .92, .05), BLK * 1.5, 3, .50, .29, .076, .135, .125, back=.17)
 TAIL = [(0, -.28, -.78), (0, -.56, -1.16), (.10, -.94, -1.42), (.36, -1.10, -1.66), (.74, -.98, -1.78), (.98, -.62, -1.72)]
 def tail(p):
     c = curve(TAIL, 9); d, t = chain(p, c, thick(len(c), .225, .185, .150, .115, .085, .050)); hide = scaly(p, RED); n = len(p); band = (np.abs((t * 24) % 1 - .5) < .06); hide[band] *= .55; res = [(d, hide)]; fl = np.full(n, 9.); ft = np.zeros(n); sp = np.full(n, 9.)

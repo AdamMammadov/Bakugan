@@ -37,7 +37,7 @@ def plates(S, x, y, z, opened):
         # forearm of stone with a heavy fist, held under the crater
         g_ = poly(a, b, [(.34, -.36), (.90, -.28), (1.10, -.34), (1.08, -.62), (.86, -.70), (.36, -.70), (.26, -.52)]); S.put(g_, .150, OBS * 1.3, bev=.06, low=.06); e, i = grain(.20, 6).at(p); S.vein(e, .010, HOT, mask=g_ < -.03, deep=.010)
         for c in (.40, .90): S.put(np.maximum(np.abs(a - c - .05 * b) - .034, np.abs(b + .50) - .205), .172, GOLD, bev=.025, low=.03)
-        for i in range(4): S.put(box2(a - 1.12, b + .655 - .105 * i, .125, .049, .044), .160 + .010 * (i in (1, 2)), RED * 1.05, bev=.045, low=.05); S.put(box2(a - 1.215, b + .655 - .105 * i, .040, .040, .034), .178 + .010 * (i in (1, 2)), OBS * 1.4, bev=.03, low=.03)
+        S.put((np.hypot((a - 1.07) / .13, (b + .49) / .215) - 1) * .13, .150, RED, bev=.07, low=.06); paw(S, a, b, (1.08, -.49), .06, 3, .140, .062, .150, .168, RED * 1.0, OBS * 1.6)
         # the four wings folded down the back: two tiers, black fingers, dark skin lit by its veins
         for tier, (jx, jy, B, Ls, top) in enumerate(((-.30, -.10, (2.70, 3.05, 3.42, 3.82), (.86, 1.02, 1.02, .84), .118), (-.22, .62, (2.62, 2.94, 3.28, 3.64, 4.02), (.90, 1.20, 1.30, 1.22, .92), .136))):
             B, Ls = np.array(B), np.array(Ls); rr = np.hypot(a - jx, b - jy); t = np.mod(np.arctan2(b - jy, a - jx), 2 * np.pi); k = np.clip(np.searchsorted(B, t) - 1, 0, len(B) - 2); f = np.clip((t - B[k]) / (B[k + 1] - B[k]), 0, 1); R = Ls[k] * (1 - f) + Ls[k + 1] * f - .20 * np.sin(np.pi * f)**.8; d = np.maximum.reduce([rr - R, (B[0] - t) * rr, (t - B[-1]) * rr])
@@ -119,7 +119,7 @@ FOOT = np.array([.64, -1.26, .32])
 def leg(p):
     q = p - FOOT; u, w = turn(q[:, 2], q[:, 0], .30); f = np.c_[w, q[:, 1], u]; hide = scaly(p, RED); th = ellipsoid(p, (.56, -.54, .16), (.300, .350, .34)); sh = limb(p, [(.60, -.74, .32), (.64, -.96, .22), FOOT + [0, .12, .0]], (.195, .165, .150))[0]; c, g = lava(p, OBS * 1.2, size=.17, w=.011)
     kn = np.maximum(ellipsoid(p, (.62, -.68, .42), (.225, .205, .150)), .32 - p[:, 2] + .3 * np.abs(p[:, 0] - .6)); y = q[:, 1]; r = np.hypot(q[:, 0], q[:, 2] + .02); shin = np.maximum(ellipsoid(p, (.64, -.96, .33), (.165, .185, .115)), .24 - p[:, 2]); gr = np.maximum(r - .185, np.abs(y - .205) - .045) - .006; h = horn(p, [(.62, -.60, .52), (.64, -.52, .66), (.65, -.40, .72)], (.070, .046, .012), GOLD, 5)
-    return [(th, hide), (sh, hide), (kn, c, g), (shin, c, g), (gr, GOLD), h] + [(d * .9, c_) for d, c_ in toes(f, RED, OBS * 1.4, 3, .46, 1.38)]
+    return [(th, hide), (sh, hide), (kn, c, g), (shin, c, g), (gr, GOLD), h] + digits(f, RED * .9, GOLD * .9, 4, .40, .30, .072, .125, .085, lap=(OBS * 1.5, np.array([255, 128, 30.])))
 TAIL = [(0, -.32, -.78), (0, -.64, -1.18), (-.10, -1.0, -1.46), (-.40, -1.08, -1.74), (-.80, -.90, -1.86), (-1.04, -.52, -1.80)]
 def tail(p):
     c = curve(TAIL, 9); d, t = chain(p, c, thick(len(c), .255, .215, .175, .140, .110, .085)); hide = scaly(p, RED); hide = np.array(hide); hide[np.abs((t * 24) % 1 - .5) < .06] *= .55; T = np.gradient(c, axis=0); n = len(p); sp = np.full(n, 9.)
@@ -140,7 +140,7 @@ def open_parts(faces=40000):
         P('wing_l', wing, (.38, .10, -1.16), (2.72, 2.12, -.16), .012, 9500, 'wing_l'), P('wing_r', mirror(wing), (-2.72, .10, -1.16), (-.38, 2.12, -.16), .012, 9500, 'wing_r'),
         P('small_l', small, (.50, -.58, -1.30), (2.18, .56, -.34), .012, 6000, 'small_l'), P('small_r', mirror(small), (-2.18, -.58, -1.30), (-.50, .56, -.34), .012, 6000, 'small_r'),
         P('arm_l', arm, (.36, -.46, -.10), (1.52, 1.34, 1.34), .011, 10000, 'arm_l'), P('arm_r', mirror(arm), (-1.52, -.46, -.10), (-.36, 1.34, 1.34), .011, 10000, 'arm_r'),
-        P('leg_l', leg, (.20, -1.29, -.24), (1.04, -.12, .98), .011, 6500, 'leg_l'), P('leg_r', mirror(leg), (-1.04, -1.29, -.24), (-.20, -.12, .98), .011, 6500, 'leg_r'),
+        P('leg_l', leg, (.20, -1.30, -.24), (1.04, -.12, .98), .011, 6500, 'leg_l'), P('leg_r', mirror(leg), (-1.04, -1.30, -.24), (-.20, -.12, .98), .011, 6500, 'leg_r'),
         P('tail', tail, (-1.62, -1.34, -2.36), (.36, .22, -.46), .0125, 12000, 'tail')]
 F = np.array([-1, 1, 1])
 MOVES = dict(head=dict(at=HEAD, fold=HEAD - [0, .78, .52]), wing_l=dict(at=R1, fold=(.40, .42, -.30), turn=(1, 1.25)), wing_r=dict(at=R1 * F, fold=(-.40, .42, -.30), turn=(1, -1.25)), small_l=dict(at=R2, fold=(.42, .10, -.24), turn=(1, 1.15)), small_r=dict(at=R2 * F, fold=(-.42, .10, -.24), turn=(1, -1.15)),
