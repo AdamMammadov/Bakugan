@@ -343,12 +343,17 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   dharak: { monster: 'models/dharak/monster.glb', fly: true, scale: 2.3, length: 1.7, stage: 1.6 },
   // the game owner's own design, from the owner's own model: its broken wing replaced by a mirror of the good one,
   // its flaming tail end (grown into its left foot) swung out clear of it, fire painted on its crown and tail flame
-  // and lava cracks on its armour (they glow), skinned and inked. A winged giant standing on its legs
+  // and lava cracks on its armour (they glow), skinned and inked. A winged giant standing on its legs. Its ball is
+  // drawn in code (tools/balls/embral.py): closed, a ball of red scales in black armour, its head folded down in front,
+  // the wings laid round the back; as it opens, each piece comes out on its own path: head, arms, legs, wings and a
+  // tail with fire at its end
   embral: { ball: 'models/embral/ball.glb', monster: 'models/embral/monster.glb', scale: 2, length: 1.7, stage: 1.3 },
   // the game owner's own design, from the owner's own model: a claw lying loose on the floor dropped, the wings (in
   // pieces in the model) rebuilt whole and set behind the shoulder pads, welded so no seam opens, repainted after the
   // owner's picture (deep navy skin with pale spots, blue-steel armour, gold claws and trident; the tide-lines, eyes
-  // and trident tips glow), skinned and inked. A winged giant standing on its legs, its trident in its right hand
+  // and trident tips glow), skinned and inked. A winged giant standing on its legs, its trident in its right hand.
+  // Its ball is drawn in code (tools/balls/tidevane.py): closed, a ball of deep blue scales with a spiral shell on each
+  // side; as it opens, the shells ride out on its shoulders, its wide fins spread and it draws its trident from inside
   tidevane: { ball: 'models/tidevane/ball.glb', monster: 'models/tidevane/monster.glb', scale: 2, length: 1.7, stage: 1.3 },
   // the game's own Terra Bakugan, from the owner's own model: a low, heavy beast on four legs under a shell of rock
   // plates, a ridge of amber crystals on its back and on its tail's maul, a horned head with a bone shield behind
@@ -444,8 +449,9 @@ const pyroclast = ROSTER.find((b) => b.id === 'embral')?.evolutions.find((e) => 
 // its chest and both eyes aglow (two alike, where its eyeballs are). The model came as a thin double wall with holes,
 // open armour plates and claws in two halves: it wears one closed skin now (holes sealed, its hollow filled, loose
 // halves joined, its cut-off tail end given a tapered tip), so nothing of its inside shows and no piece comes apart
-// as it moves; skinned and inked. Its ball is Embral's evolved: volcanic armour cracked with lava, a core gem, more
-// horns and spikes
+// as it moves; skinned and inked. Its ball is drawn in code (tools/balls/pyroclast.py): closed, a volcano of broken
+// obsidian with fire between its plates, a crater on each side, the masked head under its horns and a molten heart;
+// open, four wings, craters burning on its shoulders and a molten mace on its tail
 if (pyroclast)
   pyroclast.models = {
     ...ROSTER_MODELS.embral,
@@ -463,9 +469,9 @@ const leviathan = ROSTER.find((b) => b.id === 'tidevane')?.evolutions.find((e) =
 // back; and a great golden trident whose three prongs burn with live water-fire, held aslant in its right fist (the
 // fingers closed round the shaft). Its pale belly band follows the body's curve down and along the ground. One
 // seamless body, skinned and inked.
-// Its ball is Tidevane's evolved: a webbed hood over its upper sides, ivory horns, a steel breastplate with a glowing
-// gem, the serpent's coils wound round its lower half; open, the head rises on a long neck, the hood flares behind it
-// and the trident stands at its side with glowing prongs
+// Its ball is drawn in code (tools/balls/leviathan.py): closed, the serpent wound round itself coil on coil, its webbed
+// frill laid over the crown; as it opens, its neck rises out of the coils, the frill flares, horned shoulder plates and
+// arms come out with the trident and its tail lies round it on the ground
 if (leviathan)
   leviathan.models = {
     ...ROSTER_MODELS.tidevane,

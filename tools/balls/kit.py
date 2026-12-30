@@ -9,13 +9,15 @@ fine relief as a normal map, glow) and write() packs the forms into the game's b
 
 Needs: numpy scipy scikit-image fast-simplification xatlas pillow
 """
-import json, struct
+import json, os, struct
 from dataclasses import dataclass, field
 from io import BytesIO
 from multiprocessing import get_context
 import numpy as np
 
 SIZE = 60000
+FAST = 'FAST' in os.environ   # rough and quick, for looking at a design while it is being drawn
+PLAIN = [False]   # only the shape is wanted: the skins need not work their colours out
 NOW = []   # the parts being built (the helper processes read them from here)
 
 
@@ -68,14 +70,18 @@ def melt(a, b, k):
 
 def mix(shapes):
     """A part made of several shapes run together. shapes(p) lists (distance, colour, glow); each paints its own skin."""
-    def sdf(p): return np.min([s[0] for s in shapes(p)], 0)
+    def sdf(p):
+        PLAIN[0] = True
+        try: return np.min([s[0] for s in shapes(p)], 0)
+        finally: PLAIN[0] = False
     def paint(p):
         S = shapes(p); k = np.argmin([s[0] for s in S], 0); c = np.empty((len(p), 3)); g = np.zeros((len(p), 3))
         for i, s in enumerate(S):
             m = k == i
             if not m.any(): continue
             col = np.asarray(s[1], float); c[m] = col[m] if col.ndim > 1 else col; gl = s[2] if len(s) > 2 else 0
-            if np.ndim(gl): g[m] = c[m] * np.asarray(gl)[m][:, None]
+            if np.ndim(gl) == 2: g[m] = np.asarray(gl)[m]
+            elif np.ndim(gl): g[m] = c[m] * np.asarray(gl)[m][:, None]
             elif gl: g[m] = c[m] * gl
         return c, g
     return sdf, paint
@@ -95,6 +101,7 @@ class Part:
     round: bool = False              # one smooth skin (the ball body): its corners are shaded from the picture alone
     relief: object = None            # its own shading of gaps (the ball body): (p, n) -> 0..1
     node: str = ''                   # the moving piece it belongs to
+    prepare: object = None           # work to be done once before the rest: prepare(run), run(f, n) gives [f(0) ... f(n-1)]
 
 
 def pieces(f, p, *a):
@@ -102,6 +109,14 @@ def pieces(f, p, *a):
     if len(p) <= SIZE: return f(p, *a)
     r = [f(p[i:i + SIZE], *(x[i:i + SIZE] for x in a)) for i in range(0, len(p), SIZE)]
     return tuple(np.concatenate(k) for k in zip(*r)) if isinstance(r[0], tuple) else np.concatenate(r)
+
+
+def share(k): return NOW[0](k)
+def run(f, n):
+    """f(0) to f(n - 1), worked out by the helper processes."""
+    was = NOW[:]; NOW[:] = [f]
+    with get_context('fork').Pool(4) as po: r = po.map(share, range(n), chunksize=1)
+    NOW[:] = was; return r
 
 
 def solid(k):
@@ -112,10 +127,12 @@ def solid(k):
     else:
         lo, hi = np.array(part.lo, float), np.array(part.hi, float); dim = np.ceil((hi - lo) / part.cell).astype(int) + 1
         ax = [lo[k] + np.arange(dim[k]) * part.cell for k in range(3)]
-        D = np.empty(dim, np.float32)
-        for i in range(0, dim[0], max(1, SIZE // (dim[1] * dim[2]))):
-            j = min(dim[0], i + max(1, SIZE // (dim[1] * dim[2]))); G = np.stack(np.meshgrid(ax[0][i:j], ax[1], ax[2], indexing='ij'), -1)
-            D[i:j] = part.sdf(G.reshape(-1, 3)).reshape(G.shape[:3])
+        # first the middle of each block of 6 x 6 x 6 points; only the blocks the surface may pass through are worked out
+        B = 6; n = -(-dim // B); mid = np.stack(np.meshgrid(*[lo[k] + (np.arange(n[k]) * B + (B - 1) / 2) * part.cell for k in range(3)], indexing='ij'), -1).reshape(-1, 3)
+        far = pieces(part.sdf, mid); D = np.empty((len(mid), B**3), np.float32); D[:] = far[:, None]; near = np.flatnonzero(np.abs(far) < B * .87 * part.cell * 1.7)
+        off = (np.stack(np.meshgrid(*[np.arange(B)] * 3, indexing='ij'), -1).reshape(-1, 3) - (B - 1) / 2) * part.cell
+        for i in range(0, len(near), SIZE // B**3): m = near[i:i + SIZE // B**3]; D[m] = part.sdf((mid[m][:, None] + off).reshape(-1, 3)).reshape(-1, B**3)
+        D = D.reshape(*n, B, B, B).transpose(0, 3, 1, 4, 2, 5).reshape(n * B)[:dim[0], :dim[1], :dim[2]]
         for k in range(3):  # (nothing may run out of its box: the solid would be open there)
             for e in (0, -1):
                 if np.take(D, e, k).min() <= 0: raise ValueError(f'{part.name}: runs out of its box at axis {k} end {e}')
@@ -144,12 +161,12 @@ def shade(a):
         f = (lambda q: part.sdf(q) + .0075 * ln(q)) if ln else part.sdf
         # the paint, taken at four spots of each texel, so its edges come out clean
         c = g = 0
-        for i, j in ((-.25, -.12), (.12, -.25), (.25, .12), (-.12, .25)):
-            ci, gi = part.paint(p + i * du[m] + j * dv[m]); c = c + ci**2 / 4; g = g + gi / 4
+        spots = ((0, 0),) if FAST else ((-.25, -.12), (.12, -.25), (.25, .12), (-.12, .25))
+        for i, j in spots: ci, gi = part.paint(p + i * du[m] + j * dv[m]); c = c + ci**2 / len(spots); g = g + gi / len(spots)
         c = np.sqrt(c); d0 = f(p); g3 = np.empty((len(p), 3)); lap = 0
         for ax in range(3):
             o = np.zeros(3); o[ax] = e; u, v = f(p + o), f(p - o); g3[:, ax] = u - v; lap = lap + u + v
-        bend = (lap / 6 - d0) / e; fine = unit(g3); fine = unit(fine + np.maximum(0, .25 - (fine * nn).sum(1))[:, None] * nn)
+        bend = (lap / 6 - d0) / e; fine = unit(g3); flat = .55 if part.round else .25; fine = unit(fine + np.maximum(0, flat - (fine * nn).sum(1))[:, None] * nn)
         occ = 0
         for h, w in ((.035, .30), (.09, .40), (.18, .30)):
             q = p + nn * h; d = np.full(len(p), h)
@@ -160,7 +177,7 @@ def shade(a):
         gap = part.relief(p, nn) if part.relief else np.clip(-bend * 1.4, 0, .6)
         line = ln(p) if ln else 0
         light = np.clip(1 - .80 * occ, .25, 1) * np.clip(1 - gap, .22, 1) * (1 - .55 * line)
-        edge = np.clip((bend - .10) * 1.1, 0, .30)[:, None]
+        edge = (np.clip((bend - .10) * 1.1, 0, .30) * np.clip(((fine * nn).sum(1) - .55) * 3, 0, 1))[:, None]
         q = p * 9; wave = 1 + .035 * np.sin(q[:, 0] + 2 * np.sin(q[:, 1])) * np.sin(q[:, 2] * 1.3 + np.sin(q[:, 0]))
         c = c * (light * wave)[:, None]; C[m] = c + (255 - c) * edge * .55; G[m] = g * np.clip(light + .15, 0, 1)[:, None]; NN[m] = fine
     return C, G, NN
@@ -180,15 +197,14 @@ def unfold(V, F, own, balls, size):
         m = np.abs(uv).max() + .015; cols = 3 if not len(rest) else 4; t = size // cols; top = t * 2; side = ax * 2 + (sg < 0)
         U[f] = ((uv / m + 1) / 2 + np.stack([side % cols, side // cols], -1)[:, None]) * t
     if len(rest):
-        room = size if not top else size // 2; tex = 420. * size / 2048
-        for _ in range(14):
-            at = xatlas.Atlas(); vs, g = np.unique(F[rest], return_inverse=True); at.add_mesh(V[vs].astype(np.float32), g.reshape(-1, 3).astype(np.uint32))
-            co = xatlas.ChartOptions(); co.max_iterations = 2; co.max_cost = 8; co.normal_deviation_weight = 1; pk = xatlas.PackOptions(); pk.resolution = room; pk.padding = max(2, 6 * size // 2048); pk.bilinear = True; pk.texels_per_unit = tex
-            at.generate(co, pk)
-            if at.atlas_count <= (2 if top else 1): break
-            tex *= .93
-        vm, AF, UV = at[0]; page = np.asarray(at.get_mesh_vertex_assignment(0)[0])[AF[:, 0]]; U[rest] = UV[AF] * [at.width, at.height] + np.stack([page * room, np.full(len(rest), top)], -1)[:, None]
-        print('   ', at.chart_count, 'pieces at', round(tex), 'dots a unit')
+        vs, g = np.unique(F[rest], return_inverse=True); g = g.reshape(-1, 3); a = V[F[rest]]; area = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1).sum() / 2; tex = np.sqrt((.52 if FAST else .66) * size * size / area)
+        for _ in range(12):  # as fine as fits on one square
+            at = xatlas.Atlas(); at.add_mesh(V[vs].astype(np.float32), g.astype(np.uint32)); co = xatlas.ChartOptions(); co.max_iterations = 1 if FAST else 2; co.max_cost = 8; co.normal_deviation_weight = 1
+            pk = xatlas.PackOptions(); pk.resolution = size; pk.padding = max(2, 6 * size // 2048); pk.bilinear = True; pk.texels_per_unit = tex; at.generate(co, pk)
+            if at.atlas_count == 1: break
+            tex *= .95
+        vm, AF, UV = at[0]; U[rest] = UV[AF] * [at.width, at.height] + [0, top]; H = top + size
+        print('   ', at.chart_count, 'pieces at', round(tex), 'dots a unit, picture', W, 'x', H)
     else: H = top
     return U.reshape(-1, 2) / [W, H], np.arange(3 * n).reshape(-1, 3), W, H
 
@@ -196,6 +212,8 @@ def unfold(V, F, own, balls, size):
 def build(parts, size=2048, pool=4, report=True):
     """All parts of one form as one mesh with one picture. Returns the meshes by node, and the pictures."""
     from scipy import ndimage
+    for p in parts:
+        if p.prepare: p.prepare(run)
     NOW[:] = parts
     with get_context('fork').Pool(pool) as po:
         S = po.map(solid, range(len(parts)), chunksize=1); V = []; F = []; own = []; o = 0
