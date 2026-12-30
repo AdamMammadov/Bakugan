@@ -166,9 +166,35 @@ def shade(a):
     return C, G, NN
 
 
+def unfold(V, F, own, balls, size):
+    """
+    Where each corner lies on the picture. The ball body is laid out as the six sides of a cube round it (big pieces, so
+    its fine lines stay clean); every other part is cut and packed by xatlas. Alone, the body fills the picture; with
+    other parts it takes the upper half.
+    """
+    import xatlas
+    n = len(F); ball = np.isin(own, balls); rest = np.flatnonzero(~ball); U = np.zeros((n, 3, 2)); W = H = size; top = 0
+    if ball.any():
+        f = np.flatnonzero(ball); D = unit(V[F[f]]); c = unit(D.sum(1)); ax = np.abs(c).argmax(1); r = np.arange(len(f)); sg = np.sign(c[r, ax])
+        a, b = (ax + 1) % 3, (ax + 2) % 3; w = D[r, :, ax] * sg[:, None]; uv = np.stack([np.arctan2(D[r, :, a] * sg[:, None], w), np.arctan2(D[r, :, b], w)], -1) * 4 / np.pi
+        m = np.abs(uv).max() + .015; cols = 3 if not len(rest) else 4; t = size // cols; top = t * 2; side = ax * 2 + (sg < 0)
+        U[f] = ((uv / m + 1) / 2 + np.stack([side % cols, side // cols], -1)[:, None]) * t
+    if len(rest):
+        room = size if not top else size // 2; tex = 420. * size / 2048
+        for _ in range(14):
+            at = xatlas.Atlas(); vs, g = np.unique(F[rest], return_inverse=True); at.add_mesh(V[vs].astype(np.float32), g.reshape(-1, 3).astype(np.uint32))
+            co = xatlas.ChartOptions(); co.max_iterations = 2; co.max_cost = 8; co.normal_deviation_weight = 1; pk = xatlas.PackOptions(); pk.resolution = room; pk.padding = max(2, 6 * size // 2048); pk.bilinear = True; pk.texels_per_unit = tex
+            at.generate(co, pk)
+            if at.atlas_count <= (2 if top else 1): break
+            tex *= .93
+        vm, AF, UV = at[0]; page = np.asarray(at.get_mesh_vertex_assignment(0)[0])[AF[:, 0]]; U[rest] = UV[AF] * [at.width, at.height] + np.stack([page * room, np.full(len(rest), top)], -1)[:, None]
+        print('   ', at.chart_count, 'pieces at', round(tex), 'dots a unit')
+    else: H = top
+    return U.reshape(-1, 2) / [W, H], np.arange(3 * n).reshape(-1, 3), W, H
+
+
 def build(parts, size=2048, pool=4, report=True):
     """All parts of one form as one mesh with one picture. Returns the meshes by node, and the pictures."""
-    import xatlas
     from scipy import ndimage
     NOW[:] = parts
     with get_context('fork').Pool(pool) as po:
@@ -180,12 +206,9 @@ def build(parts, size=2048, pool=4, report=True):
         for k, p in enumerate(parts):
             if p.round: CN[own == k] = unit(V[F[own == k]])
         if report: print('  ', len(F), 'faces in', len(parts), 'parts')
-        at = xatlas.Atlas(); at.add_mesh(V.astype(np.float32), F.astype(np.uint32))
-        co = xatlas.ChartOptions(); co.max_iterations = 2; po_ = xatlas.PackOptions(); po_.resolution = size; po_.padding = 5; po_.bilinear = True
-        at.generate(co, po_); vm, AF, UV = at[0]; w, h = at.width, at.height; UV = UV * [w, h] / max(w, h)
-        # xatlas keeps the faces in order: corner for corner the same as F
-        T = size; X = UV[AF] * T - .5; fid = np.full((T, T), -1, np.int32); bar = np.zeros((T, T, 3), np.float32)
-        lo = np.maximum(np.floor(X.min(1)).astype(int), 0); hi = np.minimum(np.ceil(X.max(1)).astype(int), T - 1)
+        UV, AF, TW, TH = unfold(V, F, own, [k for k, p in enumerate(parts) if p.round], size)
+        X = UV[AF] * [TW, TH] - .5; fid = np.full((TH, TW), -1, np.int32); bar = np.zeros((TH, TW, 3), np.float32)
+        lo = np.maximum(np.floor(X.min(1)).astype(int), 0); hi = np.minimum(np.ceil(X.max(1)).astype(int), [TW - 1, TH - 1])
         for i in range(len(AF)):
             (x0, y0), (x1, y1) = lo[i], hi[i]; gx = np.arange(x0, x1 + 1); gy = np.arange(y0, y1 + 1)[:, None]; (ax, ay), (bx, by), (cx, cy) = X[i]
             det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
@@ -201,7 +224,7 @@ def build(parts, size=2048, pool=4, report=True):
         e1 = V[F[:, 1]] - V[F[:, 0]]; e2 = V[F[:, 2]] - V[F[:, 0]]; q = UV[AF]; d1 = q[:, 1] - q[:, 0]; d2 = q[:, 2] - q[:, 0]
         r = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]; r = np.where(np.abs(r) < 1e-12, 1e-12, r)[:, None]
         Tn = (e1 * d2[:, 1:2] - e2 * d1[:, 1:2]) / r; Bn = (e2 * d1[:, :1] - e1 * d2[:, :1]) / r
-        lim = .03; du = Tn[f] / T; dv = Bn[f] / T; du *= np.minimum(1, lim / np.maximum(np.linalg.norm(du, axis=1), 1e-9))[:, None]; dv *= np.minimum(1, lim / np.maximum(np.linalg.norm(dv, axis=1), 1e-9))[:, None]
+        lim = .03; du = Tn[f] / TW; dv = Bn[f] / TH; du *= np.minimum(1, lim / np.maximum(np.linalg.norm(du, axis=1), 1e-9))[:, None]; dv *= np.minimum(1, lim / np.maximum(np.linalg.norm(dv, axis=1), 1e-9))[:, None]
         pid = own[f]; od = np.argsort(pid, kind='stable'); cut = np.array_split(od, max(1, len(od) // SIZE))
         R = po.map(shade, [(pid[c], P[c], N[c], du[c], dv[c], others) for c in cut], chunksize=1)
     C = np.empty((len(P), 3)); G = np.empty_like(C); NN = np.empty_like(C)
@@ -211,11 +234,11 @@ def build(parts, size=2048, pool=4, report=True):
     rel = np.stack([(NN * t).sum(1), -(NN * bb).sum(1), np.maximum((NN * N).sum(1), .2)], -1); rel = unit(rel)
     idx = ndimage.distance_transform_edt(fid < 0, return_distances=False, return_indices=True)
     def pic(v, bg):
-        a = np.zeros((T, T, 3), np.float32) + bg; a[ry, rx] = v; return np.clip(a[idx[0], idx[1]], 0, 255).astype(np.uint8)
+        a = np.zeros((TH, TW, 3), np.float32) + bg; a[ry, rx] = v; return np.clip(a[idx[0], idx[1]], 0, 255).astype(np.uint8)
     out = {}
     for name in dict.fromkeys(p.node for p in parts):
         sel = np.flatnonzero(np.isin(own, [k for k, p in enumerate(parts) if p.node == name]))
-        key = np.c_[AF[sel].ravel(), np.round(CN[sel].reshape(-1, 3) * 60).astype(int)]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        key = np.c_[F[sel].ravel(), np.round(UV[AF[sel].ravel()] * 65535).astype(int), np.round(CN[sel].reshape(-1, 3) * 60).astype(int)]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
         out[name] = (V[F[sel].ravel()][first], CN[sel].reshape(-1, 3)[first], UV[AF[sel].ravel()][first], inv.reshape(-1, 3))
     return out, dict(base=pic(C, 0), relief=pic(rel * 127.5 + 127.5, 0), glow=pic(G, 0))
 
@@ -237,7 +260,7 @@ def write(path, forms, scale, rough=.42, metal=.15, quality=88):
         J['textures'].append(dict(sampler=0, source=len(J['images']) - 1)); return len(J['textures']) - 1
     roots = []
     for name, extras, meshes, pics, places in forms:
-        small = lambda a, k: np.asarray(Image.fromarray(a).resize((int(a.shape[1] * k),) * 2, Image.LANCZOS))
+        small = lambda a, k: np.asarray(Image.fromarray(a).resize((int(a.shape[1] * k), int(a.shape[0] * k)), Image.LANCZOS))
         J['materials'].append(dict(name=name, pbrMetallicRoughness=dict(baseColorTexture=dict(index=image(pics['base'], quality)), metallicFactor=metal, roughnessFactor=rough),
             normalTexture=dict(index=image(small(pics['relief'], .75), 84)), emissiveTexture=dict(index=image(small(pics['glow'], .5), 82)), emissiveFactor=[1, 1, 1]))
         kids = []
