@@ -520,8 +520,19 @@ const nightfall = ROSTER.find((b) => b.id === 'noxaris')?.evolutions.find((e) =>
 // a cyan gem at each wing's root, magenta stones on its chest, a gear ring turning inside its spiked halo and a jagged
 // silver crescent on its staff. Given one closed skin (its many loose plates, a few millimetres apart in the owner's
 // tool, joined into one), its chest stones and wing gems made to glow (its halo softly), cut into its helmet, wings and
-// legs (the foreleg its staff stands against stays planted), skinned and inked. It keeps Noxaris's ball for now
-if (nightfall) nightfall.models = { ...ROSTER_MODELS.noxaris, monster: 'models/noxaris/evo.glb', scale: 1.7 }
+// legs (the foreleg its staff stands against stays planted), skinned and inked.
+// Its ball is drawn in code (tools/balls/nightfall.py): closed, the knight folded into a sphere of violet and black
+// plates, its helmet and chest stones in front, the shield and the gear with the staff's crescent on its sides, its
+// wings laid round the back under the halo; as it opens, the same ball lets its pieces out, each on its own
+// path: the legs push it up, the helmet rises, the halo stands up behind it, the wings unfold, the discs slide out on
+// their pistons and the arms bring out the staff
+if (nightfall)
+  nightfall.models = {
+    ...ROSTER_MODELS.noxaris,
+    ball: 'models/noxaris/evo-ball.glb',
+    monster: 'models/noxaris/evo.glb',
+    scale: 1.7,
+  }
 
 const zenith = ROSTER.find((b) => b.id === 'scarion')?.evolutions.find((e) => e.name === 'Zenith Scarion')
 // Scarion evolved, from the owner's own model: a great beetle of light in bronze and gold armour on six clawed legs, a
