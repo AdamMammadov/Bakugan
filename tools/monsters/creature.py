@@ -5,6 +5,7 @@ a bone (or bends between several), named as the game moves them (src/three/pose.
 """
 import json, os, struct, sys
 from io import BytesIO
+from scipy.spatial import cKDTree
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'balls'))
 from kit import FAST, PLAIN, Part, box, box2, build, chain, curve, ellipsoid, melt, poly, slab, speck, sphere, step, turn, unit
@@ -32,7 +33,7 @@ def thick(n, *r): return np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(r
 def limb(q, pts, rad, n=9): c = curve(pts, n); return chain(q, c, thick(len(c), *rad))
 def fold(p): return np.c_[np.abs(p[:, 0]), p[:, 1:]]
 def ramp(t, *cols): C = np.asarray(cols, float); x = np.clip(t, 0, 1) * (len(C) - 1); return np.stack([np.interp(x, np.arange(len(C)), C[:, k]) for k in range(3)], 1)
-def lerp(a, b, t): t = np.asarray(t)[:, None]; return np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t
+def lerp(a, b, t): t = np.asarray(t); t = t[:, None] if t.ndim else t; return np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t
 def rnd(i, k=0.): h = np.sin(np.asarray(i, float) * 12.9898 + k * 78.233) * 43758.5453; return h - np.floor(h)
 def frame(o, z, x=(1., 0, 0)):
     """Local axes at o: z along `z`, x as near `x` as it can be. Returns into(p) and the axes."""
@@ -75,6 +76,9 @@ def mirrored(part, name, bone):
     f = np.array([-1, 1, 1.]); lo = (-part.hi[0], *part.lo[1:]); hi = (-part.lo[0], *part.hi[1:])
     q = Part(name, lambda p: part.sdf(p * f), lambda p: part.paint(p * f), lo, hi, part.cell, part.faces, lines=lambda p: part.lines(p * f), node=name, surface=lambda p: part.surface(p * f), detail=part.detail, wear=part.wear); q.bone = bone; return q
 
+def rot(axis, a):
+    """The axes turned by `a` about `axis`, the right-handed way."""
+    x, y, z = unit(np.asarray(axis, float)); K = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]); return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
 class Move:
     """Where a piece drawn for one body goes on another: its point `a` with axes A comes to `b` with axes B, `s` times as big."""
     def __init__(m, a, A, b, B, s): m.a, m.A, m.b, m.B, m.s = np.asarray(a, float), np.asarray(A, float), np.asarray(b, float), np.asarray(B, float), np.ones(3) * s
@@ -173,6 +177,19 @@ def leafy(K, p, cols, rib, turned=None, share=.12, glow=None):
         if turned is not None: c = lerp(c, np.asarray(turned, float) * (.8 + .4 * u)[:, None], (rnd(i[m], 5) < share) * (.55 + .45 * t[m]))
         return lerp(c, rib, np.maximum(1 - step(.04, .12, np.abs(v[m])), .30 * (1 - step(.05, .16, vein[m]))))
     return Shape(d, paint, lambda m: np.maximum((1 - step(.02, .16, np.abs(np.abs(v[m]) - .10))) * .55, .4 * (1 - step(.0, .14, vein[m]))), (0, .62))
+class Vines:
+    """Many round strands at once (tendrils, curls, cords): each a line of points with a radius along it."""
+    def __init__(s, curves, radii, n=10):
+        C, R, T, W = [], [], [], []
+        for i, (c, r) in enumerate(zip(curves, radii)): q = curve(c, n); C.append(q); R.append(thick(len(q), *np.atleast_1d(r))); T.append(np.linspace(0, 1, len(q))); W.append(np.full(len(q), i))
+        s.C, s.R, s.T, s.W = np.concatenate(C), np.concatenate(R), np.concatenate(T), np.concatenate(W); s.n = len(curves); s.tree = cKDTree(s.C); s.last = np.r_[s.W[1:] != s.W[:-1], True]
+        s.D = unit(np.concatenate([np.gradient(c, axis=0) for c in C]))
+    def at(s, p, k=5):
+        """Distance to the nearest strand, how far along it (0 to 1), which one, and its direction there."""
+        e, i = s.tree.query(p, k=k); d = np.full(len(p), 9.); t = np.zeros(len(p)); w = np.zeros(len(p), int); g = np.zeros((len(p), 3))
+        for j in range(k):
+            a = i[:, j]; a = np.where(s.last[a], a - 1, a); A, E = s.C[a], s.C[a + 1] - s.C[a]; u = np.clip(((p - A) * E).sum(1) / np.maximum((E * E).sum(1), 1e-9), 0, 1); x = np.linalg.norm(p - A - u[:, None] * E, axis=1) - (s.R[a] * (1 - u) + s.R[a + 1] * u); m = x < d; d = np.where(m, x, d); t = np.where(m, s.T[a] + u * (s.T[a + 1] - s.T[a]), t); w = np.where(m, s.W[a], w); g[m] = s.D[a[m]]
+        return d, t, w, g
 class Tube:
     """A long body along a line, with a back: for each point how far outside it, how far along, and the way round from the back."""
     def __init__(s, pts, rad, back, n=10):
@@ -207,6 +224,48 @@ def onto(sdf, p, n=8):
     for _ in range(n):
         g = np.stack([sdf(p + o) - sdf(p - o) for o in np.eye(3) * e], 1) / (2 * e); p -= (sdf(p) / np.maximum((g * g).sum(1), .2))[:, None] * g
     return p, unit(np.stack([sdf(p + o) - sdf(p - o) for o in np.eye(3) * e], 1))
+
+def scatter(sdf, lo, hi, n, seed):
+    """n spots strewn over a skin inside a box; the way out of it at each."""
+    g = np.random.default_rng(seed); q, w = onto(sdf, g.uniform(lo, hi, (n, 3))); ok = np.abs(sdf(q)) < .01; return q[ok], w[ok], g
+def tufts(name, sdf, keep, way, lens, rads, n, seed, box, gap, room, faces, bone, cols, cell=.0100, curl=.30):
+    """Locks of hair standing on a skin, wherever keep(q) says; way(q, out) is how they lie."""
+    q, w, g = scatter(sdf, *box, n, seed); ok = keep(q); q, w = q[ok], w[ok]; ok = spaced(q, gap); q, w = q[ok], w[ok]; f = way(q, w) + g.normal(0, .12, q.shape); K = Locks(q - w * .010, f, lens(q) * g.uniform(.72, 1.22, len(q)), g.uniform(*rads, len(q)), curl, w, seed)
+    return forge(name, lambda p: [K.shape(p, *(cols(K, p) if callable(cols) else cols))], *room, cell, faces, bone, detail=.85, wear=(0, .06))
+def rope(p, C, R=.034, turns=150, n=3):
+    """A cord laid of n strands: its distance, and where the strands are."""
+    d, t = chain(p, C, np.full(len(C), R)); i = np.clip((t * (len(C) - 1)).astype(int), 0, len(C) - 2); T = unit(C[i + 1] - C[i]); w = p - C[i]; w = w - (w * T).sum(1, keepdims=True) * T; U = unit(np.cross(T, [0, .3, 1.])); a = np.arctan2((w * np.cross(T, U)).sum(1), (w * U).sum(1)); tw = np.sin(n * a + t * turns); return d - .19 * R * tw, tw
+def seat(sdf, at, way, deep):
+    """Where an eye sits: on the skin near `at`, sunk by `deep`, looking `way`. Its middle and its own axes (y up, z out)."""
+    n = unit(np.asarray(way, float)); o = onto(sdf, [at])[0][0] - n * deep; into, M = frame(o, n); return o, into, M
+def iris(q, r, cols, slit=(1., 1.), pup=.36, dark=(12, 8, 10), glow=1.1):
+    """An eye seen from the front: rings of colour from the middle out, a pupil as wide and as high as `slit` says."""
+    def f(k): a = np.hypot(q[k, 0], q[k, 1]) / r; pu = np.hypot(q[k, 0] / slit[0], q[k, 1] / slit[1]) / r < pup; return np.where(pu[:, None], dark, ramp(np.clip(a * 1.1, 0, 1), *cols)), np.where(pu, 0, glow * (1 - step(.66, 1.02, a)))
+    return f
+def lids(q, r, up, low, slant=.4, thick=.010, bow=0.):
+    """Eyelids round a ball of radius r: open between `low` below its middle and `up` above it, the upper lid falling by `slant` towards the nose."""
+    le = np.linalg.norm(q, axis=1); a, b = q[:, 0], q[:, 1]; gap = np.maximum(b - up - slant * a + bow * a * a, -low - b + .25 * np.abs(a) + bow * a * a); return np.maximum(np.maximum(np.abs(le - r - .005) - thick, -gap), -q[:, 2] - .010)
+def leg(q, L, R, n=7): return limb(q, L, R, n)
+def paws(q, at, w=.07, h=.05, l=.10, n=4, out=.35, claw=.018):
+    """A foot of n toes under `at`, pointing forward: the foot, and its blunt nails."""
+    o = q - np.asarray(at, float); d = ellipsoid(o, (0, h * .9, 0), (w, h, l * .8)); c = np.full(len(q), 9.)
+    for i in range(n): x = (i - (n - 1) / 2) / max((n - 1) / 2, 1); e = np.array([x * w * .82, h * .62, l * (.86 - .22 * x * x)]); d = melt(d, ellipsoid(o, e, (w * 1.15 / n + .008, h * .62, l * .42)), .012); T = unit(np.array([x * out, -.30, 1.])); c = np.minimum(c, chain(o, np.array([e + T * l * .28, e + T * (l * .30 + claw * 1.7)]), np.array([claw * .72, claw * .52]))[0])
+    return np.maximum(d, -o[:, 1]), np.maximum(c, -o[:, 1])
+def grasp(p, o, ax, r, R=.036, n=4, gap=.072, open_=None):
+    """Fingers closed round a shaft of radius r that runs through o along ax; they part on the side `open_` points to."""
+    ax = unit(np.asarray(ax, float)); q = p - np.asarray(o, float); h = q @ ax; w = q - h[:, None] * ax; m = np.linalg.norm(w, axis=1); d = np.full(len(p), 9.)
+    for i in range(n): d = np.minimum(d, np.hypot(m - r - R * .8, h - (i - (n - 1) / 2) * gap) - R * (1 - .10 * abs(i - (n - 1) / 2)))
+    if open_ is not None: d = np.maximum(d, (w @ unit(np.asarray(open_, float))) - (r + R) * .62)
+    return d
+def links(p, c, gap=.098, long=.032, wide=.034, r=.0145):
+    """A chain of round links along the line c, every other one turned a quarter."""
+    d = np.full(len(p), 9.); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; n = max(int(s[-1] / gap), 1); T = unit(np.gradient(c, axis=0))
+    for i in range(n + 1):
+        u = i * s[-1] / n; o = np.array([np.interp(u, s, c[:, k]) for k in range(3)]); t = unit(np.array([np.interp(u, s, T[:, k]) for k in range(3)])); w = np.linalg.norm(p - o, axis=1) < long + wide + 5 * r
+        if not w.any(): continue
+        b = unit(np.cross(t, [.3, .2, 1.])); e = np.cross(t, b) if i % 2 else b; q = p[w] - o; x = q @ e; y = q @ np.cross(t, e); d[w] = np.minimum(d[w], np.hypot(np.hypot(np.maximum(np.abs(q @ t) - long, 0), x) - wide, y) - r)
+    return d
+def spun(r, y, prof): """Something turned on a lathe: its outline as (radius, height) points."""; return poly(r, y, prof)
 
 
 # ---- the skeleton
@@ -261,7 +320,7 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
         if runs[-1][1] - runs[-1][0] + n > 65535: runs.append([runs[-1][1]] * 2)
         runs[-1][1] += n
     prims = []
-    for a, b in runs:
+    for a, b in (r for r in runs if r[1] > r[0]):
         f = F[(F[:, 0] >= a) & (F[:, 0] < b)] - a; at = {}
         for what, i in A.items():
             q = dict(acc[i]); q.update(byteOffset=a * J_STRIDE[what], count=b - a)
