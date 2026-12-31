@@ -345,40 +345,36 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // the game owner's own Bakugan: made from an AI picture after the anime (sent by the owner); the
   // glowing wing markings brightened to the picture's green; skinned and inked (inkThin for the thin wings)
   dharak: { monster: 'models/dharak/monster.glb', fly: true, scale: 2.3, length: 1.7, stage: 1.6 },
-  // the game owner's own design, from the owner's own model: its broken wing replaced by a mirror of the good one,
-  // its flaming tail end (grown into its left foot) swung out clear of it, fire painted on its crown and tail flame
-  // and lava cracks on its armour (they glow), skinned and inked. A winged giant standing on its legs. Its ball is
-  // drawn in code (tools/balls/embral.py): closed, a ball of red scales in black armour, its head folded down in front,
+  // the game's own design, drawn in code (tools/monsters/embral.py): an ember dragon crouched to spring, red pebbled
+  // hide, brass plates down its front, black lava with fire in its cracks over brow, chest, shoulders and shins, flames
+  // standing between its horns and at the end of its tail. A winged giant standing on its legs. Its ball is
+  // drawn in code too (tools/balls/embral.py): closed, a ball of red scales in black armour, its head folded down in front,
   // the wings laid round the back; as it opens, each piece comes out on its own path: head, arms, legs, wings and a
   // tail with fire at its end
   embral: { ball: 'models/embral/ball.glb', monster: 'models/embral/monster.glb', scale: 2, length: 1.7, stage: 1.3 },
-  // the game owner's own design, from the owner's own model: a claw lying loose on the floor dropped, the wings (in
-  // pieces in the model) rebuilt whole and set behind the shoulder pads, welded so no seam opens, repainted after the
-  // owner's picture (deep navy skin with pale spots, blue-steel armour, gold claws and trident; the tide-lines, eyes
-  // and trident tips glow), skinned and inked. A winged giant standing on its legs, its trident in its right hand.
+  // the game's own design, drawn in code (tools/monsters/tidevane.py): a sea dragon knight, its night-blue hide spotted
+  // like a whale shark's, a manta's fins behind it for a cloak, breastplate, shoulders and knees of ribbed shell let into
+  // gold; the tide lines, eyes and trident tips glow. A winged giant standing on its legs, its trident in its right hand.
   // Its ball is drawn in code (tools/balls/tidevane.py): closed, a ball of deep blue scales with a spiral shell on each
   // side; as it opens, the shells ride out on its shoulders, its wide fins spread and it draws its trident from inside
   tidevane: { ball: 'models/tidevane/ball.glb', monster: 'models/tidevane/monster.glb', scale: 2, length: 1.7, stage: 1.3 },
-  // the game's own Terra Bakugan, from the owner's own model: a low, heavy beast on four legs under a shell of rock
-  // plates, a ridge of amber crystals on its back and on its tail's maul, a horned head with a bone shield behind
-  // it. Given one closed skin (so nothing of its inside shows), its crystals and eyes glow, skinned and inked. Long
-  // and low, so it is given its whole length. Its ball is drawn in code
+  // the game's own Terra Bakugan, drawn in code (tools/monsters/cragmaul.py): a low, heavy beast on four legs under
+  // banded plates of cracked sandstone, a ridge of six-sided amber crystals on its back and more at its knees and on its
+  // tail's maul, a horned head with a stone shield behind it. Long and low, so it is given its whole length. Its ball is
+  // drawn in code
   // (tools/balls/cragmaul.py): closed, a shell of sand-coloured rock with the bone-crested head sunk in its ring; as it
   // opens, the shell parts in two halves, the crystals stand up from under it, the head, legs and maul tail come out
-  cragmaul: { ball: 'models/cragmaul/ball.glb', monster: 'models/cragmaul/monster.glb', scale: 1.45, length: 2.5, stage: 0.92 },
-  // the game's own Ventus Bakugan, from the owner's own model: a great green bird with a pale breast, a crest of jade
-  // plumes, wide wings and a fan of tail feathers. Its eyes, which sat dark under its brow, are painted glowing cyan
-  // as in the owner's picture, and the leaf-shaped gem in its breast glows. Given one closed skin, cut into its head,
-  // wings, tail fan and feet, skinned and inked (inkThin for the thin feathers). It hovers, its wings spread, so it is
+  cragmaul: { ball: 'models/cragmaul/ball.glb', monster: 'models/cragmaul/monster.glb', scale: 1.3, length: 2.2, stage: 0.92 },
+  // the game's own Ventus Bakugan, drawn in code (tools/monsters/aeryx.py): a great green eagle with a white breast, a
+  // crest of pale plumes, wide wings and a fan of tail feathers, every quill and covert its own; its eyes and the leaf of
+  // light in its breast glow. It hovers, its wings spread, so it is
   // given their whole span. Its ball is drawn in code (tools/balls/aeryx.py): closed, an eagle
   // asleep with its wings drawn round it, its hooked beak on its breast; as it opens, the wings go up feather by
   // feather, the head rises on its neck, the tail fans out and it stands on its talons
   aeryx: { ball: 'models/aeryx/ball.glb', monster: 'models/aeryx/monster.glb', fly: true, scale: 1.3, length: 2.2 },
-  // the game's own Haos Bakugan, from the owner's own model: a great beetle of light on six armoured legs, pearl and
-  // gold armour, a twin pair of long curved horns arching forward from its shield (the owner modelled one; its twin,
-  // which broke off in the owner's tool, is the same horn mirrored to the other side, both turned a little outward so
-  // they stand side by side), a short gold horn on its head and cyan eyes that glow. Given one closed skin, cut into
-  // its head and front and back legs (the middle pair stay with the body), skinned and inked. Its ball is
+  // the game's own Haos Bakugan, drawn in code (tools/monsters/scarion.py): a great beetle of light on six jointed legs,
+  // pearl enamel let into gold, a twin pair of long horns arching forward from its shield, hung with gold beads, a gold
+  // horn on its nose and faceted cyan eyes that glow; its middle pair of legs stays with the body. Its ball is
   // drawn in code (tools/balls/scarion.py): closed, a scarab rolled up under its wing cases; as it opens, the cases
   // swing off its back, veined wings unfold from under them, its twin horns rise and it stands on six jointed legs
   scarion: { ball: 'models/scarion/ball.glb', monster: 'models/scarion/monster.glb', scale: 1.35, length: 2.3, stage: 0.95 },
@@ -532,6 +528,7 @@ if (monolith)
     ball: 'models/cragmaul/monolith-ball.glb',
     monster: 'models/cragmaul/monolith.glb',
     scale: 1.8,
+    length: 2.5,
     stage: 1,
   }
 
