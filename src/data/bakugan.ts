@@ -378,16 +378,15 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // drawn in code (tools/balls/scarion.py): closed, a scarab rolled up under its wing cases; as it opens, the cases
   // swing off its back, veined wings unfold from under them, its twin horns rise and it stands on six jointed legs
   scarion: { ball: 'models/scarion/ball.glb', monster: 'models/scarion/monster.glb', scale: 1.35, length: 2.3, stage: 0.95 },
-  // the game's own Darkus Bakugan, from the owner's own model: a centaur knight of the eclipse in violet and black
-  // armour, a ring of dark spikes behind its horned helmet, a crescent-bladed staff and a round shield. The knob on its
-  // halo, which floated loose in the owner's tool, is joined back onto the ring, and the thin horn on its helmet is
-  // made as thick as in the owner's picture. Given one closed skin, its chest stone, visor and shield ring (and its
-  // halo, softly) made to glow; cut into its helmet and four legs, skinned and inked. It stands tall (its halo and
-  // staff reach high over its back), so it is shown a size up. Its ball is drawn in code
+  // the game's own Darkus Bakugan, drawn in code (tools/monsters/noxaris.py) after the owner's own design: a centaur
+  // knight of the eclipse in violet plate edged with beaten silver, mail under it, a horned helmet before a ring of blunt
+  // spikes, a crescent-bladed staff and a round shield with a moon on it. One skin on a skeleton (helmet, both arms with
+  // the forelegs, hind legs, tail), inked. Its staff and halo reach high over it, so it is shown two sizes up to stand
+  // level with the others. Its ball is drawn in code
   // (tools/balls/noxaris.py): closed, a knight rolled up in his cloak, his shield on one side, his moon-bladed staff
   // in his fist on the other; as it opens, four horse's legs lift it, the knight rises out of it, the shield comes off
   // the ball's side onto his arm, the cloak streams behind him and a crescent stands at his back
-  noxaris: { ball: 'models/noxaris/ball.glb', monster: 'models/noxaris/monster.glb', scale: 1.55 },
+  noxaris: { ball: 'models/noxaris/ball.glb', monster: 'models/noxaris/monster.glb', scale: 1.95 },
   // the game's own second Pyrus Bakugan, drawn in code (tools/monsters/kilnar.py): a crimson ape that is its own forge,
   // a barred furnace in its beaten copper breastplate, two flues burning on its back (live fire), iron gauntlets it
   // leans its weight on. One skin on a skeleton (neck, head, jaw, both arms), inked. Its ball is drawn in code too
