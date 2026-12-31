@@ -1,0 +1,213 @@
+"""
+Monsters drawn in code, with the balls' own kit (tools/balls/kit.py): solids given by their distance, meshed, painted and
+packed. What a creature needs on top of a ball is here: fur, beaten metal, leather, and a skeleton. Every part hangs on
+a bone (or bends between several), named as the game moves them (src/three/pose.ts).
+"""
+import json, os, struct, sys
+from io import BytesIO
+import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'balls'))
+from kit import FAST, PLAIN, Part, box, box2, build, chain, curve, ellipsoid, melt, poly, slab, speck, sphere, step, turn, unit
+from plates import bumps
+
+class grain:
+    """Space broken into uneven cells of about `size`: how far a point is from the nearest border, and which cell holds it. Worked out
+    on the spot from the cells round the point, so fine grain over a whole monster takes no memory."""
+    NEAR = np.stack(np.meshgrid(*[np.arange(3)] * 3, indexing='ij'), -1).reshape(-1, 3) - 1
+    def __init__(s, size, seed=1): s.size, s.seed = size, seed
+    def spot(s, c):
+        h = c[..., 0] * 73856093 ^ c[..., 1] * 19349663 ^ c[..., 2] * 83492791 ^ s.seed * 2654435; h = (h ^ (h >> 13)) * 1274126177 & 0x7fffffff; return h, np.stack([(h >> k & 1023) / 1023. for k in (2, 11, 20)], -1)
+    def near(s, p):
+        """How far from the middle of its cell, and which cell."""
+        n = 20000
+        if len(p) > n: r = [s.near(p[i:i + n]) for i in range(0, len(p), n)]; return np.concatenate([a for a, _ in r]), np.concatenate([b for _, b in r])
+        q = p / s.size; h, o = s.spot(np.floor(q).astype(np.int64)[:, None] + s.NEAR); S = np.floor(q)[:, None] + s.NEAR + .08 + .84 * o; D = ((S - q[:, None])**2).sum(2); i = D.argmin(1); r = np.arange(len(p)); return np.sqrt(D[r, i]) * s.size, h[r, i] % 100003
+    def at(s, p):
+        n = 20000
+        if len(p) > n: r = [s.at(p[i:i + n]) for i in range(0, len(p), n)]; return np.concatenate([a for a, _ in r]), np.concatenate([b for _, b in r])
+        q = p / s.size + .16 * np.stack([bumps(p, 2.6 / s.size), bumps(p[:, [1, 2, 0]], 2.3 / s.size), bumps(p[:, [2, 0, 1]], 2.9 / s.size)], 1); c = np.floor(q).astype(np.int64)[:, None] + s.NEAR; h, o = s.spot(c); S = c + .08 + .84 * o; D = ((S - q[:, None])**2).sum(2); i = np.argpartition(D, 2, 1)[:, :3]; i = np.take_along_axis(i, np.argsort(np.take_along_axis(D, i, 1), 1), 1); r = np.arange(len(p)); a = S[r, i[:, 0]]; d = np.full(len(p), 9.)
+        for k in (1, 2): b = S[r, i[:, k]]; d = np.minimum(d, (((a + b) / 2 - q) * unit(b - a)).sum(1))
+        return np.maximum(d, 0) * s.size, h[r, i[:, 0]] % 100003
+def thick(n, *r): return np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(r)), r)
+def limb(q, pts, rad, n=9): c = curve(pts, n); return chain(q, c, thick(len(c), *rad))
+def fold(p): return np.c_[np.abs(p[:, 0]), p[:, 1:]]
+def ramp(t, *cols): C = np.asarray(cols, float); x = np.clip(t, 0, 1) * (len(C) - 1); return np.stack([np.interp(x, np.arange(len(C)), C[:, k]) for k in range(3)], 1)
+def lerp(a, b, t): t = np.asarray(t)[:, None]; return np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t
+def rnd(i, k=0.): h = np.sin(np.asarray(i, float) * 12.9898 + k * 78.233) * 43758.5453; return h - np.floor(h)
+def frame(o, z, x=(1., 0, 0)):
+    """Local axes at o: z along `z`, x as near `x` as it can be. Returns into(p) and the axes."""
+    c = unit(np.asarray(z, float)); a = np.asarray(x, float); a = unit(a - (a @ c) * c); b = np.cross(c, a); M = np.stack([a, b, c], 1); o = np.asarray(o, float); return (lambda p: (p - o) @ M), M
+
+
+class Shape:
+    """One skin of a part: its distance, its colour (a constant, or f(which) giving colours, or colours and glow), its relief
+    (f(which), 0 to 1 deep) and its surface (metalness, roughness)."""
+    def __init__(s, d, col, ln=None, surf=(0, .8)): s.d, s.col, s.ln, s.surf = d, col, ln, surf
+def forge(name, shapes, lo, hi, cell, faces, bone, soft=.009, **k):
+    """A Part made of Shapes; `soft` rounds the corners between them; `bone` is the bone it rides on, or f(p) giving {bone: weight}."""
+    def dist(p):
+        was = PLAIN[0]; PLAIN[0] = True
+        try:
+            S = shapes(p); d = S[0].d   # run together by a hair's breadth, so where two skins meet the mesh has a small round corner, not a saw's edge
+            for s in S[1:]: d = melt(d, s.d, soft)
+            return d
+        finally: PLAIN[0] = was
+    def pick(p): S = shapes(p); return S, np.argmin([s.d for s in S], 0)
+    def paint(p):
+        S, w = pick(p); c = np.empty((len(p), 3)); g = np.zeros((len(p), 3))
+        for i, s in enumerate(S):
+            m = np.flatnonzero(w == i)
+            if not len(m): continue
+            r = s.col(m) if callable(s.col) else np.asarray(s.col, float); r, gl = r if isinstance(r, tuple) else (r, None); c[m] = r
+            if gl is not None: g[m] = gl if np.ndim(gl) == 2 else c[m] * np.reshape(gl, (-1, 1))
+        return c, g
+    def lines(p):
+        S, w = pick(p); o = np.zeros(len(p))
+        for i, s in enumerate(S):
+            if s.ln is None: continue
+            m = np.flatnonzero(w == i)
+            if len(m): o[m] = s.ln(m)
+        return o
+    def surface(p): S, w = pick(p); return np.array([s.surf for s in S], float)[w]
+    q = Part(name, dist, paint, lo, hi, cell, faces, lines=lines, node=name, surface=surface, **k); q.bone = bone; return q
+def mirrored(part, name, bone):
+    """The same part on the other side."""
+    f = np.array([-1, 1, 1.]); lo = (-part.hi[0], *part.lo[1:]); hi = (-part.lo[0], *part.hi[1:])
+    q = Part(name, lambda p: part.sdf(p * f), lambda p: part.paint(p * f), lo, hi, part.cell, part.faces, lines=lambda p: part.lines(p * f), node=name, surface=lambda p: part.surface(p * f), detail=part.detail, wear=part.wear); q.bone = bone; return q
+
+
+# ---- skins
+def strands(p, flow, f=62, s=7, k=0):
+    """Noise drawn out along `flow`: hair. -1 to 1."""
+    flow = np.asarray(flow, float); a = (p * flow).sum(-1, keepdims=True); return speck(p - flow * a * (1 - 1 / s), f, k)
+def hair(p, flow): return .50 * strands(p, flow, 34, 6, 1) + .55 * strands(p, flow, 88, 9, 2)
+def furry(p, flow, dark, col, tip, h=None):
+    """Hair's colour: dark between the strands, each lock its own shade."""
+    h = hair(p, flow) if h is None else h; b = strands(p, flow, 13, 4, 3); return ramp(.46 + .42 * h + .20 * b, dark, col, col, tip)
+def dents(p, size=.055, seed=4):
+    """Hammer marks: shallow bowls side by side."""
+    g = grain(size, seed); d, _ = g.near(p); return np.clip(1 - (d / (size * .62))**2, 0, 1)
+def beaten(p, col, size=.055, soot=0., patina=0., seed=4):
+    """Beaten metal: every hammer mark its own tone, soot in the hollows, a little green where it is old."""
+    g = grain(size, seed); d, i = g.near(p); c = np.asarray(col, float) * (.80 + .30 * rnd(i) + .12 * np.clip(d / size, 0, 1))[:, None]; b = bumps(p, 5.2) + .6 * speck(p, 22, 4)
+    if patina: c = lerp(c, (74, 132, 116), np.clip(b - .35, 0, 1) * patina)
+    return c * (1 - (soot + .25 * soot * speck(p, 9, 2)) * np.clip(.5 - bumps(p, 3.1), 0, 1))[:, None]
+def wrinkle(p, size=.042, seed=9):
+    """Folds of thick skin: long cells lying across, their edges broken up so no net shows. 0..1."""
+    q = p + .35 * size * np.stack([speck(p, .5 / size, 3), speck(p, .5 / size, 4), speck(p, .5 / size, 5)], 1); a = grain(size * 1.9, seed).at(q * [1, 2.3, 1.2])[0]; b = grain(size * .55, seed + 1).at(q * [1, 1.5, 1])[0]
+    keep = step(-.25, .55, speck(p, .45 / size, 11)); return np.maximum((1 - step(0, size * .34, a)) * keep, .30 * (1 - step(0, size * .16, b)))
+def hide(p, col, size=.042, seed=9):
+    """Bare thick skin."""
+    return np.asarray(col, float) * (.97 + .15 * bumps(p, 7) + .07 * speck(p, 34) - .26 * wrinkle(p, size, seed))[:, None]
+def creases(p, size=.042, seed=9): return .8 * wrinkle(p, size, seed)
+
+
+class Locks:
+    """Many tapering locks of hair, each a bent cone; a point looks only at the ones nearest to it."""
+    N = 9
+    def __init__(s, roots, ways, lens, rads, curl=.25, up=None, seed=0):
+        """roots n x 3, ways n x 3 (which way they lie), up n x 3 (away from the skin): each starts out of the skin and lies down again."""
+        from scipy.spatial import cKDTree
+        n = len(roots); r = np.random.default_rng(seed); ways = unit(ways); up = unit(up if up is not None else ways); side = unit(np.cross(ways, up) + 1e-6); L = np.asarray(lens)[:, None]; t = np.linspace(0, 1, s.N); w = r.uniform(-1, 1, (n, 1)) * curl
+        a, b, c, d = roots - up * .02, roots + (ways * .34 + up * .20) * L, roots + (ways * .74 + up * .16 + side * w * .5) * L, roots + (ways * 1.02 - up * .02 + side * w) * L
+        s.C = sum(k[:, None] * v[:, None] for k, v in zip(((1 - t)**3, 3 * t * (1 - t)**2, 3 * t * t * (1 - t), t**3), (a, b, c, d))) if False else np.stack([(1 - u)**3 * a + 3 * u * (1 - u)**2 * b + 3 * u * u * (1 - u) * c + u**3 * d for u in t], 1)
+        s.R = np.asarray(rads)[:, None] * np.interp(t, [0, .2, .5, .8, 1], [.75, 1.0, .82, .44, .14]); s.T = t; s.tree = cKDTree(s.C.reshape(-1, 3)); s.n = n; s.way = ways
+    def at(s, p, k=5):
+        """Distance to the nearest lock, how far along it, and which."""
+        _, j = s.tree.query(p, k=k); best = np.full(len(p), 9.); at = np.zeros(len(p)); who = np.zeros(len(p), int)
+        for c in range(k):
+            i, m = np.divmod(j[:, c], s.N)
+            for a in (np.maximum(m - 1, 0), np.minimum(m, s.N - 2)):
+                A, B = s.C[i, a], s.C[i, a + 1]; e = B - A; t = np.clip(((p - A) * e).sum(1) / (e * e).sum(1), 0, 1); d = np.linalg.norm(p - A - t[:, None] * e, axis=1) - (s.R[i, a] * (1 - t) + s.R[i, a + 1] * t); f = d < best
+                best = np.where(f, d, best); at = np.where(f, (a + t) / (s.N - 1), at); who = np.where(f, i, who)
+        return best, at, who
+    def shape(s, p, dark, col, tip, ember=None):
+        d, t, i = s.at(p)
+        def paint(m):
+            q, w, u = p[m], i[m], t[m]; f = s.way[w]; h = hair(q, f); c = ramp(.30 + .42 * u + .30 * h + .22 * (rnd(w) - .5), dark, col, col, tip); g = None
+            if ember is not None: k = step(.74, 1.0, u + .10 * h) * (rnd(w, 3) > .78); c = lerp(c, ember, k); g = .85 * k
+            return (c, g) if g is not None else c
+        return Shape(d, paint, lambda m: np.clip(.5 - .5 * hair(p[m], s.way[i[m]]), 0, 1), (0, .86))
+def onto(sdf, p, n=8):
+    """Points brought onto a skin; also the way out of it there."""
+    p = np.array(p, float); e = .004
+    for _ in range(n):
+        g = np.stack([sdf(p + o) - sdf(p - o) for o in np.eye(3) * e], 1) / (2 * e); p -= (sdf(p) / np.maximum((g * g).sum(1), .2))[:, None] * g
+    return p, unit(np.stack([sdf(p + o) - sdf(p - o) for o in np.eye(3) * e], 1))
+
+
+# ---- the skeleton
+class Bones:
+    """bones: {name: (parent or None for the body, pivot, swing)}; 'body' is the root, at the origin."""
+    def __init__(s, bones): s.b = dict(body=(None, (0, 0, 0), None)) | {n: (up or 'body', at, k) for n, (up, at, k) in bones.items()}; s.names = list(s.b)
+    def weigh(s, bone, V):
+        """Four bones and their shares for each vertex."""
+        W = np.zeros((len(V), len(s.names)))
+        if callable(bone):
+            for k, w in bone(V).items(): W[:, s.names.index(k)] = w
+            W[:, 0] = np.maximum(1 - W.sum(1), 0); W /= W.sum(1, keepdims=True)
+        else: W[:, s.names.index(bone)] = 1
+        j = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, j, 1); w = np.round(w / w.sum(1, keepdims=True) * 255).astype(int); w[:, 0] += 255 - w.sum(1); return np.where(w > 0, j, 0).astype(np.uint8), w.astype(np.uint8)
+
+
+def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol=(.007, .0048, .0116), flames=(), quality=90):
+    """The game's monster file: one skin on a skeleton, an ink outline round it, and places where live fire burns
+    (flames: bone, spot, height, width)."""
+    from PIL import Image
+    import fast_simplification
+    by = {p.node: p for p in parts}; V = []; N = []; U = []; F = []; J4 = []; W4 = []; o = 0; IV = []; IF = []; IJ = []; IW = []; io_ = 0
+    for name, (v, n, u, f) in meshes.items():
+        j, w = bones.weigh(by[name].bone, v); V.append(v); N.append(n); U.append(u); F.append(f + o); J4.append(j); W4.append(w); o += len(v)
+        # the outline: the part's own shape, welded and lighter, pushed out a little and turned inside out
+        _, first, inv = np.unique(np.round(v, 6), axis=0, return_index=True, return_inverse=True); a = v[first]; g = inv.reshape(-1)[f]; g = g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]
+        if len(g) > 900: a, g = fast_simplification.simplify(a.astype(np.float32), g.astype(np.int32), target_reduction=.62); a = a.astype(float)
+        nn = np.zeros_like(a); fn = np.cross(a[g[:, 1]] - a[g[:, 0]], a[g[:, 2]] - a[g[:, 0]])
+        for c in range(3): np.add.at(nn, g[:, c], fn)
+        a = a + unit(nn) * ink * height; j, w = bones.weigh(by[name].bone, a); IV.append(a); IF.append(g[:, ::-1] + io_); IJ.append(j); IW.append(w); io_ += len(a)
+    V, N, U, F, J4, W4 = map(np.concatenate, (V, N, U, F, J4, W4)); IV, IF, IJ, IW = map(np.concatenate, (IV, IF, IJ, IW))
+    both = np.vstack([V, IV]); lo, hi = both.min(0), both.max(0); mid = (lo + hi) / 2; k = float((hi - lo).max() / 2) * 1.0002   # nothing may round past the end of the scale
+    blob = bytearray(); views = []; acc = []; J = dict(asset=dict(version='2.0'), extensionsUsed=['KHR_mesh_quantization', 'KHR_materials_unlit'], extensionsRequired=['KHR_mesh_quantization'], nodes=[], meshes=[], materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)])
+    def view(b, target=None, stride=None):
+        while len(blob) % 4: blob.append(0)
+        v = dict(buffer=0, byteOffset=len(blob), byteLength=len(b)); target and v.update(target=target); stride and v.update(byteStride=stride); blob.extend(b); views.append(v); return len(views) - 1
+    def image(a, q, s=1.):
+        im = Image.fromarray(a); im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS) if s != 1 else im; o = BytesIO(); im.save(o, 'JPEG', quality=q, subsampling=0 if q > 88 else 2); J['images'].append(dict(mimeType='image/jpeg', bufferView=view(o.getvalue()))); J['textures'].append(dict(sampler=0, source=len(J['images']) - 1)); return dict(index=len(J['textures']) - 1)
+    def array(a, comp, kind, target=34962, stride=None, norm=False, **x): acc.append(dict(bufferView=view(a.tobytes(), target, stride), componentType=comp, count=len(a), type=kind, **(dict(normalized=True) if norm else {}), **x)); return len(acc) - 1
+    def pos(v): q = np.zeros((len(v), 4), np.int16); q[:, :3] = np.round((v - mid) / k * 32767); return array(q, 5122, 'VEC3', stride=8, norm=True, min=q[:, :3].min(0).tolist(), max=q[:, :3].max(0).tolist())
+    def index(f, n): big = n >= 65535; a = f.astype(np.uint32 if big else np.uint16).ravel(); return array(a, 5125 if big else 5123, 'SCALAR', 34963)
+    mr = image(pics['surface'], 80, .5) if 'surface' in pics else None
+    J['materials'].append(dict(name='skin', pbrMetallicRoughness=dict(baseColorTexture=image(pics['base'], quality), **(dict(metallicRoughnessTexture=mr) if mr else dict(metallicFactor=0, roughnessFactor=.7))), normalTexture=image(pics['relief'], 86, 1 if FAST else .75), emissiveTexture=image(pics['glow'], 82, .5), emissiveFactor=[1, 1, 1]))
+    J['materials'].append(dict(name='ink', pbrMetallicRoughness=dict(baseColorFactor=[*inkcol, 1], metallicFactor=0, roughnessFactor=.9), extensions=dict(KHR_materials_unlit={})))
+    nb = np.zeros((len(N), 4), np.int8); nb[:, :3] = np.round(N * 127); uv = np.round(np.clip(U, 0, 1) * 65535).astype(np.uint16)
+    A = dict(POSITION=pos(V), NORMAL=array(nb, 5120, 'VEC3', stride=4, norm=True), TEXCOORD_0=array(uv, 5123, 'VEC2', stride=4, norm=True), JOINTS_0=array(J4, 5121, 'VEC4', stride=4), WEIGHTS_0=array(W4, 5121, 'VEC4', stride=4, norm=True))
+    J['meshes'].append(dict(name='skin', primitives=[dict(attributes=A, indices=index(F, len(V)), material=0)]))
+    J['meshes'].append(dict(name='ink', primitives=[dict(attributes=dict(POSITION=pos(IV), JOINTS_0=array(IJ, 5121, 'VEC4', stride=4), WEIGHTS_0=array(IW, 5121, 'VEC4', stride=4, norm=True)), indices=index(IF, len(IV)), material=1)]))
+    at = {n: np.asarray(p, float) for n, (_, p, _) in bones.b.items()}; ibm = []
+    for n, (up, p, swing) in bones.b.items():
+        J['nodes'].append(dict(name=n, translation=(at[n] - (at[up] if up else 0)).tolist(), **(dict(extras=dict(swing=swing)) if swing is not None else {}))); M = np.eye(4) * k; M[3, 3] = 1; M[:3, 3] = mid - at[n]; ibm.append(M.T.astype(np.float32).ravel())
+    for i, (n, (up, _, _)) in enumerate(bones.b.items()):
+        if up: J['nodes'][bones.names.index(up)].setdefault('children', []).append(i)
+    for i, (n, spot, h, w) in enumerate(flames): J['nodes'].append(dict(name=f'fx_flame_{n}_{i}', translation=(np.asarray(spot, float) - at[n]).tolist(), extras=dict(flame=dict(height=h, width=w)))); J['nodes'][bones.names.index(n)].setdefault('children', []).append(len(J['nodes']) - 1)
+    acc.append(dict(bufferView=view(np.concatenate(ibm).tobytes()), componentType=5126, count=len(ibm), type='MAT4')); J['skins'] = [dict(joints=list(range(len(bones.names))), inverseBindMatrices=len(acc) - 1, skeleton=0)]
+    s0 = len(J['nodes']); J['nodes'] += [dict(name='skin', mesh=0, skin=0), dict(name='ink', mesh=1, skin=0), dict(name='monster', children=[0, s0, s0 + 1])]
+    J.update(scenes=[dict(nodes=[s0 + 2])], scene=0, accessors=acc, bufferViews=views)
+    while len(blob) % 4: blob.append(0)
+    J['buffers'] = [dict(byteLength=len(blob))]; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
+    with open(path, 'wb') as fh: fh.write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(blob)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(blob), b'BIN\0') + bytes(blob))
+    print(path, (28 + len(j) + len(blob)) // 1000, 'KB', len(F), 'faces +', len(IF), 'ink'); return path
+
+
+def fitted(parts):
+    """Each part's box measured rather than guessed: where its skin really is, and a little more."""
+    from kit import pieces, run as many
+    def room(k):
+        q = parts[k]; lo, hi = np.array(q.lo) - .25, np.array(q.hi) + .25; h = .034; ax = [np.arange(lo[i], hi[i] + h, h) for i in range(3)]; g = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); m = g[pieces(q.sdf, g) < h]; return m.min(0) - h * .6, m.max(0) + h * .6
+    for q, (lo, hi) in zip(parts, many(room, len(parts))): q.lo, q.hi = tuple(lo), tuple(hi)
+def run(parts, bones, flames=(), height=2., faces=118000):
+    """python3 tools/monsters/<name>.py out.glb [picture size] [part,part...]: only some parts, for a closer look"""
+    out = sys.argv[1]; size = int(sys.argv[2]) if len(sys.argv) > 2 else 2048; P = parts(); total = sum(p.faces for p in P)
+    if len(sys.argv) > 3: P = [p for p in P if any(p.name.startswith(k) for k in sys.argv[3].split(','))]
+    for p in P: p.faces = int(p.faces * (faces * .55 if FAST else faces) / total); p.cell *= 1.25 if FAST else 1
+    fitted(P); r = np.random.default_rng(0)
+    for p in P: q = r.uniform(p.lo, p.hi, (400, 3)); p.sdf(q), p.paint(q), p.lines(q), p.surface(q)   # a slip in any skin shows here, not minutes later
+    meshes, pics = build(P, size); write_monster(out, P, meshes, pics, bones, height, flames=flames)

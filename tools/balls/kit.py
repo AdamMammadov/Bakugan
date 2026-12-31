@@ -102,6 +102,9 @@ class Part:
     relief: object = None            # its own shading of gaps (the ball body): (p, n) -> 0..1
     node: str = ''                   # the moving piece it belongs to
     prepare: object = None           # work to be done once before the rest: prepare(run), run(f, n) gives [f(0) ... f(n-1)]
+    surface: object = None           # how metallic and how rough it is, where its form mixes hide and metal: (metal, rough) or p -> n x 2
+    detail: float = 1                # how much finer its share of the picture is than the others' (a face)
+    wear: tuple = None               # its own (scratches, stone grain) instead of SCRATCH and STONE
 
 
 def pieces(f, p, *a):
@@ -161,22 +164,23 @@ def speck(p, f, k=0):
     for c in range(8):
         o = np.array([c & 1, c >> 1 & 1, c >> 2 & 1]); j = i + o; h = (j[:, 0] * 73856093 ^ j[:, 1] * 19349663 ^ j[:, 2] * 83492791 ^ k * 2654435) & 0x7fffffff; h = (h ^ h >> 13) * 1274126177 & 0x7fffffff; out = out + ((h ^ h >> 16) & 0xffff) / 32767.5 * np.prod(np.where(o, t, 1 - t), 1)
     return out - 1
-def worn(p, n):
+def worn(p, n, stone=None):
     """What use does to a thing: uneven tone, grime, fine scratches. Gives the tone, how scratched, and a push for the normal."""
     w = lambda f, a, b, c: np.sin(p[:, 0] * f + a + 1.7 * np.sin(p[:, 1] * f * .63 + b)) * np.sin(p[:, 1] * f * 1.07 + b + 1.5 * np.sin(p[:, 2] * f * .71 + c)) + np.sin(p[:, 2] * f * .93 + c + 1.3 * np.sin(p[:, 0] * f * .81 + a))
     big, mid, fine = w(4.3, .4, 1.9, 3.1) / 2, w(13., 2.2, .7, 5.3) / 2, w(47., 1.1, 4.2, 2.6) / 2; tone = 1 + .055 * big + .045 * mid + .030 * fine; grime = step(.25, .9, big * .5 + mid * .6) * .10; scr = np.zeros(len(p))
     for k, (dx, dy, dz) in enumerate(((.8, .55, .24), (-.35, .87, .34), (.20, -.42, .88), (.66, -.30, -.69))):  # long thin strokes, here and there
         a = p[:, 0] * dx + p[:, 1] * dy + p[:, 2] * dz; b = p[:, 0] * dy - p[:, 1] * dx + p[:, 2] * .3; s = np.abs((a * 9.7 + .35 * np.sin(b * 2.1 + k)) % 1 - .5) * 2; here = step(.72, .95, np.sin(b * 6.3 + 5.1 * np.floor(a * 9.7 + .35 * np.sin(b * 2.1 + k)) + k * 2)); scr = np.maximum(scr, (1 - step(.010, .045, s)) * here)
     push = np.stack([mid * .5 + fine, w(43., 3.3, .2, 1.4) / 2, w(39., 5., 2.4, .3) / 2], 1) * .035
-    if STONE[0]:
-        a, b, c = speck(p, 9), speck(p, 30, 1), speck(p, 72, 2); pit = step(.30, .62, .6 * speck(p, 44, 3) + .5 * b); k = STONE[0]
+    k = STONE[0] if stone is None else stone
+    if k:
+        a, b, c = speck(p, 9), speck(p, 30, 1), speck(p, 72, 2); pit = step(.30, .62, .6 * speck(p, 44, 3) + .5 * b)
         tone = tone * (1 + k * (.20 * a + .17 * b + .20 * c)) * (1 - .34 * k * pit); push = push + k * (.10 * np.stack([speck(p, 60, 4), speck(p, 60, 5), speck(p, 60, 6)], 1) + .09 * np.stack([speck(p, 24, 7), speck(p, 24, 8), speck(p, 24, 9)], 1))
     return tone * (1 - grime), scr, push
 
 
 def shade(a):
     """One block of the picture: where on which part, painted."""
-    pid, P, N, du, dv, others = a; parts = NOW; n = len(P); C = np.zeros((n, 3)); G = np.zeros((n, 3)); NN = np.empty((n, 3)); e = .0042
+    pid, P, N, du, dv, others = a; parts = NOW; n = len(P); C = np.zeros((n, 3)); G = np.zeros((n, 3)); NN = np.empty((n, 3)); SF = np.full((n, 2), .5) if any(q.surface is not None for q in parts) else None; e = .0042
     for k in np.unique(pid):
         m = np.flatnonzero(pid == k); part = parts[k]; p = P[m]; nn = N[m]; ln = part.lines
         f = (lambda q: part.sdf(q) + .0075 * ln(q)) if ln else part.sdf
@@ -199,12 +203,13 @@ def shade(a):
         line = ln(p) if ln else 0
         light = np.clip(1 - .80 * occ, .25, 1) * np.clip(1 - gap, .22, 1) * (1 - .55 * line)
         edge = (np.clip((bend - .10) * 1.1, 0, .30) * np.clip(((fine * nn).sum(1) - .55) * 3, 0, 1))[:, None]
-        tone, scr, push = worn(p, nn); lit = np.clip(g.max(1) / 60, 0, 1); wave = 1 + (tone - 1) * (1 - lit); scr = (scr * (1 - lit) * SCRATCH[0])[:, None]; fine = unit(fine + push * (1 - lit)[:, None])
+        scratch, stone = part.wear or (SCRATCH[0], None); tone, scr, push = worn(p, nn, stone); lit = np.clip(g.max(1) / 60, 0, 1); wave = 1 + (tone - 1) * (1 - lit); scr = (scr * (1 - lit) * scratch)[:, None]; fine = unit(fine + push * (1 - lit)[:, None])
         c = c * (light * wave)[:, None]; c = c + (255 - c) * edge * .55; C[m] = c + (np.clip(c * 1.5 + 34, 0, 255) - c) * scr; G[m] = g * np.clip(light + .15, 0, 1)[:, None]; NN[m] = fine
-    return C, G, NN
+        if SF is not None and part.surface is not None: SF[m] = part.surface(p) if callable(part.surface) else part.surface
+    return C, G, NN, SF
 
 
-def unfold(V, F, own, balls, size):
+def unfold(V, F, own, balls, size, detail=None):
     """
     Where each corner lies on the picture. The ball body is laid out as the six sides of a cube round it (big pieces, so
     its fine lines stay clean); every other part is cut and packed by xatlas. Alone, the body fills the picture; with
@@ -218,7 +223,13 @@ def unfold(V, F, own, balls, size):
         m = np.abs(uv).max() + .015; cols = 3 if not len(rest) else 4; t = size // cols; top = t * 2; side = ax * 2 + (sg < 0)
         U[f] = ((uv / m + 1) / 2 + np.stack([side % cols, side // cols], -1)[:, None]) * t
     if len(rest):
+        if detail is not None: V = V.copy(); V[F[rest].ravel()] *= np.repeat(detail[own[rest]], 3)[:, None]
         vs, g = np.unique(F[rest], return_inverse=True); g = g.reshape(-1, 3); a = V[F[rest]]; area = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1).sum() / 2; tex = np.sqrt((.52 if FAST else .66) * size * size / area)
+        for _ in range(1 if detail is not None else 0):  # many small pieces: packed on a free sheet, which is then fitted to the picture
+            at = xatlas.Atlas(); at.add_mesh(V[vs].astype(np.float32), g.astype(np.uint32)); co = xatlas.ChartOptions(); co.max_iterations = 1 if FAST else 2; co.max_cost = 8; co.normal_deviation_weight = 1
+            pk = xatlas.PackOptions(); pk.resolution = 0; pk.padding = 4 * size // 2048; pk.bilinear = True; pk.texels_per_unit = np.sqrt(.40 * size * size / area); at.generate(co, pk)
+            vm, AF, UV = at[0]; big = max(at.width, at.height); U[rest] = UV[AF] * [at.width, at.height] * (size / big); print('   ', at.chart_count, 'pieces at', round(pk.texels_per_unit * size / big), 'dots a unit')
+            return U.reshape(-1, 2) / size, np.arange(3 * n).reshape(-1, 3), size, size
         for _ in range(12):  # as fine as fits on one square
             at = xatlas.Atlas(); at.add_mesh(V[vs].astype(np.float32), g.astype(np.uint32)); co = xatlas.ChartOptions(); co.max_iterations = 1 if FAST else 2; co.max_cost = 8; co.normal_deviation_weight = 1
             pk = xatlas.PackOptions(); pk.resolution = size; pk.padding = max(2, 6 * size // 2048); pk.bilinear = True; pk.texels_per_unit = tex; at.generate(co, pk)
@@ -245,7 +256,7 @@ def build(parts, size=2048, pool=4, report=True):
         for k, p in enumerate(parts):
             if p.round: CN[own == k] = unit(V[F[own == k]])
         if report: print('  ', len(F), 'faces in', len(parts), 'parts')
-        UV, AF, TW, TH = unfold(V, F, own, [k for k, p in enumerate(parts) if p.round], size)
+        UV, AF, TW, TH = unfold(V, F, own, [k for k, p in enumerate(parts) if p.round], size, np.array([p.detail for p in parts]) if any(p.detail != 1 for p in parts) else None)
         X = UV[AF] * [TW, TH] - .5; fid = np.full((TH, TW), -1, np.int32); bar = np.zeros((TH, TW, 3), np.float32)
         lo = np.maximum(np.floor(X.min(1)).astype(int), 0); hi = np.minimum(np.ceil(X.max(1)).astype(int), [TW - 1, TH - 1])
         for i in range(len(AF)):
@@ -267,7 +278,11 @@ def build(parts, size=2048, pool=4, report=True):
         pid = own[f]; od = np.argsort(pid, kind='stable'); cut = np.array_split(od, max(1, len(od) // SIZE))
         R = po.map(shade, [(pid[c], P[c], N[c], du[c], dv[c], others) for c in cut], chunksize=1)
     C = np.empty((len(P), 3)); G = np.empty_like(C); NN = np.empty_like(C)
-    for c, (x, y, z) in zip(cut, R): C[c], G[c], NN[c] = x, y, z
+    for c, (x, y, z, _) in zip(cut, R): C[c], G[c], NN[c] = x, y, z
+    SF = None
+    if R[0][3] is not None:
+        SF = np.empty((len(P), 2))
+        for c, r_ in zip(cut, R): SF[c] = r_[3]
     # the relief as the game reads it: against each face's own directions on the picture
     t = unit(Tn[f] - N * (Tn[f] * N).sum(1, keepdims=True)); bb = unit(Bn[f] - N * (Bn[f] * N).sum(1, keepdims=True))
     rel = np.stack([(NN * t).sum(1), -(NN * bb).sum(1), np.maximum((NN * N).sum(1), .2)], -1); rel = unit(rel)
@@ -279,7 +294,9 @@ def build(parts, size=2048, pool=4, report=True):
         sel = np.flatnonzero(np.isin(own, [k for k, p in enumerate(parts) if p.node == name]))
         key = np.c_[F[sel].ravel(), np.round(UV[AF[sel].ravel()] * 65535).astype(int), np.round(CN[sel].reshape(-1, 3) * 60).astype(int)]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
         out[name] = (V[F[sel].ravel()][first], CN[sel].reshape(-1, 3)[first], UV[AF[sel].ravel()][first], inv.reshape(-1, 3))
-    return out, dict(base=pic(C, 0), relief=pic(rel * 127.5 + 127.5, 0), glow=pic(G, 0))
+    pics = dict(base=pic(C, 0), relief=pic(rel * 127.5 + 127.5, 0), glow=pic(G, 0))
+    if SF is not None: pics['surface'] = pic(np.c_[np.full(len(P), 255.), SF[:, 1] * 255, SF[:, 0] * 255], 0)
+    return out, pics
 
 
 def write(path, forms, scale, rough=.42, metal=.15, quality=88):
