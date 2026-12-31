@@ -407,6 +407,12 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // too (tools/balls/gurzhan.py): closed, the mammoth rolled up in its carpet, trunk down in front and the tusks laid round
   // the sides under the drums; as it opens, it stands up on its feet and swings its head and tusks out
   gurzhan: { ball: 'models/gurzhan/ball.glb', monster: 'models/gurzhan/monster.glb', scale: 1.5 },
+  // the game's own second Ventus Bakugan, drawn in code (tools/monsters/yelvorn.py): a tall silver stag whose antlers are two
+  // junipers bent back by the wind, hung with bronze bells, a cloak of leaves over its back, a ring of jade on a red cord
+  // and silk streamers along its flanks. One skin on a skeleton (neck, head, legs, tail, streamers), inked. Its ball is drawn
+  // in code too (tools/balls/yelvorn.py): closed, the stag curled up with its head along its own flank and the streamers
+  // wound round it; as it opens, it stands up, the neck rises and the streamers fly out behind
+  yelvorn: { ball: 'models/yelvorn/ball.glb', monster: 'models/yelvorn/monster.glb', scale: 1.9 },
   // made from an anime picture (sent by the player); its wings are crystal sheets, so the outline
   // skips thin spots (inkThin); skinned and inked
   rubanoid: { monster: 'models/rubanoid/monster.glb', length: 1.6 },
@@ -591,6 +597,19 @@ if (warlord)
     ball: 'models/gurzhan/evo-ball.glb',
     monster: 'models/gurzhan/evo.glb',
     scale: 2.05,
+  }
+
+const monsoon = ROSTER.find((b) => b.id === 'yelvorn')?.evolutions.find((e) => e.name === 'Monsoon Yelvorn')
+// Yelvorn evolved, drawn in code (tools/monsters/monsoon.py): a long serpent of the upper air in a coat of leaf-like scales
+// with a white mane, bronze-shod forelegs, its antlers grown into two trees in flower and a temple bell on its neck cord.
+// One skin on a skeleton (neck, head, jaw, forelegs, tail, streamers), inked. Its ball is drawn in code too
+// (tools/balls/monsoon.py)
+if (monsoon)
+  monsoon.models = {
+    ...ROSTER_MODELS.yelvorn,
+    ball: 'models/yelvorn/evo-ball.glb',
+    monster: 'models/yelvorn/evo.glb',
+    scale: 2.2,
   }
 
 const zenith = ROSTER.find((b) => b.id === 'scarion')?.evolutions.find((e) => e.name === 'Zenith Scarion')

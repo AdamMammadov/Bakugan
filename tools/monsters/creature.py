@@ -194,6 +194,13 @@ def scales(u, v, wide=.60):
     r0 = np.floor(v); O = []
     for k in (1, 0): r = r0 - k; y = (v - r) / 2; x = (u - .5 * (r % 2)) % 1 - .5; c = np.floor(u - .5 * (r % 2)); w = wide * np.interp(y, [0, .30, .55, .80, .94, 1.], [.70, .96, .92, .56, .24, .0]); O.append((c * 7.13 + r * 131.7, y, x / np.maximum(w, 1e-3), w - np.abs(x)))
     f = O[0][3] > 0; return [np.where(f, a, b) for a, b in zip(*O)]
+def spaced(q, r):
+    """Points no nearer to each other than r."""
+    from scipy.spatial import cKDTree
+    t = cKDTree(q); out = np.ones(len(q), bool)
+    for i, near in enumerate(t.query_ball_point(q, r)):
+        if out[i]: k = [j for j in near if j > i]; out[k] = False
+    return out
 def onto(sdf, p, n=8):
     """Points brought onto a skin; also the way out of it there."""
     p = np.array(p, float); e = .004

@@ -4872,6 +4872,158 @@ export const ROSTER: Bakugan[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "yelvorn",
+    "name": "Yelvorn",
+    "element": "ventus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 350,
+    "brawlG": 450,
+    "description": "A tall silver stag the wind never leaves alone. Its antlers are two living junipers, bent back by the gale and hung with small bronze bells, and it wears fallen leaves over its shoulders like a rider's cloak. You hear the bells first; by the time you see Yelvorn, it is already behind you.",
+    "abilities": [
+      {
+        "id": "wind-gets-up",
+        "name": "The Wind Gets Up",
+        "type": "boost",
+        "amount": 200,
+        "effect": "aura",
+        "description": "The gale that bent its antlers rises behind it, and every bell rings at once: adds 200 G to Yelvorn.",
+        "estimated": true
+      },
+      {
+        "id": "ring-of-jade",
+        "name": "Ring of Jade",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "The jade on its chest hums and the blow goes round it like air: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "bells-in-the-mist",
+        "name": "Bells in the Mist",
+        "type": "weaken",
+        "amount": 100,
+        "effect": "tornado",
+        "description": "The bells sound from every side, and the opponent turns the wrong way: subtracts 100 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "leaf-by-leaf",
+        "name": "Leaf by Leaf",
+        "type": "drain",
+        "amount": 150,
+        "effect": "tornado",
+        "description": "Its leaves settle on the opponent, and each one flies home heavier: transfers 150 G from the opponent to Yelvorn.",
+        "estimated": true
+      },
+      {
+        "id": "juniper-crown",
+        "name": "Juniper Crown",
+        "type": "attack",
+        "amount": 200,
+        "effect": "tornado",
+        "description": "It lowers its antlers and runs with the wind at its back.",
+        "estimated": true
+      },
+      {
+        "id": "red-hooves",
+        "name": "Red Hooves",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "It rears up and strikes with both red-wound forelegs.",
+        "estimated": true
+      },
+      {
+        "id": "autumn-in-one-breath",
+        "name": "Autumn in One Breath",
+        "type": "attack",
+        "amount": 250,
+        "effect": "tornado",
+        "description": "Every leaf of its cloak leaves at the same moment, edge first.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Yelvorn",
+        "series": "Original",
+        "gPower": 350
+      },
+      {
+        "name": "Monsoon Yelvorn",
+        "series": "Original",
+        "gPower": 530,
+        "abilities": [
+          {
+            "id": "the-rains-come",
+            "name": "The Rains Come",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "It climbs, the clouds close round it, and the first drops fall upwards: adds 250 G to Monsoon Yelvorn.",
+            "estimated": true
+          },
+          {
+            "id": "temple-bell",
+            "name": "Temple Bell",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "One stroke of the great bell on its neck, and nothing else is heard: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "low-pressure",
+            "name": "Low Pressure",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "tornado",
+            "description": "The air grows thin and heavy at once, and the opponent sinks to its knees: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "drink-the-river",
+            "name": "Drink the River",
+            "type": "drain",
+            "amount": 150,
+            "effect": "waterSphere",
+            "description": "It draws the water up out of the ground, and the opponent's strength with it: transfers 150 G from the opponent to Monsoon Yelvorn.",
+            "estimated": true
+          },
+          {
+            "id": "nine-coils",
+            "name": "Nine Coils",
+            "type": "attack",
+            "amount": 300,
+            "effect": "tornado",
+            "description": "It winds round the opponent faster than the eye and pulls tight.",
+            "estimated": true
+          },
+          {
+            "id": "orchard-storm",
+            "name": "Orchard Storm",
+            "type": "attack",
+            "amount": 250,
+            "effect": "tornado",
+            "description": "Its trees shed all their blossom, and the petals cut like hail.",
+            "estimated": true
+          },
+          {
+            "id": "sky-falls-down",
+            "name": "The Sky Falls Down",
+            "type": "finisher",
+            "amount": 0,
+            "effect": "chaosBeam",
+            "description": "The bell tolls once more and the whole monsoon comes down in one breath: defeats the opponent's Bakugan at once.",
+            "estimated": true
+          }
+        ]
+      }
+    ]
   }
 ]
 
