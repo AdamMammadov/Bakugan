@@ -4568,6 +4568,310 @@ export const ROSTER: Bakugan[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "thalgrim",
+    "name": "Thalgrim",
+    "element": "aquos",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 370,
+    "brawlG": 470,
+    "description": "The captain from the bottom of the sea: a giant octopus the colour of deep water, blue rings alight on its skin. It took its helmet, its collar and its anchor from the ships that sank to it. One arm is wound round the anchor, one holds a ship's wheel for a shield and six more carry it, so it can strike and guard at the same time.",
+    "abilities": [
+      {
+        "id": "rings-alight",
+        "name": "Rings Alight",
+        "type": "boost",
+        "amount": 200,
+        "effect": "aura",
+        "description": "Every ring on its skin blazes blue, as they do before it strikes: adds 200 G to Thalgrim.",
+        "estimated": true
+      },
+      {
+        "id": "helm-hard-over",
+        "name": "Helm Hard Over",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It swings the ship's wheel into the way and turns the blow aside: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "black-ink",
+        "name": "Black Ink",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "shadowOrb",
+        "description": "A cloud of ink rolls over the field, too thick to see or breathe in: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "thousand-suckers",
+        "name": "A Thousand Suckers",
+        "type": "drain",
+        "amount": 150,
+        "effect": "waterSphere",
+        "description": "Its arms close round the opponent and every sucker drinks: transfers 150 G from the opponent to Thalgrim.",
+        "estimated": true
+      },
+      {
+        "id": "anchor-haul",
+        "name": "Anchor Haul",
+        "type": "attack",
+        "amount": 200,
+        "effect": "quake",
+        "description": "It hauls the anchor off the sea bed and swings it, crown first.",
+        "estimated": true
+      },
+      {
+        "id": "siphon-jet",
+        "name": "Siphon Jet",
+        "type": "attack",
+        "amount": 150,
+        "effect": "waterJet",
+        "description": "Water shot from its funnel at the pressure of the deep.",
+        "estimated": true
+      },
+      {
+        "id": "all-hands-down",
+        "name": "All Hands Down",
+        "type": "attack",
+        "amount": 250,
+        "effect": "waterSphere",
+        "description": "Six arms lift Thalgrim up and all eight come down together.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Thalgrim",
+        "series": "Original",
+        "gPower": 370
+      },
+      {
+        "name": "Maelstrom Thalgrim",
+        "series": "Original",
+        "gPower": 540,
+        "abilities": [
+          {
+            "id": "sea-fire",
+            "name": "Sea Fire",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "Cold fire runs up the masts and every window of the wreck lights: adds 250 G to Maelstrom Thalgrim.",
+            "estimated": true
+          },
+          {
+            "id": "oaken-walls",
+            "name": "Oaken Walls",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "It draws in under the hull and lets the old ship take the blow: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "fog-of-the-drowned",
+            "name": "Fog of the Drowned",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "waterSphere",
+            "description": "Grey fog pours out of the gun ports and nothing in it can find its way: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "spoils-of-the-wreck",
+            "name": "Spoils of the Wreck",
+            "type": "drain",
+            "amount": 200,
+            "effect": "waterJet",
+            "description": "What sinks belongs to Thalgrim: transfers 200 G from the opponent to Maelstrom Thalgrim.",
+            "estimated": true
+          },
+          {
+            "id": "two-great-guns",
+            "name": "Two Great Guns",
+            "type": "attack",
+            "amount": 300,
+            "effect": "quake",
+            "description": "It swings both bronze cannons round and brings them down like clubs, then fires them.",
+            "estimated": true
+          },
+          {
+            "id": "broadside-of-the-deep",
+            "name": "Broadside of the Deep",
+            "type": "attack",
+            "amount": 200,
+            "effect": "waterSphere",
+            "description": "All six guns of the wreck go off together, loaded with the sea itself.",
+            "estimated": true
+          },
+          {
+            "id": "down-with-the-ship",
+            "name": "Down with the Ship",
+            "type": "finisher",
+            "amount": 0,
+            "effect": "chaosBeam",
+            "description": "The arena floor turns to a whirlpool with the wreck at its heart; the wreck rises again, the opponent does not: defeats the opponent's Bakugan at once.",
+            "estimated": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gurzhan",
+    "name": "Gurzhan",
+    "element": "subterra",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 430,
+    "brawlG": 530,
+    "description": "A war mammoth of the high steppe, a hill of umber hair on four pillars. It carries a hand-knotted carpet on its back and a pair of copper war drums on its shoulders, and the ground answers when they are struck. One tusk broke in its first battle; the stump was capped with gold, and it has not lost since.",
+    "abilities": [
+      {
+        "id": "war-drums",
+        "name": "War Drums",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "The copper drums beat on its shoulders and it walks in time to them: adds 150 G to Gurzhan.",
+        "estimated": true
+      },
+      {
+        "id": "nine-knots",
+        "name": "Nine Knots",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "The carpet's nine guarding knots draw tight and hold against the blow: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "dust-of-the-herd",
+        "name": "Dust of the Herd",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "tornado",
+        "description": "It stamps up the dust of a thousand mammoths, and the opponent fights blind: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "long-thirst",
+        "name": "The Long Thirst",
+        "type": "drain",
+        "amount": 100,
+        "effect": "quake",
+        "description": "Its trunk finds the opponent's strength as it finds water under dry ground: transfers 100 G from the opponent to Gurzhan.",
+        "estimated": true
+      },
+      {
+        "id": "one-tusk-charge",
+        "name": "One-Tusk Charge",
+        "type": "attack",
+        "amount": 200,
+        "effect": "quake",
+        "description": "It lowers its head and runs, the whole tusk first and the hill behind it.",
+        "estimated": true
+      },
+      {
+        "id": "trunk-throw",
+        "name": "Trunk Throw",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "It pulls a boulder out of the ground with its trunk and throws it.",
+        "estimated": true
+      },
+      {
+        "id": "hill-comes-down",
+        "name": "The Hill Comes Down",
+        "type": "attack",
+        "amount": 250,
+        "effect": "quake",
+        "description": "It rears up on its hind legs and comes down with all of its weight.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Gurzhan",
+        "series": "Original",
+        "gPower": 430
+      },
+      {
+        "name": "Warlord Gurzhan",
+        "series": "Original",
+        "gPower": 660,
+        "abilities": [
+          {
+            "id": "nine-banners",
+            "name": "Nine Banners",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "Nine banners rise out of the dust behind it, and every one is its own: adds 250 G to Warlord Gurzhan.",
+            "estimated": true
+          },
+          {
+            "id": "eight-pointed-star",
+            "name": "Eight-Pointed Star",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "It plants its feet and takes the blow on the star of its round shield: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "dust-over-the-sun",
+            "name": "Dust over the Sun",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "tornado",
+            "description": "It sweeps its carpet cloak round and the dust of the steppe puts out the sun: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "tribute-of-the-steppe",
+            "name": "Tribute of the Steppe",
+            "type": "drain",
+            "amount": 150,
+            "effect": "quake",
+            "description": "Whoever stands on its ground pays for it: transfers 150 G from the opponent to Warlord Gurzhan.",
+            "estimated": true
+          },
+          {
+            "id": "the-gurz-falls",
+            "name": "The Gurz Falls",
+            "type": "attack",
+            "amount": 350,
+            "effect": "quake",
+            "description": "One blow of the gurz, its flanged mace, straight down.",
+            "estimated": true
+          },
+          {
+            "id": "golden-tusk",
+            "name": "Golden Tusk",
+            "type": "attack",
+            "amount": 200,
+            "effect": "quake",
+            "description": "It strikes with the tusk that broke once, cast again in gold.",
+            "estimated": true
+          },
+          {
+            "id": "the-whole-host",
+            "name": "The Whole Host",
+            "type": "finisher",
+            "amount": 0,
+            "effect": "chaosBeam",
+            "description": "It lifts its trunk and sounds the charge; the host it once led comes out of the ground and rides over the field: defeats the opponent's Bakugan at once.",
+            "estimated": true
+          }
+        ]
+      }
+    ]
   }
 ]
 

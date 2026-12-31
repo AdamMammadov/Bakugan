@@ -394,6 +394,19 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // fists under it and the flues folded down its back plate; as it opens, it comes up on its gauntlets, the head rises,
   // the flues stand up and the leather apron drops
   kilnar: { ball: 'models/kilnar/ball.glb', monster: 'models/kilnar/monster.glb', scale: 1.7 },
+  // the game's own second Aquos Bakugan, drawn in code (tools/monsters/thalgrim.py): a giant octopus, dark as deep water,
+  // its blue rings alight, in a drowned helmet of green bronze with red coral on it, a bronze collar and a rope belt hung
+  // with glass floats; one arm wound round an anchor, one holding a ship's wheel. One skin on a skeleton (head, beard,
+  // both raised arms, hind arms), inked. Its ball is drawn in code too (tools/balls/thalgrim.py): closed, the octopus
+  // wound up in its own arms under the helmet, the anchor hugged below its beard, the wheel over its back; as it opens, it
+  // stands up on six arms and swings out the anchor and the wheel
+  thalgrim: { ball: 'models/thalgrim/ball.glb', monster: 'models/thalgrim/monster.glb', scale: 1.9 },
+  // the game's own second Subterra Bakugan, drawn in code (tools/monsters/gurzhan.py): a war mammoth in long umber hair, one
+  // whole tusk and one broken and capped with gold, a knotted carpet on its back, copper kettledrums on its shoulders, a gold
+  // plate with a turquoise on its brow. One skin on a skeleton (head, trunk, legs, tail), inked. Its ball is drawn in code
+  // too (tools/balls/gurzhan.py): closed, the mammoth rolled up in its carpet, trunk down in front and the tusks laid round
+  // the sides under the drums; as it opens, it stands up on its feet and swings its head and tusks out
+  gurzhan: { ball: 'models/gurzhan/ball.glb', monster: 'models/gurzhan/monster.glb', scale: 1.5 },
   // made from an anime picture (sent by the player); its wings are crystal sheets, so the outline
   // skips thin spots (inkThin); skinned and inked
   rubanoid: { monster: 'models/rubanoid/monster.glb', length: 1.6 },
@@ -551,6 +564,33 @@ if (crucible)
     ball: 'models/kilnar/evo-ball.glb',
     monster: 'models/kilnar/evo.glb',
     scale: 1.8,
+  }
+
+const maelstrom = ROSTER.find((b) => b.id === 'thalgrim')?.evolutions.find((e) => e.name === 'Maelstrom Thalgrim')
+// Thalgrim evolved, drawn in code (tools/monsters/maelstrom.py): grown too great for a helmet, it wears a whole wrecked
+// galleon the way a hermit crab wears a shell: its face in the torn bow under a crown of white coral, a bronze cannon in
+// each of two arms, lit stern windows and lanterns, a torn sail with its ring painted on it. One skin on a skeleton,
+// inked. Its ball is drawn in code too (tools/balls/maelstrom.py): closed, the wreck rolled into a ball and held shut by
+// six arms; as it opens it stands up on them, the head rises out of the broken hull, castle and mast behind it, guns out
+if (maelstrom)
+  maelstrom.models = {
+    ...ROSTER_MODELS.thalgrim,
+    ball: 'models/thalgrim/evo-ball.glb',
+    monster: 'models/thalgrim/evo.glb',
+    scale: 2.1,
+  }
+
+const warlord = ROSTER.find((b) => b.id === 'gurzhan')?.evolutions.find((e) => e.name === 'Warlord Gurzhan')
+// Gurzhan evolved, drawn in code (tools/monsters/warlord.py): got up on two legs, a chieftain in a coat of copper plates
+// laced with indigo, a fluted helmet with a horsehair crest, an indigo carpet for a cloak and the broken tusk cast anew in
+// gold; a flanged mace (a gurz) in one hand, a round enamelled shield on the other arm. One skin on a skeleton, inked. Its
+// ball is drawn in code too (tools/balls/warlord.py)
+if (warlord)
+  warlord.models = {
+    ...ROSTER_MODELS.gurzhan,
+    ball: 'models/gurzhan/evo-ball.glb',
+    monster: 'models/gurzhan/evo.glb',
+    scale: 2.05,
   }
 
 const zenith = ROSTER.find((b) => b.id === 'scarion')?.evolutions.find((e) => e.name === 'Zenith Scarion')

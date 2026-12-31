@@ -146,6 +146,54 @@ class Locks:
             if ember is not None: k = step(.74, 1.0, u + .10 * h) * (rnd(w, 3) > .78); c = lerp(c, ember, k); g = .85 * k
             return (c, g) if g is not None else c
         return Shape(d, paint, lambda m: np.clip(.5 - .5 * hair(p[m], s.way[i[m]]), 0, 1), (0, .86))
+class Strips:
+    """Many flat strips, each with its own line, breadth and turn: leaves, ribbons. A point looks only at the ones nearest to it."""
+    def __init__(s, C, S, H, thick=.006):
+        """C lines n x m x 3, S which way each is broad n x m x 3, H half its breadth n x m."""
+        from scipy.spatial import cKDTree
+        s.C, s.H, s.th = np.asarray(C, float), np.asarray(H, float), thick; s.n, s.m = s.C.shape[:2]; T = unit(np.gradient(s.C, axis=1)); S = np.asarray(S, float); s.S = unit(S - (S * T).sum(-1, keepdims=True) * T); s.tree = cKDTree(s.C.reshape(-1, 3))
+    def at(s, p, k=7):
+        """Distance, how far along (0..1), how far across (-1..1), which strip."""
+        _, j = s.tree.query(p, k=k); best = np.full(len(p), 9.); al = np.zeros(len(p)); ac = np.zeros(len(p)); who = np.zeros(len(p), int); seen = set()
+        for c in range(k):
+            i, m = np.divmod(j[:, c], s.m)
+            for a in (np.maximum(m - 1, 0), np.minimum(m, s.m - 2)):
+                A, B = s.C[i, a], s.C[i, a + 1]; e = B - A; t = np.clip(((p - A) * e).sum(1) / (e * e).sum(1), 0, 1); q = p - A - t[:, None] * e; S = s.S[i, a] * (1 - t[:, None]) + s.S[i, a + 1] * t[:, None]; N = unit(np.cross(S, e)); v = (q * S).sum(1); w = (q * N).sum(1); h = s.H[i, a] * (1 - t) + s.H[i, a + 1] * t; o = np.sqrt(np.maximum((q * q).sum(1) - v * v - w * w, 0)); x, y = np.abs(v) - h, np.abs(w) - s.th
+                d = np.sqrt(np.maximum(x, 0)**2 + np.maximum(y, 0)**2 + o * o) + np.minimum(np.maximum(x, y), 0) - .0025; f = d < best; best = np.where(f, d, best); al = np.where(f, (a + t) / (s.m - 1), al); ac = np.where(f, v / np.maximum(h, 1e-4), ac); who = np.where(f, i, who)
+        return best, al, ac, who
+def leaves(roots, ways, ups, lens, wide, lift=.22, droop=.20, seed=0, thick=.0055, m=8):
+    """Strips in the shape of leaves: each grows out of the skin and bends over along it."""
+    n = len(roots); r = np.random.default_rng(seed); up = unit(np.asarray(ups, float)); w = np.asarray(ways, float); w = unit(w - .8 * (w * up).sum(1, keepdims=True) * up); L = np.asarray(lens)[:, None, None]; t = np.linspace(0, 1, m)[None, :, None]; side = unit(np.cross(w, up)); sw = r.uniform(-.16, .16, (n, 1, 1))
+    C = roots[:, None] + w[:, None] * L * t + up[:, None] * L * (lift * np.sin(t * np.pi * .62) - droop * t * t) + side[:, None] * L * sw * t * t; S = np.repeat(side[:, None], m, 1) + up[:, None] * r.uniform(-.35, .35, (n, 1, 1)); T = t[0, :, 0]; H = np.asarray(wide)[:, None] * np.interp(T, [0, .12, .34, .60, .82, 1.0], [.22, .62, 1., .86, .50, .07])[None]; return Strips(C, S, H, thick)
+def leafy(K, p, cols, rib, turned=None, share=.12, glow=None):
+    """The skin of such leaves: each its own shade, a paler rib and veins; `share` of them already turned another colour."""
+    d, t, v, i = K.at(p); vein = np.abs(((t * 9 - np.abs(v) * 1.5 + 9) % 1) - .5)
+    def paint(m):
+        u = rnd(i[m], 2); c = ramp(np.clip(.10 + .62 * u + .26 * t[m] + .10 * bumps(p[m], 9), 0, 1), *cols)
+        if turned is not None: c = lerp(c, np.asarray(turned, float) * (.8 + .4 * u)[:, None], (rnd(i[m], 5) < share) * (.55 + .45 * t[m]))
+        return lerp(c, rib, np.maximum(1 - step(.04, .12, np.abs(v[m])), .30 * (1 - step(.05, .16, vein[m]))))
+    return Shape(d, paint, lambda m: np.maximum((1 - step(.02, .16, np.abs(np.abs(v[m]) - .10))) * .55, .4 * (1 - step(.0, .14, vein[m]))), (0, .62))
+class Tube:
+    """A long body along a line, with a back: for each point how far outside it, how far along, and the way round from the back."""
+    def __init__(s, pts, rad, back, n=10):
+        """pts, how thick at each, and which way the back faces there."""
+        from scipy.spatial import cKDTree
+        C = curve(pts, n); u = np.linspace(0, 1, len(C)); v = np.linspace(0, 1, len(pts)); s.C, s.u = C, u; s.T = unit(np.gradient(C, axis=0)); s.R = np.interp(u, np.linspace(0, 1, len(rad)), rad); D = np.stack([np.interp(u, v, np.asarray(back, float)[:, k]) for k in range(3)], 1); s.D = unit(D - (D * s.T).sum(1, keepdims=True) * s.T); s.B = np.cross(s.T, s.D); s.tree = cKDTree(C); L = np.linalg.norm(np.diff(C, axis=0), axis=1); s.s = np.r_[0, np.cumsum(L)]; s.v = np.r_[0, np.cumsum(L / ((s.R[1:] + s.R[:-1]) / 2))]   # v: how far along, counted in the body's own thickness
+    def at(s, p):
+        """Distance, 0..1 along, angle from the back (-pi..pi), length along in thicknesses."""
+        _, j = s.tree.query(p); best = np.full(len(p), 9.); al = np.zeros(len(p)); an = np.zeros(len(p)); v = np.zeros(len(p)); m = len(s.C) - 1
+        for i in (np.maximum(j - 1, 0), np.minimum(j, m - 1)):
+            A = s.C[i]; e = s.C[i + 1] - A; t = np.clip(((p - A) * e).sum(1) / (e * e).sum(1), 0, 1); w = p - A - t[:, None] * e; t1 = t[:, None]; D = s.D[i] * (1 - t1) + s.D[i + 1] * t1; B = s.B[i] * (1 - t1) + s.B[i + 1] * t1; d = np.linalg.norm(w, axis=1) - s.R[i] * (1 - t) - s.R[i + 1] * t; f = d < best; best = np.where(f, d, best); al = np.where(f, (i + t) / m, al); an = np.where(f, np.arctan2((w * B).sum(1), (w * D).sum(1)), an); v = np.where(f, s.v[i] * (1 - t) + s.v[i + 1] * t, v)
+        return best, al, an, v
+    def on(s, t, a, out=0.):
+        """The spot at `t` along and `a` round, `out` off the skin; the way out of it, and the way along."""
+        k = lambda M: np.stack([np.interp(t, s.u, M[:, c]) for c in range(3)], -1); n = unit(k(s.D) * np.cos(a)[..., None] + k(s.B) * np.sin(a)[..., None]); return k(s.C) + n * (np.interp(t, s.u, s.R) + out)[..., None], n, unit(k(s.T))
+def scales(u, v, wide=.60):
+    """Scales laid like leaves, tips towards greater v, each row half a step over from the last: which one shows at each point, how far
+    along it (0..1), how far across (-1..1) and how far from its edge."""
+    r0 = np.floor(v); O = []
+    for k in (1, 0): r = r0 - k; y = (v - r) / 2; x = (u - .5 * (r % 2)) % 1 - .5; c = np.floor(u - .5 * (r % 2)); w = wide * np.interp(y, [0, .30, .55, .80, .94, 1.], [.70, .96, .92, .56, .24, .0]); O.append((c * 7.13 + r * 131.7, y, x / np.maximum(w, 1e-3), w - np.abs(x)))
+    f = O[0][3] > 0; return [np.where(f, a, b) for a, b in zip(*O)]
 def onto(sdf, p, n=8):
     """Points brought onto a skin; also the way out of it there."""
     p = np.array(p, float); e = .004
