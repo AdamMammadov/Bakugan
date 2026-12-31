@@ -5176,6 +5176,158 @@ export const ROSTER: Bakugan[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "vesperoth",
+    "name": "Vesperoth",
+    "element": "darkus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 330,
+    "brawlG": 430,
+    "description": "A great bat that slept in an amethyst cave until the crystals grew into its back. It walks on its knuckles with its wings pulled round it like a cloak, plum leather outside and the whole night sky inside. It is not the strongest, but it has heard your next move before you have thought of it.",
+    "abilities": [
+      {
+        "id": "ears-like-that",
+        "name": "Ears Like That",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "It turns one ear, and knows where your heart is and how fast it beats: adds 150 G to Vesperoth.",
+        "estimated": true
+      },
+      {
+        "id": "cloak-of-evening",
+        "name": "Cloak of Evening",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It pulls the sky round itself and is simply not there: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "too-high-to-hear",
+        "name": "Too High to Hear",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "shadowOrb",
+        "description": "A note nobody can hear, except in the knees: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "counting-your-stars",
+        "name": "Counting Your Stars",
+        "type": "drain",
+        "amount": 150,
+        "effect": "shadowOrb",
+        "description": "One by one the stars on its wings go on, and one by one the opponent's strength goes out: transfers 150 G from the opponent to Vesperoth.",
+        "estimated": true
+      },
+      {
+        "id": "hang-time",
+        "name": "Hang Time",
+        "type": "attack",
+        "amount": 200,
+        "effect": "shadowOrb",
+        "description": "It lets go of the ceiling exactly above you.",
+        "estimated": true
+      },
+      {
+        "id": "amethyst-back",
+        "name": "Amethyst Back",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "It rolls over in its sleep, with the whole cave still on its back.",
+        "estimated": true
+      },
+      {
+        "id": "knuckle-walk",
+        "name": "Knuckle Walk",
+        "type": "attack",
+        "amount": 250,
+        "effect": "quake",
+        "description": "Two steps on the knuckles, each a little louder than the last, and then no more steps.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Vesperoth",
+        "series": "Original",
+        "gPower": 330
+      },
+      {
+        "name": "Requiem Vesperoth",
+        "series": "Original",
+        "gPower": 520,
+        "abilities": [
+          {
+            "id": "all-the-stops-out",
+            "name": "All the Stops Out",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "All eleven pipes draw breath together: adds 250 G to Requiem Vesperoth.",
+            "estimated": true
+          },
+          {
+            "id": "rest-in-the-music",
+            "name": "A Rest in the Music",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "It lifts one wing, and for a whole bar nothing is allowed to happen: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "wrong-key",
+            "name": "Wrong Key",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "shadowOrb",
+            "description": "It plays the opponent's own footsteps back to it, half a tone too low: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "new-moon-old-moon",
+            "name": "New Moon, Old Moon",
+            "type": "drain",
+            "amount": 150,
+            "effect": "shadowOrb",
+            "description": "What wanes on one wing waxes on the other: transfers 150 G from the opponent to Requiem Vesperoth.",
+            "estimated": true
+          },
+          {
+            "id": "low-c",
+            "name": "Low C",
+            "type": "attack",
+            "amount": 250,
+            "effect": "quake",
+            "description": "The longest pipe has only one note, and the ground does not like it.",
+            "estimated": true
+          },
+          {
+            "id": "eleven-pipes",
+            "name": "Eleven Pipes",
+            "type": "attack",
+            "amount": 300,
+            "effect": "shadowOrb",
+            "description": "A chord with a violet light in the mouth of every pipe, all of them turned one way.",
+            "estimated": true
+          },
+          {
+            "id": "last-page",
+            "name": "The Last Page",
+            "type": "finisher",
+            "amount": 0,
+            "effect": "chaosBeam",
+            "description": "It turns the page, there is nothing written on it, and then it plays that: defeats the opponent's Bakugan at once.",
+            "estimated": true
+          }
+        ]
+      }
+    ]
   }
 ]
 
