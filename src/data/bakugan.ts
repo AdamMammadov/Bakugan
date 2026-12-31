@@ -388,6 +388,10 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // in his fist on the other; as it opens, four horse's legs lift it, the knight rises out of it, the shield comes off
   // the ball's side onto his arm, the cloak streams behind him and a crescent stands at his back
   noxaris: { ball: 'models/noxaris/ball.glb', monster: 'models/noxaris/monster.glb', scale: 1.55 },
+  // the game's own second Pyrus Bakugan, drawn in code (tools/monsters/kilnar.py): a crimson ape that is its own forge,
+  // a barred furnace in its beaten copper breastplate, two flues burning on its back (live fire), iron gauntlets it
+  // leans its weight on. One skin on a skeleton (neck, head, jaw, both arms), inked
+  kilnar: { monster: 'models/kilnar/monster.glb', scale: 1.7 },
   // made from an anime picture (sent by the player); its wings are crystal sheets, so the outline
   // skips thin spots (inkThin); skinned and inked
   rubanoid: { monster: 'models/rubanoid/monster.glb', length: 1.6 },

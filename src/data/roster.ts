@@ -4416,6 +4416,88 @@ export const ROSTER: Bakugan[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "kilnar",
+    "name": "Kilnar",
+    "element": "pyrus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 400,
+    "brawlG": 500,
+    "description": "A great ape that is its own forge. A furnace burns behind the barred door in its beaten copper breastplate and two iron flues blaze on its back. It leans its weight on iron gauntlets as heavy as anvils, its hair is crimson with an ash-grey back, and a smith's leather apron hangs from its belt.",
+    "abilities": [
+      {
+        "id": "bellows-roar",
+        "name": "Bellows Roar",
+        "type": "boost",
+        "amount": 200,
+        "effect": "aura",
+        "description": "Kilnar draws a breath deep enough to feed a forge and both flues on its back blaze up: adds 200 G to Kilnar.",
+        "estimated": true
+      },
+      {
+        "id": "firedoor-shut",
+        "name": "Firedoor Shut",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It crosses its iron gauntlets over the furnace door in its chest: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "soot-choke",
+        "name": "Soot Choke",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "flameWave",
+        "description": "Black smoke pours from its flues and settles hot on the field: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "heat-tithe",
+        "name": "Heat Tithe",
+        "type": "drain",
+        "amount": 150,
+        "effect": "fireball",
+        "description": "Its furnace pulls the warmth out of everything near it: transfers 150 G from the opponent to Kilnar.",
+        "estimated": true
+      },
+      {
+        "id": "smiths-hook",
+        "name": "Smith's Hook",
+        "type": "attack",
+        "amount": 200,
+        "effect": "quake",
+        "description": "One swing of an iron gauntlet, riveted knuckles first.",
+        "estimated": true
+      },
+      {
+        "id": "furnace-breath",
+        "name": "Furnace Breath",
+        "type": "attack",
+        "amount": 150,
+        "effect": "fireball",
+        "description": "It breathes out the fire it carries inside, white at the heart.",
+        "estimated": true
+      },
+      {
+        "id": "hammerfall",
+        "name": "Hammerfall",
+        "type": "attack",
+        "amount": 250,
+        "effect": "quake",
+        "description": "Kilnar rears up and brings both gauntlets down together, as a hammer falls on the anvil.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Kilnar",
+        "series": "Original",
+        "gPower": 400
+      }
+    ]
   }
 ]
 

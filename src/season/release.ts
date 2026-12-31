@@ -4,11 +4,11 @@ import { currentSeason, seasonOfBakugan } from './current'
 
 /**
  * The launch Bakugan: 4 of each attribute, there from the start, plus the game's own Bakugan (Embral, Tidevane,
- * Cragmaul, Aeryx, Scarion, Noxaris). A new player gets the weakest of their attribute's (listed first); the others are
+ * Cragmaul, Aeryx, Scarion, Noxaris, Kilnar). A new player gets the weakest of their attribute's (listed first); the others are
  * bought or earned. Every other Bakugan comes with a season.
  */
 export const LAUNCH = [
-  ...['saurus', 'dragonoid', 'falconeer', 'rubanoid', 'embral'],
+  ...['saurus', 'dragonoid', 'falconeer', 'rubanoid', 'embral', 'kilnar'],
   ...['robotallion', 'preyas', 'preyas-diablo', 'sirenoid', 'tidevane'],
   ...['baliton', 'gorem', 'cycloid', 'manion', 'cragmaul'],
   ...['monarus', 'skyress', 'harpus', 'ravenoid', 'aeryx'],
@@ -24,10 +24,10 @@ export const OWNER_ONLY = ['dharak']
 
 /**
  * What the owner's browser (devView) gives its profiles, every card unlocked, so the owner can try them out: the
- * owner-only Bakugan and the game's own (Embral, Tidevane, Cragmaul, Aeryx, Scarion, Noxaris), which players buy or
- * earn.
+ * owner-only Bakugan and the game's own (Embral, Tidevane, Cragmaul, Aeryx, Scarion, Noxaris, Kilnar), which players buy
+ * or earn.
  */
-export const OWNER_GIFTS = [...OWNER_ONLY, 'embral', 'tidevane', 'cragmaul', 'aeryx', 'scarion', 'noxaris']
+export const OWNER_GIFTS = [...OWNER_ONLY, 'embral', 'tidevane', 'cragmaul', 'aeryx', 'scarion', 'noxaris', 'kilnar']
 
 /**
  * Whether players can see and get a Bakugan: the launch ones always, a season's from the day that season
