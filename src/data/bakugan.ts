@@ -413,6 +413,11 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // in code too (tools/balls/yelvorn.py): closed, the stag curled up with its head along its own flank and the streamers
   // wound round it; as it opens, it stands up, the neck rises and the streamers fly out behind
   yelvorn: { ball: 'models/yelvorn/ball.glb', monster: 'models/yelvorn/monster.glb', scale: 1.9 },
+  // the game's own second Haos Bakugan, drawn in code (tools/monsters/kaolith.py): a guardian lion-dog of white porcelain,
+  // broken once and mended with gold, mane and tail of honey-coloured glaze, clouds brushed on it in cobalt, one paw on a lamp
+  // of gold openwork. One skin on a skeleton (neck, head, jaw, legs, tail), inked. Its ball is drawn in code too
+  // (tools/balls/kaolith.py): closed, the guardian curled up round its lamp; as it opens, it gets up and puts a paw on it
+  kaolith: { ball: 'models/kaolith/ball.glb', monster: 'models/kaolith/monster.glb', scale: 1.6 },
   // made from an anime picture (sent by the player); its wings are crystal sheets, so the outline
   // skips thin spots (inkThin); skinned and inked
   rubanoid: { monster: 'models/rubanoid/monster.glb', length: 1.6 },
@@ -610,6 +615,18 @@ if (monsoon)
     ball: 'models/yelvorn/evo-ball.glb',
     monster: 'models/yelvorn/evo.glb',
     scale: 2.2,
+  }
+
+const seraph = ROSTER.find((b) => b.id === 'kaolith')?.evolutions.find((e) => e.name === 'Seraph Kaolith')
+// Kaolith evolved, drawn in code (tools/monsters/seraph.py): the windows of its lost temple grown into wings of coloured glass
+// in gold leading, the mane straightened into rays, a crown, the rose window on its breast and the lamp on the end of its
+// tail. One skin on a skeleton (neck, head, jaw, legs, tail, wings), inked. Its ball is drawn in code too (tools/balls/seraph.py)
+if (seraph)
+  seraph.models = {
+    ...ROSTER_MODELS.kaolith,
+    ball: 'models/kaolith/evo-ball.glb',
+    monster: 'models/kaolith/evo.glb',
+    scale: 2.1,
   }
 
 const zenith = ROSTER.find((b) => b.id === 'scarion')?.evolutions.find((e) => e.name === 'Zenith Scarion')

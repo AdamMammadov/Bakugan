@@ -5024,6 +5024,158 @@ export const ROSTER: Bakugan[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "kaolith",
+    "name": "Kaolith",
+    "element": "haos",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 440,
+    "brawlG": 540,
+    "description": "The guardian of a temple that is no longer there: a lion-dog of white porcelain, broken once and put back together with gold. It never saw a reason to stop guarding. The lamp under its paw is the last light of that temple, and nobody has yet managed to make it lift the paw.",
+    "abilities": [
+      {
+        "id": "mended-with-gold",
+        "name": "Mended with Gold",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "Every crack it ever had shines at once: adds 150 G to Kaolith.",
+        "estimated": true
+      },
+      {
+        "id": "nobody-passes",
+        "name": "Nobody Passes",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It sits down in front of the gate, and that is the end of the matter: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "polite-warning",
+        "name": "Polite Warning",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "aura",
+        "description": "It shows all of its teeth, slowly, one after another: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "lamp-tax",
+        "name": "Lamp Tax",
+        "type": "drain",
+        "amount": 100,
+        "effect": "lightBeam",
+        "description": "Whoever stands in the light of its lamp pays for the oil: transfers 100 G from the opponent to Kaolith.",
+        "estimated": true
+      },
+      {
+        "id": "paw-off-the-lamp",
+        "name": "Paw off the Lamp",
+        "type": "attack",
+        "amount": 250,
+        "effect": "lightBeam",
+        "description": "For one moment it lifts its paw, and all the light in the lamp gets out.",
+        "estimated": true
+      },
+      {
+        "id": "kiln-bark",
+        "name": "Kiln Bark",
+        "type": "attack",
+        "amount": 200,
+        "effect": "lightBeam",
+        "description": "It was fired at a thousand degrees and has kept some of them in its throat.",
+        "estimated": true
+      },
+      {
+        "id": "stone-step-pounce",
+        "name": "Stone Step Pounce",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "A statue weighs what a statue weighs, also when it jumps.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Kaolith",
+        "series": "Original",
+        "gPower": 440
+      },
+      {
+        "name": "Seraph Kaolith",
+        "series": "Original",
+        "gPower": 670,
+        "abilities": [
+          {
+            "id": "morning-in-the-windows",
+            "name": "Morning in the Windows",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "The sun comes up behind its wings, and every pane catches it: adds 250 G to Seraph Kaolith.",
+            "estimated": true
+          },
+          {
+            "id": "rose-window",
+            "name": "Rose Window",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "The window on its breast opens and swallows the blow whole: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "blinding-colours",
+            "name": "Blinding Colours",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "aura",
+            "description": "Blue, amber and red fall on the opponent all together, and it can no longer tell where to look: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "light-through-you",
+            "name": "Light Through You",
+            "type": "drain",
+            "amount": 150,
+            "effect": "lightBeam",
+            "description": "It holds the opponent up against the light like a pane of glass: transfers 150 G from the opponent to Seraph Kaolith.",
+            "estimated": true
+          },
+          {
+            "id": "lamp-on-the-tail",
+            "name": "Lamp on the Tail",
+            "type": "attack",
+            "amount": 250,
+            "effect": "quake",
+            "description": "It turns its back, which is a mistake to be glad about: the lamp comes round on the end of the tail.",
+            "estimated": true
+          },
+          {
+            "id": "thousand-panes",
+            "name": "A Thousand Panes",
+            "type": "attack",
+            "amount": 300,
+            "effect": "lightBeam",
+            "description": "The wings come down, and each feather throws a beam of its own colour.",
+            "estimated": true
+          },
+          {
+            "id": "temple-stands-again",
+            "name": "The Temple Stands Again",
+            "type": "finisher",
+            "amount": 0,
+            "effect": "chaosBeam",
+            "description": "For the length of one breath the whole temple is there again, built of light, and there is no room in it for the opponent: defeats the opponent's Bakugan at once.",
+            "estimated": true
+          }
+        ]
+      }
+    ]
   }
 ]
 
