@@ -390,8 +390,11 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   noxaris: { ball: 'models/noxaris/ball.glb', monster: 'models/noxaris/monster.glb', scale: 1.55 },
   // the game's own second Pyrus Bakugan, drawn in code (tools/monsters/kilnar.py): a crimson ape that is its own forge,
   // a barred furnace in its beaten copper breastplate, two flues burning on its back (live fire), iron gauntlets it
-  // leans its weight on. One skin on a skeleton (neck, head, jaw, both arms), inked
-  kilnar: { monster: 'models/kilnar/monster.glb', scale: 1.7 },
+  // leans its weight on. One skin on a skeleton (neck, head, jaw, both arms), inked. Its ball is drawn in code too
+  // (tools/balls/kilnar.py): closed, the ape curled round its own furnace, its face over the barred fire door, both iron
+  // fists under it and the flues folded down its back plate; as it opens, it comes up on its gauntlets, the head rises,
+  // the flues stand up and the leather apron drops
+  kilnar: { ball: 'models/kilnar/ball.glb', monster: 'models/kilnar/monster.glb', scale: 1.7 },
   // made from an anime picture (sent by the player); its wings are crystal sheets, so the outline
   // skips thin spots (inkThin); skinned and inked
   rubanoid: { monster: 'models/rubanoid/monster.glb', length: 1.6 },
@@ -535,6 +538,20 @@ if (nightfall)
     ball: 'models/noxaris/evo-ball.glb',
     monster: 'models/noxaris/evo.glb',
     scale: 1.7,
+  }
+
+const crucible = ROSTER.find((b) => b.id === 'kilnar')?.evolutions.find((e) => e.name === 'Crucible Kilnar')
+// Kilnar evolved, drawn in code (tools/monsters/crucible.py): the forge ape risen onto two legs as a silver-maned king in
+// black iron and gold, a crucible of molten metal in its breast, a brazier on each shoulder and four flues fanned on its
+// back (live fire on them), a hammer with an anvil for a head in its right hand. One skin on a skeleton, inked. Its ball
+// is drawn in code too (tools/balls/crucible.py): closed, its crown shut over a dome of molten metal, a brazier in each
+// flank and the hammer slung on its back; as it opens it stands up out of it, flues fanned and hammer in hand
+if (crucible)
+  crucible.models = {
+    ...ROSTER_MODELS.kilnar,
+    ball: 'models/kilnar/evo-ball.glb',
+    monster: 'models/kilnar/evo.glb',
+    scale: 1.8,
   }
 
 const zenith = ROSTER.find((b) => b.id === 'scarion')?.evolutions.find((e) => e.name === 'Zenith Scarion')

@@ -75,6 +75,24 @@ def mirrored(part, name, bone):
     f = np.array([-1, 1, 1.]); lo = (-part.hi[0], *part.lo[1:]); hi = (-part.lo[0], *part.hi[1:])
     q = Part(name, lambda p: part.sdf(p * f), lambda p: part.paint(p * f), lo, hi, part.cell, part.faces, lines=lambda p: part.lines(p * f), node=name, surface=lambda p: part.surface(p * f), detail=part.detail, wear=part.wear); q.bone = bone; return q
 
+class Move:
+    """Where a piece drawn for one body goes on another: its point `a` with axes A comes to `b` with axes B, `s` times as big."""
+    def __init__(m, a, A, b, B, s): m.a, m.A, m.b, m.B, m.s = np.asarray(a, float), np.asarray(A, float), np.asarray(b, float), np.asarray(B, float), np.ones(3) * s
+    def back(m, p): return m.a + (((p - m.b) @ m.B) / m.s) @ m.A.T
+    def on(m, q): return m.b + (((np.asarray(q, float) - m.a) @ m.A) * m.s) @ m.B.T
+def carry(q, m, bone, name=None, faces=None, clip=None, cut=None, detail=None):
+    """A part of the monster, moved. clip: kept inside that radius; cut(p): kept where it is below zero."""
+    k = m.s.min(); c = m.on(np.array([[(q.lo, q.hi)[i >> a & 1][a] for a in range(3)] for i in range(8)]))
+    def sdf(p):
+        d = q.sdf(m.back(p)) * k
+        if clip: r = np.linalg.norm(p, axis=1); d = np.maximum(np.maximum(d, r - clip), .79 - r)   # (what lies under the hair is left out)
+        return np.maximum(d, cut(p)) if cut else d
+    r = Part(name or q.name, sdf, lambda p: q.paint(m.back(p)), tuple(c.min(0)), tuple(c.max(0)), max(q.cell * k, .0062), faces or q.faces, lines=lambda p: q.lines(m.back(p)), node=name or q.name, surface=lambda p: q.surface(m.back(p)), detail=detail or q.detail, wear=q.wear); r.bone = bone; return r
+def load(path, name):
+    """A design as a module of its own, so its colours and joints can be changed without touching the original."""
+    import importlib.util
+    s = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+
 
 # ---- skins
 def strands(p, flow, f=62, s=7, k=0):

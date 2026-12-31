@@ -19,6 +19,7 @@ HC, HS = np.array([0, 1.83, .44]), 1.28   # the head: where, how big
 BONES = Bones(dict(neck=(None, (0, 1.60, .10), .5), head=('neck', (0, 1.76, .32), .5), jaw=('head', tuple(HC + HS * np.array([0, -.07, .02])), .55),
     leg_fl=(None, tuple(S0), .55), leg_fr=(None, tuple(S0 * [-1, 1, 1]), .55), leg_bl=(None, tuple(HIP), .3), leg_br=(None, tuple(HIP * [-1, 1, 1]), .3)))
 
+SLIT = .0128   # how wide the eyes are open
 # ---- the body under the hair
 def core(m, soft=1.):
     d = ellipsoid(m, (0, .82, -.32), (.40, .30, .33)); d = melt(d, ellipsoid(m, (0, 1.04, -.10), (.44, .34, .38)), .10); d = melt(d, ellipsoid(m, (0, 1.38, -.05), (.60, .40, .43)), .10); return melt(d, ellipsoid(m, (0, 1.62, -.14), (.44, .25, .32)), .12)
@@ -82,7 +83,7 @@ def head(p):
         return np.clip(.5 - .55 * hair(r, way[k]), 0, 1) * (1 - f) + np.maximum(creases(r, .034, 12) * .6, w) * f
     eye = sphere(m, (.068, .008, .160), .0325) * HS; r = np.hypot(m[:, 0] - .0690, q[:, 1] - .008)
     def iris(k): t = r[k]; c = ramp(np.clip(t / .030, 0, 1), (255, 226, 130), (255, 184, 56), HOT, (150, 34, 8), (52, 12, 10)); g = 1 - .8 * step(.018, .028, t); b = t < .0082; c = np.where(b[:, None], 14, c); return c, np.where(b, 0, g)
-    sl = q[:, 1] - .006 - .42 * (m[:, 0] - .068); lid = np.maximum(np.abs(ellipsoid(m, (.068, .008, .160), (.0375, .0360, .0385))) - .0050, -(np.abs(sl) - .0128 + 3.0 * (m[:, 0] - .068)**2)) * HS
+    sl = q[:, 1] - .006 - .42 * (m[:, 0] - .068); lid = np.maximum(np.abs(ellipsoid(m, (.068, .008, .160), (.0375, .0360, .0385))) - .0050, -(np.abs(sl) - SLIT + 3.0 * (m[:, 0] - .068)**2)) * HS
     ear = np.maximum(ellipsoid(m, (.186, .020, -.035), (.022, .052, .040)), -ellipsoid(m, (.203, .020, -.026), (.016, .036, .026))) * HS
     # upper teeth: a row of flat ones, a blunt fang at each side
     a = np.arctan2(m[:, 0], q[:, 2] - .10); arc = np.hypot(m[:, 0] / .86, q[:, 2] - .10); tooth = np.abs((a / .23) % 1 - .5) * .23 * .12; row = np.maximum.reduce([np.abs(arc - .128) - .010, np.abs(q[:, 1] + .131) - .016, a - 1.0, .0022 - (.23 * .12 / 2 - tooth)]) * HS * .8

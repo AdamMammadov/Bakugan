@@ -317,7 +317,8 @@ def write(path, forms, scale, rough=.42, metal=.15, quality=88):
     roots = []
     for name, extras, meshes, pics, places in forms:
         small = lambda a, k: np.asarray(Image.fromarray(a).resize((int(a.shape[1] * k), int(a.shape[0] * k)), Image.LANCZOS))
-        J['materials'].append(dict(name=name, pbrMetallicRoughness=dict(baseColorTexture=dict(index=image(pics['base'], quality)), metallicFactor=metal, roughnessFactor=rough),
+        skin = dict(metallicRoughnessTexture=dict(index=image(small(pics['surface'], .5), 80)), metallicFactor=1, roughnessFactor=1) if 'surface' in pics else dict(metallicFactor=metal, roughnessFactor=rough)
+        J['materials'].append(dict(name=name, pbrMetallicRoughness=dict(baseColorTexture=dict(index=image(pics['base'], quality)), **skin),
             normalTexture=dict(index=image(small(pics['relief'], .75), 84)), emissiveTexture=dict(index=image(small(pics['glow'], .5), 82)), emissiveFactor=[1, 1, 1]))
         kids = []
         for node, (V, N, U, F) in meshes.items():

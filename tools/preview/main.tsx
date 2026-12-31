@@ -4,7 +4,7 @@
 import { useGLTF } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { Suspense, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as THREE from 'three'
 import { BAKUGAN } from '../../src/data/bakugan'
@@ -129,6 +129,8 @@ function Model() {
 function GameBall({ id }: { id: string }) {
   const bakugan = BAKUGAN.find((b) => b.id === id) ?? BAKUGAN[0]
   const openRef = useRef(open)
+  // so a test can open it step by step
+  useEffect(() => void Object.assign(window, { ballOpen: openRef }), [])
   return (
     <group scale={2}>
       <BallModel bakugan={bakugan} form={Number(q.get('form') ?? 0)} openRef={openRef} />

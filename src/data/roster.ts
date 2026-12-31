@@ -4496,6 +4496,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Kilnar",
         "series": "Original",
         "gPower": 400
+      },
+      {
+        "name": "Crucible Kilnar",
+        "series": "Original",
+        "gPower": 630,
+        "abilities": [
+          {
+            "id": "crown-of-embers",
+            "name": "Crown of Embers",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "The coals in its crown and in both shoulder braziers flare white: adds 250 G to Crucible Kilnar.",
+            "estimated": true
+          },
+          {
+            "id": "sealed-crucible",
+            "name": "Sealed Crucible",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "Crucible Kilnar crosses its gauntlets over the molten metal in its breast: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "slag-shackles",
+            "name": "Slag Shackles",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "flameWave",
+            "description": "It flings glowing slag that hardens round the opponent's limbs: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "melting-pot",
+            "name": "Melting Pot",
+            "type": "drain",
+            "amount": 200,
+            "effect": "fireball",
+            "description": "The crucible in its breast melts the opponent's strength down and drinks it in: transfers 200 G from the opponent to Crucible Kilnar.",
+            "estimated": true
+          },
+          {
+            "id": "anvil-sentence",
+            "name": "Anvil Sentence",
+            "type": "attack",
+            "amount": 300,
+            "effect": "quake",
+            "description": "It swings the anvil at the end of its hammer in one great arc and brings it down on the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "four-flues-blast",
+            "name": "Four Flues Blast",
+            "type": "attack",
+            "amount": 200,
+            "effect": "fireball",
+            "description": "All four flues on its back roar at once and the blast leaves its jaws as one ball of white fire.",
+            "estimated": true
+          },
+          {
+            "id": "last-casting",
+            "name": "The Last Casting",
+            "type": "finisher",
+            "amount": 0,
+            "effect": "chaosBeam",
+            "description": "It tips the crucible in its breast and pours the whole melt over the arena; when the metal sets, the opponent has fallen: defeats the opponent's Bakugan at once.",
+            "estimated": true
+          }
+        ]
       }
     ]
   }
