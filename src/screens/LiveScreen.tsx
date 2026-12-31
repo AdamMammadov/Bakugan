@@ -14,7 +14,7 @@ import {
   type AiLevel,
   type BattleState,
 } from '../battle/engine'
-import { abilitiesOf, BAKUGAN, type Entrant } from '../data/bakugan'
+import { abilitiesOf, BAKUGAN, type Entrant, formBrawlG } from '../data/bakugan'
 import { gateDeck } from '../data/gates'
 import { CHARACTER_BY_ID } from '../profile/avatar'
 import { BOTS, botNow, botTeam, type BotBrawler } from '../profile/bots'
@@ -49,6 +49,14 @@ function teamOf(bot: BotBrawler): Entrant[] {
         .map((a) => a.id),
     }
   })
+}
+
+/** Both teams at one G-Power, Bakugan by Bakugan, as in every match: no strong side against a weak one. */
+function levelled(a: Entrant[], b: Entrant[]): [Entrant[], Entrant[]] {
+  const g = (t: Entrant[], i: number) => formBrawlG(t[i % t.length])
+  const at = (t: Entrant[]) =>
+    t.map((e, i) => ({ ...e, bonusG: Math.round((g(a, i) + g(b, i)) / 20) * 10 - formBrawlG(e) }))
+  return [at(a), at(b)]
 }
 
 function sideOf(bot: BotBrawler): BrawlerSide {
@@ -101,7 +109,7 @@ function liveMatch(tuneIn = false): LiveMatch {
   const sideB = sideOf(b)
   // two CPU brawlers playing the same character still sound different
   if (a.characterId === b.characterId) sideB.voice = { ...sideB.voice, id: b.name }
-  const teams = [teamOf(a), teamOf(b)] as const
+  const teams = levelled(teamOf(a), teamOf(b))
   const brawlers: [BrawlerSide, BrawlerSide] = [sideOf(a), sideB]
   // tuning in, the match is usually under way already (one or two battles in); the next one starts from the top
   const joinAt =

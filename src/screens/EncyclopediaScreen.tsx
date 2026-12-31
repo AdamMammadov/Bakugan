@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
-import { FINISHER_CHARGE, HAND_SIZE, KO_G, LIVES, MOVES } from '../battle/engine'
+import { HAND_SIZE, KO_G, LIVES, MOVES } from '../battle/engine'
 import { COMMAND_GATES } from '../data/gates'
 import { BakuganInfo } from '../components/BakuganInfo'
 import { GRID, GRID_SIZE } from '../components/grid'
@@ -513,7 +513,7 @@ function RulesTab() {
         `Each side draws a hand of up to ${HAND_SIZE} cards from its thrown Bakugan's own ability cards. Then each brawler has ${MOVES} moves; you take turns, and the Gate Card's owner moves first.`,
         'A move is one thing: activate an ability card ("Ability activate!"), or a Gate Card action. There is no passing. A brawler with nothing they can play skips their turn.',
         'Once both brawlers have made their moves (or neither can move), the Bakugan clash: the higher G-Power wins the battle. A tie goes to the Bakugan thrown first (the Gate Card setter’s).',
-        `A battle ends at once when a Bakugan drops to ${KO_G} G or less: it is knocked out. A finisher wins it outright. Big cards decide battles: 550 G against 600 G, they open their Gate Card (+150, 750 G), you answer with +400 (950 G).`,
+        `A battle ends at once when a Bakugan drops to ${KO_G} G or less: it is knocked out. No card wins a battle by itself. Big cards decide battles: 550 G against 600 G, they open their Gate Card (+150, 750 G), you answer with +400 (950 G).`,
         'The loser of a battle loses a life; their Bakugan goes back into its ball and can be thrown again. A turn counter (01T, 02T…) runs through the whole match.',
       ],
     ],
@@ -532,7 +532,7 @@ function RulesTab() {
       [
         `Every card counts for the battle it is played in. Boost cards raise your G-Power; attack cards strike at once and weaken cards cut the opponent’s; drain cards steal it (they lose it, you gain it). An attack that takes a Bakugan down to ${KO_G} G or less knocks it out.`,
         'Nullify cards cancel the opponent’s last ability card, and its G change is undone. There are no shields that block everything.',
-        `A finisher, played after ${FINISHER_CHARGE} other ability cards in the same battle, wins the battle outright.`,
+        'Every Bakugan is a match for any other: at the same G-Power their cards are worth the same in all, in few big ones or many small ones, so the brawler decides the battle.',
       ],
     ],
     [
@@ -541,7 +541,7 @@ function RulesTab() {
         'The system matches you with a CPU brawler on your level: as many Bakugan as you bring, the same forms and the same number of cards. Bots get sharper as your rank rises.',
         `A win gives each of your Bakugan ${XP.winMin}–${XP.winMax} XP (+${XP.ko} per battle it wins), ${BP.win} Battle Points (+${BP.streakBonus} per win streak) and about +${RATING.win} rating at Rookie against an equal brawler, more against a stronger one and less the higher your rank. A loss gives ${XP.lossMin}–${XP.lossMax} XP and ${BP.loss} BP, and costs about −${RATING.loss} rating at Rookie, more the higher your rank.`,
         `Evolving takes ${EVOLVE_XP.map((x) => x.toLocaleString('en')).join(' / ')} XP for the 2nd / 3rd / 4th form. A new ability card unlocks every 1,500 XP.`,
-        `A new Bakugan costs more the stronger it is: from ${bakuganPrice(320, true).bp.toLocaleString('en')} BP for a weak one of your attribute to ${bakuganPrice(470, true).bp.toLocaleString('en')} BP for a strong one, ${PRICES.otherFactor} times that from another attribute; or it unlocks with player XP instead.`,
+        `A new Bakugan costs more the higher its G-Power: from ${bakuganPrice(320, true).bp.toLocaleString('en')} BP for a 320 G one of your attribute to ${bakuganPrice(470, true).bp.toLocaleString('en')} BP for a 470 G one, ${PRICES.otherFactor} times that from another attribute; or it unlocks with player XP instead.`,
         `Ranks: ${TIERS.map((t) => t.name).join(', ')}, each with divisions V → IV → III → II → I, then ${TOP_RANK.name} (${TOP_RANK.min.toLocaleString('en')}+). Rank score = rating + 1 per ${RANK_XP.per} XP (at most ${RANK_XP.max}); the battle screen shows it as HSP under each brawler.`,
       ],
     ],

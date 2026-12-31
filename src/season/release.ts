@@ -1,11 +1,12 @@
 import { BAKUGAN } from '../data/bakugan'
+import type { ElementId } from '../data/elements'
 import { devView } from '../profile/devView'
 import { currentSeason, seasonOfBakugan } from './current'
 
 /**
  * The launch Bakugan: 4 of each attribute, there from the start, plus the game's own Bakugan (Embral, Tidevane,
- * Cragmaul, Aeryx, Scarion, Noxaris, Kilnar, Thalgrim, Gurzhan, Yelvorn, Kaolith, Vesperoth). A new player gets the weakest of their attribute's (listed
- * first); the others are bought or earned. Every other Bakugan comes with a season.
+ * Cragmaul, Aeryx, Scarion, Noxaris, Kilnar, Thalgrim, Gurzhan, Yelvorn, Kaolith, Vesperoth). A new player starts with one of
+ * them (STARTERS); the others are bought or earned. Every other Bakugan comes with a season.
  */
 export const LAUNCH = [
   ...['saurus', 'dragonoid', 'falconeer', 'rubanoid', 'embral', 'kilnar'],
@@ -15,6 +16,19 @@ export const LAUNCH = [
   ...['tigrerra', 'tentaclear', 'pegatrix', 'laserman', 'scarion', 'kaolith'],
   ...['fear-ripper', 'hydranoid', 'hades', 'howlkor', 'noxaris', 'vesperoth'],
 ]
+
+/**
+ * What a new player starts with: one of the game's own of their attribute. None is stronger than another (see
+ * data/balance.ts), and the opponents they meet stand at the same G-Power.
+ */
+export const STARTERS: Record<ElementId, string> = {
+  pyrus: 'embral',
+  aquos: 'tidevane',
+  subterra: 'cragmaul',
+  ventus: 'yelvorn',
+  haos: 'scarion',
+  darkus: 'vesperoth',
+}
 
 /**
  * The game owner's own Bakugan: never released to players; the owner's browser (devView) shows them and gives

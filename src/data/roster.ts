@@ -1852,7 +1852,7 @@ export const ROSTER: Bakugan[] = [
         "type": "boost",
         "amount": 250,
         "effect": "aura",
-        "description": "Altair gains +400 G's, and is defeated on your next turn."
+        "description": "Altair gains +250 G's."
       },
       {
         "id": "mega-shield",
@@ -4332,10 +4332,10 @@ export const ROSTER: Bakugan[] = [
       {
         "id": "total-eclipse",
         "name": "Total Eclipse",
-        "type": "finisher",
-        "amount": 0,
+        "type": "weaken",
+        "amount": 200,
         "effect": "chaosBeam",
-        "description": "Its halo swallows every light in the arena; when the light comes back, the opponent has fallen: defeats the opponent's Bakugan at once.",
+        "description": "Its halo swallows every light in the arena, and the opponent's with it: subtracts 200 G from the opponent.",
         "estimated": true
       }
     ],
@@ -4407,10 +4407,10 @@ export const ROSTER: Bakugan[] = [
           {
             "id": "nightfall",
             "name": "Nightfall",
-            "type": "finisher",
-            "amount": 0,
+            "type": "weaken",
+            "amount": 250,
             "effect": "chaosBeam",
-            "description": "Its wings close over the arena like the night itself; when they open again, the opponent has fallen: defeats the opponent's Bakugan at once.",
+            "description": "Its wings close over the arena like the night itself; when they open again, the opponent has 250 G less.",
             "estimated": true
           }
         ]
@@ -4559,10 +4559,10 @@ export const ROSTER: Bakugan[] = [
           {
             "id": "last-casting",
             "name": "The Last Casting",
-            "type": "finisher",
-            "amount": 0,
+            "type": "attack",
+            "amount": 250,
             "effect": "chaosBeam",
-            "description": "It tips the crucible in its breast and pours the whole melt over the arena; when the metal sets, the opponent has fallen: defeats the opponent's Bakugan at once.",
+            "description": "It tips the crucible in its breast and pours the whole melt over the opponent.",
             "estimated": true
           }
         ]
@@ -4711,10 +4711,10 @@ export const ROSTER: Bakugan[] = [
           {
             "id": "down-with-the-ship",
             "name": "Down with the Ship",
-            "type": "finisher",
-            "amount": 0,
+            "type": "drain",
+            "amount": 150,
             "effect": "chaosBeam",
-            "description": "The arena floor turns to a whirlpool with the wreck at its heart; the wreck rises again, the opponent does not: defeats the opponent's Bakugan at once.",
+            "description": "The arena floor turns to a whirlpool with the wreck at its heart; when the wreck rises again, it brings 150 G of the opponent's up with it.",
             "estimated": true
           }
         ]
@@ -4863,10 +4863,10 @@ export const ROSTER: Bakugan[] = [
           {
             "id": "the-whole-host",
             "name": "The Whole Host",
-            "type": "finisher",
-            "amount": 0,
+            "type": "attack",
+            "amount": 250,
             "effect": "chaosBeam",
-            "description": "It lifts its trunk and sounds the charge; the host it once led comes out of the ground and rides over the field: defeats the opponent's Bakugan at once.",
+            "description": "It lifts its trunk and sounds the charge; the host it once led comes out of the ground and rides over the opponent.",
             "estimated": true
           }
         ]
@@ -5015,10 +5015,10 @@ export const ROSTER: Bakugan[] = [
           {
             "id": "sky-falls-down",
             "name": "The Sky Falls Down",
-            "type": "finisher",
-            "amount": 0,
+            "type": "weaken",
+            "amount": 250,
             "effect": "chaosBeam",
-            "description": "The bell tolls once more and the whole monsoon comes down in one breath: defeats the opponent's Bakugan at once.",
+            "description": "The bell tolls once more and the whole monsoon comes down in one breath: subtracts 250 G from the opponent.",
             "estimated": true
           }
         ]
@@ -5167,10 +5167,10 @@ export const ROSTER: Bakugan[] = [
           {
             "id": "temple-stands-again",
             "name": "The Temple Stands Again",
-            "type": "finisher",
-            "amount": 0,
+            "type": "attack",
+            "amount": 250,
             "effect": "chaosBeam",
-            "description": "For the length of one breath the whole temple is there again, built of light, and there is no room in it for the opponent: defeats the opponent's Bakugan at once.",
+            "description": "For the length of one breath the whole temple is there again, built of light, and there is no room in it for the opponent.",
             "estimated": true
           }
         ]
@@ -5319,10 +5319,10 @@ export const ROSTER: Bakugan[] = [
           {
             "id": "last-page",
             "name": "The Last Page",
-            "type": "finisher",
-            "amount": 0,
+            "type": "weaken",
+            "amount": 250,
             "effect": "chaosBeam",
-            "description": "It turns the page, there is nothing written on it, and then it plays that: defeats the opponent's Bakugan at once.",
+            "description": "It turns the page, there is nothing written on it, and then it plays that: subtracts 250 G from the opponent.",
             "estimated": true
           }
         ]

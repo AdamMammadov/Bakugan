@@ -1,3 +1,4 @@
+import { BALANCE } from './balance'
 import type { ElementId } from './elements'
 import { ORIGINAL_ABILITIES, ROSTER } from './roster'
 
@@ -10,7 +11,7 @@ import { ORIGINAL_ABILITIES, ROSTER } from './roster'
  * - drain:  steals G-Power from the opponent (they lose it, the user gains it)
  * - shield: NULLIFY: cancels the opponent's last ability card (its G change is undone)
  * - finisher: wins the battle outright; playable only once its Bakugan has gathered its power with other cards in
- *   the battle (engine FINISHER_CHARGE)
+ *   the battle (engine FINISHER_CHARGE). Only the owner's own Dharak has one: no card players meet wins by itself
  */
 export type AbilityType = 'attack' | 'boost' | 'weaken' | 'drain' | 'shield' | 'finisher'
 
@@ -25,7 +26,7 @@ export type EffectPreset =
   | 'shadowOrb'
   | 'shieldDome'
   | 'aura'
-  /** Chaos Magnalia's Darkus beam and pillar of darkness. */
+  /** A great card's giant beam (Chaos Magnalia's: a Darkus beam and pillar of darkness). */
   | 'chaosBeam'
 
 export interface Ability {
@@ -49,6 +50,8 @@ export interface Evolution {
   models?: Bakugan['models']
   /** This form's own ability cards; the Bakugan's cards when omitted. */
   abilities?: Ability[]
+  /** The Bakugan's own cards at this form's strength (see data/balance.ts), when the form has none of its own. */
+  grown?: Ability[]
 }
 
 /** A Bakugan in one of its evolved forms (index into `evolutions`). */
@@ -68,7 +71,8 @@ export const formOf = (e: Entrant) => e.bakugan.evolutions[e.form] ?? e.bakugan.
 export const formBrawlG = (e: Entrant) => formOf(e).gPower + (e.bakugan.brawlG - e.bakugan.baseG)
 export const formModels = (e: Entrant) => formOf(e).models ?? e.bakugan.models
 /** The ability cards a Bakugan has in one of its forms (an evolution can bring cards of its own). */
-export const abilitiesOf = (bakugan: Bakugan, form = 0) => bakugan.evolutions[form]?.abilities ?? bakugan.abilities
+export const abilitiesOf = (bakugan: Bakugan, form = 0) => 
+  bakugan.evolutions[form]?.abilities ?? bakugan.evolutions[form]?.grown ?? bakugan.abilities
 
 export interface Bakugan {
   id: string
@@ -665,6 +669,32 @@ if (zenith)
   }
 
 BAKUGAN.push(...ROSTER)
+
+/**
+ * A deck with its fair amounts and order (data/balance.ts): no Bakugan is stronger than another at the same G-Power.
+ * A card's text states its new G.
+ */
+function balanced(key: string, cards: Ability[]): Ability[] {
+  const fair = BALANCE[key]
+  if (!fair) return cards
+  const order = Object.keys(fair)
+  return cards
+    .map((a) => {
+      const amount = fair[a.id] ?? a.amount
+      const said = new RegExp(`(?<![\\d,])${a.amount}(?= G)`)
+      return amount === a.amount ? a : { ...a, amount, description: a.description.replace(said, String(amount)) }
+    })
+    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+}
+
+for (const b of BAKUGAN) {
+  const own = b.abilities
+  b.abilities = balanced(b.id, own)
+  b.evolutions.forEach((e, form) => {
+    if (e.abilities) e.abilities = balanced(`${b.id}/${form}`, e.abilities)
+    else if (BALANCE[`${b.id}/${form}`]) e.grown = balanced(`${b.id}/${form}`, own)
+  })
+}
 
 export const bakuganForElement = (element: ElementId) => BAKUGAN.filter((b) => b.element === element)
 

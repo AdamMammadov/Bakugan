@@ -4,7 +4,7 @@ import { abilitiesOf, BAKUGAN, type Bakugan, type Entrant } from '../data/bakuga
 import type { ElementId } from '../data/elements'
 import { normalizeAvatar, type Avatar } from './avatar'
 import { currentSeason, seasonBakugan, seasonOfBakugan } from '../season/current'
-import { isReleased, LAUNCH, OWNER_GIFTS } from '../season/release'
+import { isReleased, OWNER_GIFTS, STARTERS } from '../season/release'
 import { cosmeticsOnSale, PACKS } from '../shop/shop'
 import { gloryItem } from '../season/glory'
 import {
@@ -47,7 +47,7 @@ export const BP = { win: 100, loss: 25, streakBonus: 10, streakCap: 5 }
 
 /**
  * What a Bakugan costs in the shop: the stronger it is (base G), the dearer; one of another attribute costs more. Or it
- * unlocks free with enough player XP. (Starters, the weakest of each attribute, are the cheapest.)
+ * unlocks free with enough player XP.
  */
 export const PRICES = {
   /** BP for the weakest Bakugan of the player's own attribute… */
@@ -332,9 +332,7 @@ export const inShop = (bakuganId: string) => {
 }
 
 /** The Bakugan a new player of this attribute starts with. */
-export const starterFor = (element: ElementId) =>
-  // the weakest launch Bakugan of the attribute: the rest are earned or bought
-  BAKUGAN.filter((b) => b.element === element && LAUNCH.includes(b.id)).reduce((a, b) => (b.baseG < a.baseG ? b : a)).id
+export const starterFor = (element: ElementId) => STARTERS[element]
 
 /** Guests (no profile) only get each attribute's starter. */
 export const ownsBakugan = (p: Profile | null, id: string) =>

@@ -1003,7 +1003,7 @@ function ActionFx({
   const type = action.kind === 'basic' ? 'attack' : action.card.ability.type
   const preset = action.kind === 'basic' ? 'fireball' : action.card.ability.effect
 
-  if (type === 'finisher') {
+  if (preset === 'chaosBeam') {
     // a giant fires from its mouth, high above the field, with a beam to match its size
     const big = Math.max(1, sizeOf(fighters[actor]))
     const mouth = new THREE.Vector3(ax * 0.6, CHEST_Y * (big > GIANT ? big * 1.5 : 1), 0)

@@ -92,8 +92,8 @@ const AFTER_STRIKE_MS = 2800
 /** A knockout: how long the result shows before the life is lost, and then before the next battle. */
 const KO_SHOW_MS = 900
 const AFTER_KO_MS = 2200
-/** Extra time a finisher's beam and pillar of darkness hold the field. */
-const FINISHER_HOLD_MS = 1600
+/** Extra time a great card's giant beam and pillar of darkness hold the field. */
+const GREAT_HOLD_MS = 1600
 /** How long a nullify card's shield flashes round its Bakugan. */
 const NULLIFY_FLASH_MS = 1400
 /** The flow waits at most this long for everyone to finish talking (full commentary)… */
@@ -685,7 +685,7 @@ export function Brawl({
     playSfx('ability')
     // the big call-out is the effects overlay's (FxOverlay); the brawler just gestures and shouts
     cue(side, 'card', undefined, undefined, `Ability activate! ${a.name}!`)
-    if (a.type === 'shield' || a.type === 'finisher') crowd('gasp')
+    if (a.type === 'shield' || a.effect === 'chaosBeam') crowd('gasp')
     else if (a.amount >= 150 || a.type === 'drain') crowd('roar', side)
     // the announcer calls the card as it lands
     const line = cardLine(step, card, bakugan, d.fighters[foe].name, nameOf(side), nameOf(foe)) + skipLine(s, step)
@@ -732,7 +732,7 @@ export function Brawl({
       call(line)
       fallen(step)
     })
-    const hold = a.type === 'finisher' ? FINISHER_HOLD_MS : 0
+    const hold = a.effect === 'chaosBeam' ? GREAT_HOLD_MS : 0
     // the next move (or the clash) waits for the move to play out and its call-out to leave the screen
     later(Math.max(ACTION_DURATION * 1000, CALLOUT_CLEAR_MS) + hold, () => waitQuiet(() => nextMove(step.state)))
   }
