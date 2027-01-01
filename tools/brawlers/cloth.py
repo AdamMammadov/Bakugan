@@ -6,7 +6,7 @@ other of the kit. Every point of the cloth remembers where it lay when it was fl
 """
 import ctypes, hashlib, os, subprocess, tempfile
 import numpy as np
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import label, map_coordinates
 from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__)); KEEP = os.path.join(tempfile.gettempdir(), 'brawler-cloth')
@@ -32,6 +32,11 @@ class Garment:
         s.V, s.F, s.flat, s.N = V, F, flat, around(V, F); s.tree = cKDTree(V); pad = .03; s.lo = V.min(0) - pad; s.cell = cell
         s.n = np.ceil((V.max(0) + pad - s.lo) / cell).astype(int) + 1; c4 = cell * 4; cn = np.ceil(s.n / 4).astype(int) + 2; q = np.stack(np.meshgrid(*[s.lo[k] + np.arange(cn[k]) * c4 for k in range(3)], indexing='ij'), -1).reshape(-1, 3)
         d, i = s.tree.query(q, workers=4); far = (d * np.sign(((q - V[i]) * s.N[i]).sum(1) + 1e-9)).reshape(cn).astype(np.float32)
+        # the cloth's nearest point may lie in a crease and look the wrong way: what hangs together far from the cloth is all outside, or all inside
+        lab, k = label(np.abs(far) > c4 * 1.5); rim = np.zeros(far.shape, bool); rim[[0, -1]] = rim[:, [0, -1]] = rim[:, :, [0, -1]] = True
+        for j in np.unique(lab[rim]):
+            m = lab == j
+            if j and (far[m] > 0).mean() > .5: far[m] = np.abs(far[m])
         g = np.stack(np.meshgrid(*[np.arange(k) for k in s.n], indexing='ij'), -1).reshape(-1, 3); D = map_coordinates(far, (g / 4).T, order=1, mode='nearest'); near = np.flatnonzero(np.abs(D) < band + c4 * .9)
         D[near] = s.exact(s.lo + g[near] * cell); s.D = D.reshape(s.n)
         # how deep each point lies under the cloth round it

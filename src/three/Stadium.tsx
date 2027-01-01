@@ -63,23 +63,23 @@ const VIP_ANGLES = [-0.36, 0.36, -0.95, 0.95, -0.66, 0.66, -1.3, 1.3]
 /** Names on the banners round the top of the stands. */
 const BANNERS: [string, ElementId | null][] = [
   ['GO JETT!', 'pyrus'],
-  ['RUNO', 'haos'],
-  ['MARUCHO', 'aquos'],
-  ['SHUN', 'ventus'],
-  ['JULIE ♥ CRAGMAUL', 'subterra'],
-  ['ALICE', 'darkus'],
-  ['KLAUS', 'aquos'],
-  ['JOE', 'haos'],
-  ['BILLY', 'subterra'],
-  ['CHAN LEE', 'pyrus'],
-  ['JULIO', 'haos'],
-  ['KOMBA', 'ventus'],
-  ['ACE', 'darkus'],
-  ['BARON', 'haos'],
-  ['MIRA', 'subterra'],
-  ['SPECTRA', 'pyrus'],
-  ['GUS', 'subterra'],
-  ['KATO', null],
+  ['PIPER!', 'haos'],
+  ['OTTO', 'aquos'],
+  ['SOREN', 'ventus'],
+  ['BRYNN ♥ CRAGMAUL', 'subterra'],
+  ['NELL', 'darkus'],
+  ['CAPTAIN HALE', 'aquos'],
+  ['SCARION SHINES', 'haos'],
+  ['DEX', 'darkus'],
+  ['EMBRAL!!', 'pyrus'],
+  ['EARLY BIRDS', 'haos'],
+  ['WEST WIND', 'ventus'],
+  ['VAREK', 'darkus'],
+  ['MORE LIGHT', 'haos'],
+  ['QUARRY GANG', 'subterra'],
+  ['ROOFTOP CREW', 'pyrus'],
+  ['HIGH TIDE', 'aquos'],
+  ['HI MUM!', null],
 ]
 
 /** Places every fan: rows of seats round the stands, with aisles, empty seats and room for the cut-outs. */
@@ -186,16 +186,16 @@ function boardTexture() {
     g.fillStyle = grad
     g.fillRect(0, 0, 2048, 64)
     const words: [string, string][] = [
-      ['BAKUGAN BATTLE BRAWLERS', '#ffd23f'],
-      ['RUNO', ELEMENT_BY_ID.haos.color],
-      ['MARUCHO', ELEMENT_BY_ID.aquos.color],
-      ['SHUN', ELEMENT_BY_ID.ventus.color],
-      ['JULIE', ELEMENT_BY_ID.subterra.color],
-      ['ALICE', ELEMENT_BY_ID.darkus.color],
+      ['BRAWL VAULT', '#ffd23f'],
+      ['PIPER LOWE', ELEMENT_BY_ID.haos.color],
+      ['OTTO FINLEY', ELEMENT_BY_ID.aquos.color],
+      ['SOREN VALE', ELEMENT_BY_ID.ventus.color],
+      ['BRYNN CALDER', ELEMENT_BY_ID.subterra.color],
+      ['NELL ASHBY', ELEMENT_BY_ID.darkus.color],
       ['BRAWL!', '#ffffff'],
-      ['CHAN LEE', ELEMENT_BY_ID.pyrus.color],
-      ['BILLY', ELEMENT_BY_ID.subterra.color],
-      ['JULIO', ELEMENT_BY_ID.haos.color],
+      ['JETT MARLOW', ELEMENT_BY_ID.pyrus.color],
+      ['DEX HARLAN', ELEMENT_BY_ID.darkus.color],
+      ['DESMOND HALE', ELEMENT_BY_ID.aquos.color],
     ]
     g.font = `italic 900 34px ${DISPLAY}`
     g.textBaseline = 'middle'

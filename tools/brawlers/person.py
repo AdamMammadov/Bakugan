@@ -30,7 +30,7 @@ def cel(name, shapes, lo, hi, cell, faces, bone, even=None, ink=1, clear=False, 
     """A part painted like animation. even(p, n): normals to light it by instead of its own (a face takes no lumpy
     shadows). ink: how thick its outline is, against the rest (0: none; or one for each point). clear: no shadows of its own in the gaps."""
     q = forge(name, shapes, lo, hi, cell, faces, bone, wear='cel', **k); q.even = even; q.ink = ink; q.clear = clear; return q
-def bake(parts, bones, height, faces, drawn):
+def bake(parts, bones, height, faces, drawn, quality=90, **more):
     """python3 tools/brawlers/<name>.py out.glb [picture size] [part,part...]"""
     out = sys.argv[1]; size = int(sys.argv[2]) if len(sys.argv) > 2 else 2048; P = parts(); total = sum(p.faces for p in P if not p.mesh)
     if len(sys.argv) > 3: P = [p for p in P if any(p.name.startswith(k) for k in sys.argv[3].split(','))]
@@ -38,7 +38,7 @@ def bake(parts, bones, height, faces, drawn):
     fitted(P); meshes, pics = build(P, size); by = {p.name: p for p in P}
     for n, (v, nn, u, f) in meshes.items():
         if by[n].even: meshes[n] = (v, by[n].even(v, nn), u, f)
-    write_monster(out, P, meshes, pics, bones, height, ink=.00125, quality=90, drawn=drawn())
+    write_monster(out, P, meshes, pics, bones, height, ink=.00125, quality=quality, drawn=drawn(), **more)
 
 
 class Turned:
@@ -53,7 +53,7 @@ class Turned:
 
 class Head(Turned):
     """The measures of a head (in head space)."""
-    nose = (-.385, .715); ear = .19
+    nose = (-.385, .715); ear = .19; wings = None; bridge_r = (.016, .020, .028)   # wings: (how thick, how far out)
     def __init__(s, wide=(), front=(), back=(), **k):
         for a, b in k.items(): setattr(s, a, b)
         W = [(1., .0), (.985, .15), (.95, .30), (.88, .44), (.76, .57), (.60, .670), (.40, .725), (.20, .730), (.0, .705), (-.18, .665), (-.32, .610), (-.44, .535), (-.55, .440), (-.65, .335), (-.74, .235), (-.81, .155), (-.855, .090), (-.880, .0)]
@@ -61,7 +61,9 @@ class Head(Turned):
         K = [(1., -.10), (.985, -.28), (.95, -.44), (.88, -.60), (.76, -.74), (.60, -.85), (.40, -.92), (.20, -.93), (.0, -.88), (-.18, -.74), (-.32, -.50), (-.42, -.24), (-.52, -.02), (-.62, .14), (-.72, .26), (-.80, .33), (-.880, .40)]
         new = lambda base, a: sorted([b for b in base if all(abs(b[0] - c[0]) > .045 for c in a)] + list(a)); Turned.__init__(s, new(W, wide), new(Z, front), new(K, back), 2.2, .46); y, z = s.nose; s.bridge = curve([(0, y + .30, .588), (0, y + .14, z - .088), (0, y, z - .030)], 6)
     def skin(s, q):
-        d = Turned.__call__(s, q); m = fold(q); n = chain(m, s.bridge, thick(len(s.bridge), .016, .020, .028))[0]; return melt(d, n, .050)
+        d = Turned.__call__(s, q); m = fold(q); n = chain(m, s.bridge, thick(len(s.bridge), *s.bridge_r))[0]; d = melt(d, n, .050)
+        if s.wings: d = melt(d, ellipsoid(m, (s.wings[1], s.nose[0] - .008, s.nose[1] - .070), (s.wings[0], s.wings[0] * .85, s.wings[0] * 1.2)), .030)
+        return d
     def ears(s, q):
         m = fold(q); u = m - np.array([.700, -.17, -.10]); a = .50; x, z = u[:, 0] * np.cos(a) - u[:, 2] * np.sin(a), u[:, 0] * np.sin(a) + u[:, 2] * np.cos(a); y = u[:, 1]; z = z + .25 * y
         o = (np.hypot(z / .105, np.where(y > 0, y / s.ear, y / (s.ear * 1.05))) - 1) * .10 + .10 * np.clip(-y, 0, 1) * (z < 0); plate = np.maximum(np.abs(x - .02) - .030, o); return cut(plate, ellipsoid(np.c_[x, y, z], (.07, .01, .005), (.05, s.ear * .66, .062)), .012)
@@ -85,6 +87,7 @@ class Eyes:
     top = [(-.195, -.085), (-.160, .000), (-.060, .078), (.070, .108), (.165, .080), (.215, .005)]
     low = [(-.195, -.085), (-.125, -.145), (.000, -.170), (.110, -.155), (.190, -.085), (.215, .005)]
     lash = (.014, .030, .036, .036, .034, .016); wing = (.262, .046); crease = [(-.120, .098), (-.020, .152), (.090, .168), (.190, .132)]
+    size = (1., 1.); slant = 0.; extra = ()   # how large, how much its outer corner is raised (radians); extra lashes: (from, to) in its own space
     def __init__(s, **k):
         for a, b in k.items(): setattr(s, a, b)
     def lids(s, k):
@@ -96,7 +99,7 @@ class Eyes:
         return T, L
     def frame(s, k):
         def draw(u, v):
-            off = np.full(len(u), 9.)
+            u, v = (u * np.cos(s.slant) + v * np.sin(s.slant)) / s.size[0], (v * np.cos(s.slant) - u * np.sin(s.slant)) / s.size[1]; off = np.full(len(u), 9.)
             if k in (2, 3, 5):
                 C = {2: [(-.190, -.085), (-.090, -.128), (.040, -.132), (.160, -.088), (.228, -.030)], 3: [(-.190, -.110), (-.110, -.005), (.010, .034), (.130, -.010), (.222, -.110)], 5: [(-.170, -.020), (-.040, -.062), (.120, -.080), (.222, -.070)]}[k]
                 d = stroke(u, v, C, (.007, .017, .021, .020, .007))
@@ -109,25 +112,28 @@ class Eyes:
             hole = poly(u, v, np.vstack([t, l[::-1][1:-1]])); lash = np.minimum(poly(u, v, np.vstack([t, [(s.wing[0], s.wing[1] + dy * .8)], up[::-1]])), stroke(u, v, t[::3], (.004, .010, .013, .013, .012, .006), 2))
             lid = lambda x: np.interp(x, t[:, 0], t[:, 1])
             for x, bx, by in ((.186, .258, -.006),): a = (x, lid(x) + .012); b = (bx, lid(x) + by); lash = np.minimum(lash, stroke(u, v, [a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .006), b], (.013, .008, .0015)))
+            for a, b in s.extra: lash = np.minimum(lash, stroke(u, v, [a, ((a[0] + b[0]) / 2 + .006, (a[1] + b[1]) / 2 - .008), b], (.012, .0075, .0012)))
             under = stroke(u, v, l[7:-1], (.0005, .004, .0075, .0110)); inner = stroke(u, v, [l[0], l[2], l[5]], (.007, .005, .0008)); h = inside(hole, .002); topd = np.interp(u, t[:, 0], t[:, 1]) - v
             dk = np.maximum(inside(lash), np.maximum(inside(under), inside(inner))); c = [(a, b + (T[:, 1] - np.array(s.top)[:, 1])[2:4].mean() * .75) for a, b in s.crease]
             return dk, h, np.where(h > .5, 1 - step(.040, .046, topd), .75 * inside(stroke(u, v, c, (.0006, .0045, .0050, .0008))))
         return raster(draw, s.half)
-    def coloured(s, dark=(104, 26, 14), mid=(226, 92, 20), pale=(255, 206, 84)):
+    def coloured(s, dark=(104, 26, 14), mid=(226, 92, 20), pale=(255, 206, 84), pupil=(.36, .40), rays=23, lights=((-.36, .44, .25, 1.25), (.38, -.40, .11, 1.)), rim=.50):
         """The iris, seen from the front: lit from below as through amber, with two lights in it."""
         dark, mid, pale = [np.asarray(c, float) for c in (dark, mid, pale)]
         def draw(x, y):
-            a = np.hypot(x, y); t = .5 + y * .5; C = lerp(lerp(pale, mid, step(.16, .46, t)), dark, step(.46, .86, t)); w = np.arctan2(y, x); ray = .5 + .5 * np.sin(w * 23 + 2.5 * np.sin(w * 7)); ring = (a > .46) * (a < .84); C = lerp(C, pale, ray * ring * (1 - step(.30, .62, t)) * .55); C = lerp(C, dark, (1 - ray) * ring * step(.4, .7, t) * .35)
-            C = lerp(C, pale, (1 - step(.50, .62, np.hypot(x / .80, (y + .46) / .44))) * .70); C = lerp(C, dark * .50, step(.83, .90, a)); C = lerp(C, (30, 8, 14), 1 - step(.92, 1.06, np.hypot(x / .36, y / .40))); C = lerp(C, mid, (1 - step(.0, .07, np.abs(np.hypot(x / .36, y / .40) - 1.10))) * .5)
-            for hx, hy, hr, hk in ((-.36, .44, .25, 1.25), (.38, -.40, .11, 1.)): C = lerp(C, (255, 255, 255), 1 - step(.90, 1.06, np.hypot(x - hx, (y - hy) / hk) / hr))
+            a = np.hypot(x, y); t = .5 + y * .5; C = lerp(lerp(pale, mid, step(.16, .46, t)), dark, step(.46, .86, t)); w = np.arctan2(y, x); ray = .5 + .5 * np.sin(w * rays + 2.5 * np.sin(w * 7)); ring = (a > .46) * (a < .84); C = lerp(C, pale, ray * ring * (1 - step(.30, .62, t)) * .55); C = lerp(C, dark, (1 - ray) * ring * step(.4, .7, t) * .35)
+            C = lerp(C, pale, (1 - step(.50, .62, np.hypot(x / .80, (y + .46) / .44))) * .70); C = lerp(C, dark * rim, step(.83, .90, a)); C = lerp(C, (30, 8, 14), 1 - step(.92, 1.06, np.hypot(x / pupil[0], y / pupil[1]))); C = lerp(C, mid, (1 - step(.0, .07, np.abs(np.hypot(x / pupil[0], y / pupil[1]) - 1.10))) * .5)
+            for hx, hy, hr, hk in lights: C = lerp(C, (255, 255, 255), 1 - step(.90, 1.06, np.hypot(x - hx, (y - hy) / hk) / hr))
             return C.T / 255
         return raster(draw, (1.04, 1.04))
 class Mouth:
     """Frames: a half smile, a grin, a shout, gritted teeth, down at the corners, talking, pleased, a crooked grin."""
-    at = (0, -.585); half = (.24, .24)
+    at = (0, -.585); half = (.24, .24); size = (1., 1.); fang = 0   # fang: a sharp tooth on that side
+    def __init__(s, **k):
+        for a, b in k.items(): setattr(s, a, b)
     def frame(s, k):
         def draw(u, v):
-            z = 0 * u
+            u, v = u / s.size[0], v / s.size[1]; z = 0 * u
             def shape(top, low): return poly(u, v, np.vstack([curve(np.c_[np.array(top, float), np.zeros(len(top))], 6)[:, :2], curve(np.c_[np.array(low, float), np.zeros(len(low))], 6)[::-1][1:-1, :2]]))
             if k in (0, 4, 6):
                 C = {0: [(-.110, .002), (-.040, -.018), (.050, -.010), (.118, .030), (.136, .044)], 4: [(-.090, -.030), (-.030, .002), (.040, .000), (.095, -.034)], 6: [(-.130, .034), (-.070, -.016), (.0, -.032), (.070, -.016), (.130, .034)]}[k]
@@ -135,12 +141,13 @@ class Mouth:
             T, L = {1: ([(-.150, .040), (-.070, .010), (.0, .004), (.070, .010), (.150, .046)], [(-.150, .040), (-.100, -.056), (.0, -.104), (.100, -.054), (.150, .046)]), 2: ([(-.105, .034), (-.050, .062), (.0, .058), (.050, .062), (.105, .034)], [(-.105, .034), (-.100, -.040), (-.062, -.118), (.0, -.146), (.062, -.118), (.100, -.040), (.105, .034)]), 3: ([(-.130, .012), (-.050, .024), (.040, .022), (.125, .024)], [(-.130, .012), (-.090, -.048), (.030, -.056), (.125, .024)]), 5: ([(-.062, .004), (.0, .016), (.062, .006)], [(-.062, .004), (.0, -.060), (.062, .006)]), 7: ([(-.080, -.008), (.010, -.006), (.090, .020), (.140, .054)], [(-.080, -.008), (.020, -.060), (.110, -.030), (.140, .054)])}[k]
             d = shape(T, L); m = inside(d); t = np.array(curve(np.c_[np.array(T, float), np.zeros(len(T))], 9)); y = np.interp(u, t[:, 0], t[:, 1]); low = {1: .040, 2: .034, 3: .20, 5: .014, 7: .030}[k]; teeth = inside(d + .009) * (1 - step(low, low + .004, y - v)); tongue = inside(np.maximum(d + .009, np.hypot(u / .085, (v + {1: .120, 2: .150}.get(k, 9)) / .060) * .06 - .06))
             if k == 3: teeth = teeth * step(.0015, .004, np.abs(v + .014 - .10 * u * u)) * step(.001, .0035, np.abs((u + .5) % .046 - .023))
+            if s.fang and k != 5: x0 = s.fang * .062; teeth = np.maximum(teeth, m * inside(poly(u, v, [(x0 - .015, .06), (x0 + .015, .06), (x0 + .002, np.interp(x0, t[:, 0], t[:, 1]) - low - .030)])))
             return np.maximum(m, inside(stroke(u, v, T, (.0015, .0050, .0060, .0050, .0015)))), teeth, tongue * (1 - teeth)
         return raster(draw, s.half)
 def drawn_face(head, eyes, mouth, to_model, iris, even):
     """The picture (4 x 5 cells: eight eyes, eight mouths, the iris) and the plates it is shown on, laid on the head."""
     from kit import run as many
-    job = [lambda k=k: eyes.frame(k) for k in range(8)] + [lambda k=k: mouth.frame(k) for k in range(8)] + [lambda: eyes.coloured(*iris)]; R = many(lambda i: job[i](), len(job)); pic = np.zeros((CELL * 5, CELL * 4, 3), np.uint8)
+    job = [lambda k=k: eyes.frame(k) for k in range(8)] + [lambda k=k: mouth.frame(k) for k in range(8)] + [lambda: eyes.coloured(**iris) if isinstance(iris, dict) else eyes.coloured(*iris)]; R = many(lambda i: job[i](), len(job)); pic = np.zeros((CELL * 5, CELL * 4, 3), np.uint8)
     for i, r in enumerate(R): y, x = divmod(i, 4); pic[y * CELL:(y + 1) * CELL, x * CELL:(x + 1) * CELL] = np.clip(np.round(r * 255), 0, 255)
     plates = []
     for name, art, side in (('faceEyeL', eyes, 1), ('faceEyeR', eyes, -1), ('faceMouth', mouth, 1)):
@@ -159,20 +166,21 @@ class Hair:
             c = curve(l, max(4, round(n * 4 / (len(l) - 1)))); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; t = t / t[-1]; d = unit(np.gradient(c, axis=0)); u = unit(c - np.asarray(middle, float)); u = unit(u - (u * d).sum(1, keepdims=True) * d)
             for _ in range(6): u = unit(np.r_[u[:1], (u[:-2] + 2 * u[1:-1] + u[2:]) / 4, u[-1:]]); u = unit(u - (u * d).sum(1, keepdims=True) * d)
             C.append(c); O.append(u); S.append(np.cross(d, u)); H.append(w * np.interp(t, np.linspace(0, 1, len(prof)), prof)); W.append(np.full(len(c), i)); T.append(t)
-        s.C, s.S, s.O, s.H, s.W, s.T = map(np.concatenate, (C, S, O, H, W, T)); s.deep = deep; s.n = len(lines); s.last = np.r_[s.W[1:] != s.W[:-1], True]; s.tree = cKDTree(s.C)
+        s.C, s.S, s.O, s.H, s.W, s.T = map(np.concatenate, (C, S, O, H, W, T)); s.deep = deep if np.ndim(deep) == 0 else np.asarray(deep, float)[s.W]; s.n = len(lines); s.last = np.r_[s.W[1:] != s.W[:-1], True]; s.tree = cKDTree(s.C)
     def at(s, p, k=8):
         """Distance, how far along (0..1), how far across (-1..1), which lock, and how high on its back (-1..1)."""
         _, j = s.tree.query(p, k=k); best = np.full(len(p), 9.); al, ac, hi = np.zeros((3, len(p))); who = np.zeros(len(p), int)
         for c in range(k):
             a = j[:, c]; a = np.where(s.last[a], a - 1, a); A, E = s.C[a], s.C[a + 1] - s.C[a]; t = np.clip(((p - A) * E).sum(1) / np.maximum((E * E).sum(1), 1e-12), 0, 1); q = p - A - t[:, None] * E; h = s.H[a] * (1 - t) + s.H[a + 1] * t; S = s.S[a] * (1 - t[:, None]) + s.S[a + 1] * t[:, None]; O = s.O[a] * (1 - t[:, None]) + s.O[a + 1] * t[:, None]; v, w = (q * S).sum(1), (q * O).sum(1); z2 = np.maximum((q * q).sum(1) - v * v - w * w, 0)
-            th = np.maximum(h * s.deep, .0012); x = np.abs(v) / np.maximum(h, 1e-4); d = np.where(x < 1, np.abs(w) - th * (.55 * np.sqrt(np.maximum(1 - x * x, 0)) + .45 * (1 - x)), np.hypot(np.abs(v) - h, w)); d = np.sqrt(np.maximum(d, 0)**2 + z2) + np.minimum(d, 0); f = d < best
+            th = np.maximum(h * (s.deep if np.ndim(s.deep) == 0 else s.deep[a]), .0012); x = np.abs(v) / np.maximum(h, 1e-4); d = np.where(x < 1, np.abs(w) - th * (.55 * np.sqrt(np.maximum(1 - x * x, 0)) + .45 * (1 - x)), np.hypot(np.abs(v) - h, w)); d = np.sqrt(np.maximum(d, 0)**2 + z2) + np.minimum(d, 0); f = d < best
             best = np.where(f, d, best); al = np.where(f, s.T[a] * (1 - t) + s.T[a + 1] * t, al); ac = np.where(f, v / np.maximum(h, 1e-4), ac); hi = np.where(f, w / th, hi); who = np.where(f, s.W[a], who)
         return best, al, ac, who, hi
-    def mesh(s, place, rows=13, round_=12):
+    def mesh(s, place, rows=13, round_=12, each=None):
         """The locks as skins drawn along their lines, so their points stay sharp. place(q): from head space to the model's."""
-        V, F, o = [], [], 0; a = np.arange(round_) / round_ * 2 * np.pi; ca, sa = np.cos(a), np.sin(a); sa = np.sign(sa) * (.55 * np.abs(sa) + .45 * (1 - np.abs(ca)))
+        V, F, o = [], [], 0; lot = (rows, round_)
         for i in range(s.n):
-            g = np.flatnonzero(s.W == i); w = np.linspace(0, 1, rows)**.92; at = lambda A: np.stack([np.interp(w, s.T[g], A[g, c]) for c in range(3)], 1); C, S, O = at(s.C), at(s.S), at(s.O); h = np.interp(w, s.T[g], s.H[g])[:, None, None]; th = np.maximum(h * s.deep, .0012); R = C[:, None] + S[:, None] * h * ca[None, :, None] + O[:, None] * th * sa[None, :, None]; m = rows; R = R[:-1].reshape(-1, 3); v = np.vstack([R, C[0], C[-1]]); r = np.arange(round_); n = (r + 1) % round_; f = []
+            rows, round_ = each(i) if each else lot; a = np.arange(round_) / round_ * 2 * np.pi; ca, sa = np.cos(a), np.sin(a); sa = np.sign(sa) * (.55 * np.abs(sa) + .45 * (1 - np.abs(ca)))
+            g = np.flatnonzero(s.W == i); w = np.linspace(0, 1, rows)**.92; at = lambda A: np.stack([np.interp(w, s.T[g], A[g, c]) for c in range(3)], 1); C, S, O = at(s.C), at(s.S), at(s.O); h = np.interp(w, s.T[g], s.H[g])[:, None, None]; th = np.maximum(h * (s.deep if np.ndim(s.deep) == 0 else s.deep[g[0]]), .0012); R = C[:, None] + S[:, None] * h * ca[None, :, None] + O[:, None] * th * sa[None, :, None]; m = rows; R = R[:-1].reshape(-1, 3); v = np.vstack([R, C[0], C[-1]]); r = np.arange(round_); n = (r + 1) % round_; f = []
             for j in range(m - 2): b = j * round_; f += [np.c_[b + r, b + n, b + round_ + n], np.c_[b + r, b + round_ + n, b + round_ + r]]
             b = (m - 2) * round_; f += [np.c_[n, r, np.full(round_, len(R))], np.c_[b + r, b + n, np.full(round_, len(R) + 1)]]; f = np.vstack(f); q = place(v); e = q[f]
             if np.einsum('ij,ij->', e[:, 0] - q.mean(0), np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0])) < 0: f = f[:, ::-1]

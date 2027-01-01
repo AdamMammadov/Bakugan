@@ -1,12 +1,9 @@
-import { useGLTF } from '@react-three/drei'
+import { useTexture } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { asset } from '../asset'
-import { CHARACTERS } from '../profile/avatar'
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { bringToLife, hasRig, rigOf } from './brawlerRig'
-import { useSettings } from '../store/useSettings'
+import { FANS, FAN_HEIGHT } from './fans'
 
 /** One spectator's place in the stands. */
 export interface Seat {
@@ -54,187 +51,16 @@ export interface CrowdLevels {
 }
 
 /**
- * The fans are impostors: the game's own brawler models, drawn once at load time into an atlas (front and
- * three-quarter views; brawlers with movable arms also cheering, clapping and waving), then shown as camera-facing
- * cards, one instanced draw for the whole stadium. Each fan gets its own outfit and hair colours (a hue turn that
- * leaves skin alone), size, mirror image and way of moving.
+ * The fans are impostors: the game's own brawlers, drawn once into a picture (tools/brawlers/fans.cjs: front and
+ * three-quarter views, standing, cheering, clapping, waving, holding their heads) and shown as camera-facing cards, one
+ * instanced draw for the whole stadium. Each fan gets its own outfit and hair colours (a hue turn that leaves skin
+ * alone), size, mirror image and way of moving. Row by row: one brawler, each pose from the front and from aside.
  */
-const COLS = 8
-const ROWS = 5
-const CELL_PX = 256
+const COLS = 10
+const ROWS = FANS.length
 /** A cell is 1 × 2 atlas units; a standing figure fills this much of its height (room above for raised arms). */
 const FIGURE = 1.5
 const FEET = 0.04
-/** Three-quarter views are turned this much. */
-const QUARTER = 0.5
-/** Extra poses, in this order, for brawlers whose arms move. */
-const POSES = ['cheer', 'clap', 'wave', 'head'] as const
-/** How tall each brawler stands next to the others. */
-const HEIGHT: Record<string, number> = { marucho: 0.82, runo: 0.95, julie: 0.95, alice: 0.96, klaus: 1.04 }
-
-const BRAWLERS = CHARACTERS.filter((c) => c.model)
-const URLS = BRAWLERS.map((c) => asset(c.model!))
-
-/** Arm angles for each pose (the arms are bent at the elbow, forearms forward), left mirroring right. */
-const ARMS: Record<'idle' | (typeof POSES)[number], [[number, number, number], [number, number, number]]> = {
-  idle: [
-    [0, 0, -1.18],
-    [0, 0, -1.18],
-  ],
-  // fists up by the head
-  cheer: [
-    [-1.25, 0, 0.75],
-    [-1.25, 0, 0.75],
-  ],
-  // hands together in front
-  clap: [
-    [0, 1.0, -1.3],
-    [0, 1.0, -1.3],
-  ],
-  wave: [
-    [-1.25, 0, 0.75],
-    [0, 0, -1.18],
-  ],
-  // hands to the head (dismay, shock): elbows out, forearms up against the sides of the head
-  head: [
-    [-1.57, 0, 1.05],
-    [-1.57, 0, 1.05],
-  ],
-}
-
-function setPose(body: THREE.Object3D, pose: keyof typeof ARMS) {
-  if (hasRig(body)) return rigOf(body).snap(pose === 'cheer' ? 'fists' : pose)
-  const r = body.getObjectByName('armR')
-  const l = body.getObjectByName('armL')
-  if (!r || !l) return
-  const [[rx, ry, rz], [lx, ly, lz]] = ARMS[pose]
-  r.rotation.set(rx, ry, rz)
-  l.rotation.set(lx, -ly, -lz)
-}
-
-/** A copy of a brawler model ready for the atlas: eyes drawn over the face as on the field (new materials go to `made`). */
-function figure(scene: THREE.Object3D, made: THREE.Material[]) {
-  const c = cloneSkinned(scene)
-  if (hasRig(c)) {
-    made.push(...bringToLife(c, '#ffffff').made)
-    return c
-  }
-  c.traverse((o) => {
-    const m = o as THREE.Mesh
-    if (!m.isMesh) return
-    const eyeball = o.name.startsWith('eyeball')
-    const front = o.name.startsWith('front')
-    if (o.name.startsWith('face') || eyeball || front) {
-      const mat = (m.material as THREE.Material).clone()
-      mat.polygonOffset = true
-      mat.polygonOffsetFactor = eyeball ? -20 : front ? -80 : -40
-      mat.polygonOffsetUnits = eyeball ? -200 : front ? -800 : -400
-      m.material = mat
-      made.push(mat)
-    }
-  })
-  return c
-}
-
-interface Atlas {
-  texture: THREE.Texture
-  /** Per brawler: its first idle cell, and its first pose cell (-1: none). */
-  cells: [number, number][]
-  dispose: () => void
-}
-
-/** Draws every brawler into the atlas (one render into a mipmapped, multisampled target). */
-function buildAtlas(gl: THREE.WebGLRenderer, scenes: THREE.Object3D[]): Atlas {
-  const scene = new THREE.Scene()
-  scene.add(new THREE.AmbientLight('#ffffff', 0.75))
-  scene.add(new THREE.HemisphereLight('#c9d4ff', '#3a3040', 0.55))
-  const key = new THREE.DirectionalLight('#ffffff', 1.8)
-  key.position.set(2, 4, 6)
-  scene.add(key)
-  const extra: THREE.Material[] = []
-  const cells: [number, number][] = []
-  let next = BRAWLERS.length * 2
-  const place = (src: THREE.Object3D, index: number, yaw: number, pose: 'idle' | (typeof POSES)[number]) => {
-    const body = figure(src, extra)
-    // measured standing still, so every pose of a brawler has the same size and feet
-    setPose(body, 'idle')
-    body.updateMatrixWorld(true)
-    const box = new THREE.Box3().setFromObject(body)
-    const size = box.getSize(new THREE.Vector3())
-    const center = box.getCenter(new THREE.Vector3())
-    setPose(body, pose)
-    const holder = new THREE.Group()
-    const s = FIGURE / size.y
-    holder.position.set((index % COLS) + 0.5, Math.floor(index / COLS) * 2 + FEET, 0)
-    holder.rotation.y = yaw
-    holder.scale.setScalar(s)
-    body.position.set(-center.x, -box.min.y, -center.z)
-    holder.add(body)
-    scene.add(holder)
-  }
-  scenes.forEach((src, i) => {
-    place(src, i * 2, 0, 'idle')
-    place(src, i * 2 + 1, QUARTER, 'idle')
-    let poses = -1
-    if (src.getObjectByName('armR') && src.getObjectByName('armL') && next + POSES.length * 2 <= COLS * ROWS) {
-      poses = next
-      POSES.forEach((p, k) => {
-        place(src, next + k * 2, 0, p)
-        place(src, next + k * 2 + 1, QUARTER, p)
-      })
-      next += POSES.length * 2
-    }
-    cells.push([i * 2, poses])
-  })
-  const camera = new THREE.OrthographicCamera(0, COLS, ROWS * 2, 0, 0.1, 100)
-  camera.position.set(0, 0, 50)
-  const target = new THREE.WebGLRenderTarget(COLS * CELL_PX, ROWS * CELL_PX * 2, {
-    // smoother outlines on HIGH only (the multisampled copy costs about 80 MB of video memory)
-    samples: useSettings.getState().quality === 'high' ? 2 : 0,
-    colorSpace: THREE.SRGBColorSpace,
-    generateMipmaps: true,
-    minFilter: THREE.LinearMipmapLinearFilter,
-    magFilter: THREE.LinearFilter,
-  })
-  target.texture.anisotropy = 4
-  const before = gl.getRenderTarget()
-  const clear = gl.getClearColor(new THREE.Color())
-  const alpha = gl.getClearAlpha()
-  const shadows = gl.shadowMap.autoUpdate
-  gl.shadowMap.autoUpdate = false
-  gl.setClearColor('#000000', 0)
-  gl.setRenderTarget(target)
-  gl.clear()
-  gl.render(scene, camera)
-  gl.setRenderTarget(before)
-  gl.setClearColor(clear, alpha)
-  gl.shadowMap.autoUpdate = shadows
-  if (import.meta.env.DEV)
-    // dev builds: the atlas as an image, to check the poses
-    Object.assign(window, {
-      __crowdAtlas: () => {
-        const w = target.width
-        const h = target.height
-        const px = new Uint8Array(w * h * 4)
-        gl.readRenderTargetPixels(target, 0, 0, w, h, px)
-        const c = document.createElement('canvas')
-        c.width = w
-        c.height = h
-        const img = c.getContext('2d')!.createImageData(w, h)
-        for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4)
-        c.getContext('2d')!.putImageData(img, 0, 0)
-        return c.toDataURL('image/png')
-      },
-    })
-  return {
-    texture: target.texture,
-    cells,
-    dispose: () => {
-      target.dispose()
-      for (const m of extra) m.dispose()
-    },
-  }
-}
 
 /** What every fan knows about the stands now (the same in the fans', the props' and the lights' shaders). */
 const FAN_UNIFORMS = /* glsl */ `
@@ -674,14 +500,13 @@ function fanAttributes(g: THREE.BufferGeometry, seats: Seat[], heights: number[]
   const chat = new Float32Array(n * 3)
   seats.forEach((s, i) => {
     pos.set([s.x, s.y, s.z, heights[i]], i * 4)
-    info.set([s.seed, s.side, s.angle, 0], i * 4)
+    info.set([s.seed, s.side, s.angle, 1], i * 4)
     chat.set(s.chat ?? [0, 0, 0], i * 3)
   })
   const A = instanced ? THREE.InstancedBufferAttribute : THREE.BufferAttribute
   g.setAttribute('aPos', new A(pos, 4))
   g.setAttribute('aInfo', new A(info, 4))
   g.setAttribute('aChat', new A(chat, 3))
-  return info
 }
 
 /** A fan's own random numbers (the same every time). */
@@ -702,29 +527,14 @@ export function Crowd({
 }) {
   const gl = useThree((s) => s.gl)
   const camera = useThree((s) => s.camera)
-  const gltfs = useGLTF(URLS)
-  // the atlas is drawn on the first frame the models are in (and let go with the stands)
-  const [atlas, setAtlas] = useState<Atlas | null>(null)
-  const made = useRef<Atlas | null>(null)
-  useFrame(() => {
-    if (made.current) return
-    made.current = buildAtlas(
-      gl,
-      gltfs.map((g) => g.scene),
-    )
-    setAtlas(made.current)
+  const atlas = useTexture(asset('characters/fans.webp'), (map) => {
+    map.colorSpace = THREE.SRGBColorSpace
+    map.anisotropy = 4
   })
-  useEffect(
-    () => () => {
-      made.current?.dispose()
-      made.current = null
-    },
-    [],
-  )
 
   const uniforms = useMemo(() => crowdUniforms(), [])
-  const material = useMemo(() => (atlas ? crowdMaterial(atlas.texture, uniforms) : null), [atlas, uniforms])
-  useEffect(() => () => material?.dispose(), [material])
+  const material = useMemo(() => crowdMaterial(atlas, uniforms), [atlas, uniforms])
+  useEffect(() => () => material.dispose(), [material])
   const props = useMemo(() => propMaterial(uniforms), [uniforms])
   const lights = useMemo(() => lightsMaterial(uniforms), [uniforms])
   useEffect(
@@ -736,7 +546,6 @@ export function Crowd({
   )
 
   const geometry = useMemo(() => {
-    if (!atlas) return null
     const plane = new THREE.PlaneGeometry(1, 2)
     plane.translate(0, 1, 0)
     const g = new THREE.InstancedBufferGeometry()
@@ -749,32 +558,23 @@ export function Crowd({
     const cell = new Float32Array(n * 2)
     const prop = new Float32Array(n * 2)
     const heights: number[] = []
-    // about half the fans are brawlers whose arms move (they cheer, clap, wave and hold their heads)
-    const moving = atlas.cells.flatMap((c, i) => (c[1] >= 0 ? [i] : []))
-    const poseable: boolean[] = []
     seats.forEach((s, i) => {
-      const pick =
-        moving.length && seatRand(s, 8) < 0.5
-          ? moving[Math.floor(seatRand(s, 9) * moving.length)]
-          : Math.floor(seatRand(s, 1) * BRAWLERS.length)
-      const [idle, poses] = atlas.cells[pick]
-      heights.push(s.size * (HEIGHT[BRAWLERS[pick].id] ?? 1))
-      poseable.push(poses >= 0)
+      const pick = Math.floor(seatRand(s, 1) * FANS.length)
+      heights.push(s.size * (FAN_HEIGHT[FANS[pick]] ?? 1))
       // a third keep their own colours; the rest wear something else
       const keep = seatRand(s, 2) < 0.33
       const hue = keep ? 0 : seatRand(s, 3)
       // saturation (plus 2 when white clothes are dyed too), brightness, mirror image
       const sat = 0.8 + seatRand(s, 4) * 0.4 + (!keep && seatRand(s, 7) < 0.6 ? 2 : 0)
       look.set([hue, sat, 0.6 + seatRand(s, 5) * 0.3, Math.sin((s.seed + 6) * 9187.13) < 0 ? -1 : 1], i * 4)
-      cell.set([idle, poses], i * 2)
+      cell.set([pick * COLS, pick * COLS + 2], i * 2)
       // some fans brought something to hold up
       if (seatRand(s, 11) < 0.14) {
         const k = seatRand(s, 12)
-        prop.set([poses >= 0 ? (k < 0.45 ? 0 : k < 0.75 ? 1 : 2) : k < 0.6 ? 3 : 1, 1], i * 2)
+        prop.set([k < 0.45 ? 0 : k < 0.75 ? 1 : 2, 1], i * 2)
       }
     })
-    const info = fanAttributes(g, seats, heights, true)
-    poseable.forEach((p, i) => (info[i * 4 + 3] = p ? 1 : 0))
+    fanAttributes(g, seats, heights, true)
     g.setAttribute('aLook', new THREE.InstancedBufferAttribute(look, 4))
     g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2))
     g.setAttribute('aProp', new THREE.InstancedBufferAttribute(prop, 2))
@@ -789,13 +589,12 @@ export function Crowd({
     pg.setAttribute('position', card.getAttribute('position'))
     pg.setAttribute('uv', card.getAttribute('uv'))
     pg.setAttribute('normal', card.getAttribute('normal'))
-    const pinfo = fanAttributes(
+    fanAttributes(
       pg,
       holders.map((i) => seats[i]),
       holders.map((i) => heights[i]),
       true,
     )
-    holders.forEach((i, k) => (pinfo[k * 4 + 3] = poseable[i] ? 1 : 0))
     pg.setAttribute(
       'aProp',
       new THREE.InstancedBufferAttribute(Float32Array.from(holders.flatMap((i) => [prop[i * 2], seatRand(seats[i], 13)])), 2),
@@ -821,12 +620,12 @@ export function Crowd({
       ),
     )
     return { fans: g, props: pg, lights: lg }
-  }, [seats, atlas])
+  }, [seats])
   useEffect(
     () => () => {
-      geometry?.fans.dispose()
-      geometry?.props.dispose()
-      geometry?.lights.dispose()
+      geometry.fans.dispose()
+      geometry.props.dispose()
+      geometry.lights.dispose()
     },
     [geometry],
   )
@@ -866,7 +665,6 @@ export function Crowd({
   const mesh = useRef<THREE.Mesh>(null)
   const lightPoints = useRef<THREE.Points>(null)
 
-  if (!geometry || !material) return null
   return (
     <>
       <mesh ref={mesh} geometry={geometry.fans} material={material} frustumCulled={false} />

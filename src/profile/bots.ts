@@ -108,7 +108,7 @@ export interface BotClan {
 /** CPU clans: shown in the clan rankings and open to join. Their members are the bots with the same tag. */
 export const BOT_CLANS: BotClan[] = [
   { tag: 'VEST', name: 'Vestroia Vanguard', element: 'pyrus', motto: 'First to the field, last to fall.', founded: '2026-10-05' },
-  { tag: 'BRWL', name: 'Battle Brawlers Unbound', element: 'ventus', motto: 'Brawl hard, brawl fair.', founded: '2026-10-05' },
+  { tag: 'BRWL', name: 'Brawlers Unbound', element: 'ventus', motto: 'Brawl hard, brawl fair.', founded: '2026-10-05' },
   { tag: 'DRGN', name: 'Dragon Gate', element: 'darkus', motto: 'Every Gate Card hides a dragon.', founded: '2026-10-06' },
   { tag: 'NOVA', name: 'Nova Solis', element: 'haos', motto: 'Shine brighter every brawl.', founded: '2026-10-07' },
   { tag: 'TIDE', name: 'Tidebreakers', element: 'aquos', motto: 'Go with the flow, then crash the wave.', founded: '2026-10-09' },

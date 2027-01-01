@@ -54,62 +54,62 @@ const CAST: [string, Profile][] = [
   ],
   // energetic, quick, a touch high
   [
-    'dan',
+    'jett',
     { female: false, pitch: 1.14, rate: 1.16, prefer: [/\b(Andrew|Eric|Brian|Jason|Aaron|Alex|Mark|Liam)\b/i, /en[-_](US|CA)/i] },
   ],
-  // deep and slow, unhurried menace
+  // deep and slow: he never raises it
   [
-    'masquerade',
+    'varek',
     {
       female: false,
       pitch: 0.55,
-      rate: 0.88,
+      rate: 0.86,
       prefer: [/\b(Davis|Roger|Steffan|Thomas|Daniel|Arthur|Christopher)\b/i, /Google UK English Male/i, /en[-_](GB|IE)/i],
     },
   ],
-  // bright and sharp
+  // sunny, a smile in every word
   [
-    'runo',
+    'piper',
     {
       female: true,
-      pitch: 1.28,
-      rate: 1.12,
+      pitch: 1.24,
+      rate: 1.14,
       prefer: [/\b(Jenny|Aria|Michelle|Samantha|Ava|Zira)\b/i, /Google US English/i, /en[-_]US/i],
     },
   ],
-  // soft and gentle
+  // hardly above a whisper
   [
-    'alice',
+    'nell',
     {
       female: true,
-      pitch: 1.06,
-      rate: 0.9,
+      pitch: 1.3,
+      rate: 0.88,
       prefer: [/\b(Sonia|Libby|Moira|Emily|Hazel|Serena|Fiona)\b/i, /Google UK English Female/i, /en[-_](GB|IE)/i],
     },
   ],
-  // bubbly, the brightest of all
-  ['julie', { female: true, pitch: 1.5, rate: 1.18, prefer: [/\b(Natasha|Karen|Clara|Molly|Ana|Emma)\b/i, /en[-_](AU|NZ|CA)/i] }],
+  // warm, from the chest, heard over engines
+  ['brynn', { female: true, pitch: 0.96, rate: 1.06, prefer: [/\b(Natasha|Karen|Clara|Molly|Ana|Emma)\b/i, /en[-_](AU|NZ|CA)/i] }],
   // calm and low, few words
   [
-    'shun',
-    { female: false, pitch: 0.84, rate: 0.92, prefer: [/\b(Ryan|Connor|Prabhat|Rishi|William|Thomas)\b/i, /en[-_](GB|IE|IN)/i] },
+    'soren',
+    { female: false, pitch: 0.88, rate: 0.94, prefer: [/\b(Ryan|Connor|Prabhat|Rishi|William|Thomas)\b/i, /en[-_](GB|IE|IN)/i] },
   ],
-  // formal and refined
+  // grave and courteous
   [
-    'klaus',
+    'desmond',
     {
       female: false,
-      pitch: 0.92,
-      rate: 0.95,
-      prefer: [/\b(Thomas|Daniel|Oliver|Arthur|George|Ryan)\b/i, /Google UK English Male/i, /en[-_]GB/i],
+      pitch: 0.7,
+      rate: 0.93,
+      prefer: [/\b(Oliver|George|Arthur|Daniel|Thomas|Ryan)\b/i, /Google UK English Male/i, /en[-_]GB/i],
     },
   ],
-  // the youngest: high and quick
-  ['marucho', { female: false, pitch: 1.55, rate: 1.1, prefer: [/\b(Eric|Liam|Mitchell|Wayne|Luke)\b/i, /en[-_](US|NZ|ZA)/i] }],
-  // loud and brash
+  // the youngest: high, and every sentence nearly a question
+  ['otto', { female: false, pitch: 1.55, rate: 1.06, prefer: [/\b(Eric|Liam|Mitchell|Wayne|Luke)\b/i, /en[-_](US|NZ|ZA)/i] }],
+  // hoarse and quick, always up to something
   [
-    'shuji',
-    { female: false, pitch: 0.98, rate: 1.13, prefer: [/\b(William|Guy|Luke|Wayne|Tony|Mitchell)\b/i, /en[-_](AU|ZA|NZ)/i] },
+    'dex',
+    { female: false, pitch: 1.02, rate: 1.18, prefer: [/\b(William|Guy|Luke|Wayne|Tony|Mitchell)\b/i, /en[-_](AU|ZA|NZ)/i] },
   ],
 ]
 

@@ -74,7 +74,7 @@ export const ACCESSORIES: Accessory[] = [
 /** Accessories that must be earned in the Season Pass first. */
 export const LOCKED_ACCESSORIES: Accessory[] = ['visor', 'crown', 'halo', 'horns', 'laurel']
 
-/** The Battle Brawlers, drawn as simple fan avatars. */
+/** The game's own brawlers. */
 export interface Character {
   id: string
   name: string
@@ -120,107 +120,53 @@ export const CHARACTERS: Character[] = [
     },
   },
   {
-    id: 'runo',
-    name: 'Runo Misaki',
+    id: 'piper',
+    name: 'Piper Lowe',
     element: 'haos',
     bakugan: 'Scarion',
-    image: 'characters/runo.webp',
-    model: 'models/brawlers/runo.glb',
-    voice: { female: true, pitch: 1.3 },
+    image: 'characters/piper.webp',
+    model: 'models/brawlers/piper.glb',
+    voice: { female: true, pitch: 1.22, rate: 1.12 },
     parts: {
-      skin: '#ffe0c7',
-      hair: 'twintails',
-      hairColor: '#3fb8b0',
-      eyes: 'bright',
-      eyeColor: '#c89a20',
+      skin: '#9a6646',
+      hair: 'long',
+      hairColor: '#f0d060',
+      eyes: 'happy',
+      eyeColor: '#2c8a4a',
       outfit: '#f2c230',
-      accessory: 'none',
+      accessory: 'headband',
     },
   },
   {
-    id: 'marucho',
-    name: 'Marucho Marukura',
+    id: 'otto',
+    name: 'Otto Finley',
     element: 'aquos',
     bakugan: 'Tidevane',
-    image: 'characters/marucho.webp',
-    model: 'models/brawlers/marucho.glb',
-    voice: { female: false, pitch: 1.45, rate: 1.1 },
+    image: 'characters/otto.webp',
+    model: 'models/brawlers/otto.glb',
+    voice: { female: false, pitch: 1.45, rate: 1.04 },
     parts: {
       skin: '#ffe0c7',
-      hair: 'bowl',
-      hairColor: '#f0d060',
-      eyes: 'calm',
-      eyeColor: '#2a62c8',
-      outfit: '#2a62c8',
-      accessory: 'glasses',
-    },
-  },
-  {
-    id: 'shun',
-    name: 'Shun Kazami',
-    element: 'ventus',
-    bakugan: 'Aeryx',
-    image: 'characters/shun.webp',
-    model: 'models/brawlers/shun.glb',
-    voice: { female: false, pitch: 0.9, rate: 1.0 },
-    parts: {
-      skin: '#f6cfae',
-      hair: 'ponytail',
-      hairColor: '#1a1a22',
-      eyes: 'sharp',
-      eyeColor: '#2c8a4a',
-      outfit: '#2c8a4a',
-      accessory: 'none',
-    },
-  },
-  {
-    id: 'julie',
-    name: 'Julie Makimoto',
-    element: 'subterra',
-    bakugan: 'Cragmaul',
-    image: 'characters/julie.webp',
-    model: 'models/brawlers/julie.glb',
-    voice: { female: true, pitch: 1.5, rate: 1.15 },
-    parts: {
-      skin: '#e8b48f',
-      hair: 'long',
-      hairColor: '#d8dce6',
+      hair: 'short',
+      hairColor: '#4a2a1a',
       eyes: 'happy',
       eyeColor: '#2a62c8',
-      outfit: '#e870a8',
-      accessory: 'none',
+      outfit: '#2a62c8',
+      accessory: 'cap',
     },
   },
   {
-    id: 'alice',
-    name: 'Alice Gehabich',
-    element: 'darkus',
-    bakugan: 'Vesperoth',
-    image: 'characters/alice.webp',
-    model: 'models/brawlers/alice.glb',
-    voice: { female: true, pitch: 1.2, rate: 0.98 },
+    id: 'soren',
+    name: 'Soren Vale',
+    element: 'ventus',
+    bakugan: 'Aeryx',
+    image: 'characters/soren.webp',
+    model: 'models/brawlers/soren.glb',
+    voice: { female: false, pitch: 0.9, rate: 0.96 },
     parts: {
-      skin: '#ffe0c7',
-      hair: 'long',
-      hairColor: '#e07a2a',
-      eyes: 'calm',
-      eyeColor: '#5a3220',
-      outfit: '#6a3a9a',
-      accessory: 'none',
-    },
-  },
-  {
-    id: 'klaus',
-    name: 'Klaus von Hertzon',
-    element: 'aquos',
-    bakugan: 'Thalgrim',
-    image: 'characters/klaus.webp',
-    model: 'models/brawlers/klaus.glb',
-    voice: { female: false, pitch: 0.85, rate: 0.98 },
-    parts: {
-      skin: '#ffe0c7',
+      skin: '#e8b48f',
       hair: 'swept',
-      hairColor: '#d8dce6',
+      hairColor: '#3a8a4a',
       eyes: 'sharp',
       eyeColor: '#2c8a4a',
       outfit: '#e8e8f0',
@@ -228,52 +174,120 @@ export const CHARACTERS: Character[] = [
     },
   },
   {
-    id: 'shuji',
-    name: 'Shuji',
-    element: 'darkus',
-    bakugan: 'Arakhron',
-    image: 'characters/shuji.webp',
-    model: 'models/brawlers/shuji.glb',
-    voice: { female: false, pitch: 0.75, rate: 1.08 },
+    id: 'brynn',
+    name: 'Brynn Calder',
+    element: 'subterra',
+    bakugan: 'Cragmaul',
+    image: 'characters/brynn.webp',
+    model: 'models/brawlers/brynn.glb',
+    voice: { female: true, pitch: 1.0, rate: 1.06 },
     parts: {
-      skin: '#c98e66',
-      hair: 'spiky',
-      hairColor: '#1a1a22',
-      eyes: 'sharp',
-      eyeColor: '#5a3220',
+      skin: '#e8b48f',
+      hair: 'ponytail',
+      hairColor: '#e07a2a',
+      eyes: 'bright',
+      eyeColor: '#2c8a4a',
       outfit: '#c8761e',
       accessory: 'none',
     },
   },
   {
-    id: 'masquerade',
-    name: 'Masquerade',
+    id: 'nell',
+    name: 'Nell Ashby',
     element: 'darkus',
-    bakugan: 'Noxaris',
-    image: 'characters/masquerade.webp',
-    model: 'models/brawlers/masquerade.glb',
-    voice: { female: false, pitch: 0.6, rate: 0.95 },
+    bakugan: 'Vesperoth',
+    image: 'characters/nell.webp',
+    model: 'models/brawlers/nell.glb',
+    voice: { female: true, pitch: 1.3, rate: 0.9 },
     parts: {
       skin: '#ffe0c7',
-      hair: 'swept',
-      hairColor: '#f3e6a0',
-      eyes: 'sharp',
+      hair: 'long',
+      hairColor: '#d8dce6',
+      eyes: 'calm',
+      eyeColor: '#7a3ab8',
+      outfit: '#6a3a9a',
+      accessory: 'glasses',
+    },
+  },
+  {
+    id: 'desmond',
+    name: 'Desmond Hale',
+    element: 'aquos',
+    bakugan: 'Thalgrim',
+    image: 'characters/desmond.webp',
+    model: 'models/brawlers/desmond.glb',
+    voice: { female: false, pitch: 0.74, rate: 0.92 },
+    parts: {
+      skin: '#6b4430',
+      hair: 'long',
+      hairColor: '#d8dce6',
+      eyes: 'calm',
       eyeColor: '#2a62c8',
-      outfit: '#e8e8f0',
-      accessory: 'mask',
+      outfit: '#2a62c8',
+      accessory: 'none',
+    },
+  },
+  {
+    id: 'dex',
+    name: 'Dex Harlan',
+    element: 'darkus',
+    bakugan: 'Arakhron',
+    image: 'characters/dex.webp',
+    model: 'models/brawlers/dex.glb',
+    voice: { female: false, pitch: 1.12, rate: 1.1 },
+    parts: {
+      skin: '#ffe0c7',
+      hair: 'spiky',
+      hairColor: '#c8262b',
+      eyes: 'sharp',
+      eyeColor: '#c89a20',
+      outfit: '#22252e',
+      accessory: 'none',
+    },
+  },
+  {
+    id: 'varek',
+    name: 'Varek Lorne',
+    element: 'darkus',
+    bakugan: 'Noxaris',
+    image: 'characters/varek.webp',
+    model: 'models/brawlers/varek.glb',
+    voice: { female: false, pitch: 0.6, rate: 0.88 },
+    parts: {
+      skin: '#ffe0c7',
+      hair: 'long',
+      hairColor: '#1a1a22',
+      eyes: 'sharp',
+      eyeColor: '#c8262b',
+      outfit: '#22252e',
+      accessory: 'none',
     },
   },
 ]
 
-export const CHARACTER_BY_ID = Object.fromEntries(CHARACTERS.map((c) => [c.id, c])) as Record<string, Character>
+/** Characters that left the game, and who stands in for them (old saves still name them). */
+const REPLACED: Record<string, string> = {
+  dan: 'jett',
+  runo: 'piper',
+  marucho: 'otto',
+  shun: 'soren',
+  julie: 'brynn',
+  alice: 'nell',
+  klaus: 'desmond',
+  shuji: 'dex',
+  masquerade: 'varek',
+}
+
+/** Every character by id; the id of one that left the game finds the one who took their place. */
+export const CHARACTER_BY_ID = Object.fromEntries([
+  ...CHARACTERS.map((c) => [c.id, c]),
+  ...Object.entries(REPLACED).map(([old, id]) => [old, CHARACTERS.find((c) => c.id === id)!]),
+]) as Record<string, Character>
 
 export const DEFAULT_PARTS: AvatarParts = CHARACTERS[0].parts
 
 /** The player's own portrait photo, if they added one. */
 export const photoOf = (a: Avatar) => (a.kind === 'photo' ? a.dataUrl : a.photo)
-
-/** Characters that left the game, and who stands in for them (old saves still name them). */
-const REPLACED: Record<string, string> = { dan: 'jett' }
 
 /** The look of an avatar (an old photo-only one takes the series character of the player's attribute). */
 export function lookOf(a: Avatar, element: ElementId): Look {
@@ -306,17 +320,17 @@ export function cropPhoto(img: HTMLImageElement, x: number, y: number, side: num
 /** The series character a bot brawler plays as, chosen by its lead Bakugan's attribute. */
 const BOT_FOR: Record<ElementId, string> = {
   pyrus: 'jett',
-  aquos: 'marucho',
-  subterra: 'julie',
-  ventus: 'shun',
-  haos: 'runo',
-  darkus: 'masquerade',
+  aquos: 'otto',
+  subterra: 'brynn',
+  ventus: 'soren',
+  haos: 'piper',
+  darkus: 'varek',
 }
 export const botCharacter = (element: ElementId) => CHARACTER_BY_ID[BOT_FOR[element]]
 
 /**
- * The CPU brawler who brings this Bakugan: the one whose partner it is (Thalgrim → Klaus, Arakhron →
- * Shuji), otherwise a random brawler of the attribute, so Alice, Shuji and the
+ * The CPU brawler who brings this Bakugan: the one whose partner it is (Thalgrim → Desmond, Arakhron →
+ * Dex), otherwise a random brawler of the attribute, so Nell, Dex and the
  * rest all show up. `avoid` is the player's own character, so nobody brawls against themselves.
  */
 export function opponentCharacter(bakugan: { name: string; element: ElementId }, avoid?: string): Character {

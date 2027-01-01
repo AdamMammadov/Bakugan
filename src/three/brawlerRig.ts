@@ -1,15 +1,17 @@
 import * as THREE from 'three'
+import { ACTING } from './brawlerActing'
 import { dress, EYES, MOUTHS, type Look } from './brawlerLook'
 
 /**
  * The game's own people (drawn by tools/brawlers): one skin on a skeleton, moved here. A pose says where the limbs point,
  * in the model's own space: it faces +z, and its right hand (at -x) throws. Every joint is a spring, so a move starts
  * late, runs over a little and settles; hair, jacket and strap trail behind. Feet stay where they are put: the legs bend
- * to reach them. Between moves it breathes, blinks, looks about and plays with its ball.
+ * to reach them. Between moves it breathes, blinks, looks about and plays with its ball. How each one stands and what it
+ * does to pass the time is its own (`brawlerActing.ts`); places on the body are given for a body of the first one's size.
  */
-type V3 = readonly [number, number, number]
-type Hand = 'hook' | 'relax' | 'fist' | 'point' | 'open' | 'hold' | 'grip' | 'splay'
-interface Arm {
+export type V3 = readonly [number, number, number]
+export type Hand = 'hook' | 'relax' | 'fist' | 'point' | 'open' | 'hold' | 'grip' | 'splay'
+export interface Arm {
   /** Which way the upper arm and the forearm point… */
   up?: V3
   fore?: V3
@@ -21,7 +23,7 @@ interface Arm {
   fingers?: V3
   hand?: Hand
 }
-interface Pose {
+export interface Pose {
   /** Hips: moved by, turned by (x: lean, y: turn, z: tilt). */
   hips: V3
   turn: V3
@@ -42,8 +44,8 @@ interface Pose {
   hop?: number
 }
 
-const REST_R: Arm = { up: [-0.4, -0.91, -0.08], fore: [-0.12, -0.92, 0.36], back: [-0.92, 0, 0.3] }
-const REST_L: Arm = { up: [0.4, -0.91, -0.08], fore: [0.12, -0.92, 0.34], back: [0.92, 0, 0.3] }
+export const REST_R: Arm = { up: [-0.4, -0.91, -0.08], fore: [-0.12, -0.92, 0.36], back: [-0.92, 0, 0.3] }
+export const REST_L: Arm = { up: [0.4, -0.91, -0.08], fore: [0.12, -0.92, 0.34], back: [0.92, 0, 0.3] }
 
 // the weight on one leg, the other foot out, a thumb hooked behind the belt
 const IDLE: Pose = {
@@ -307,7 +309,19 @@ export const hasRig = (o: THREE.Object3D) => !!o.getObjectByName('foreR')
 const SIDES = ['R', 'L'] as const
 type Side = (typeof SIDES)[number]
 /** What trails behind: where it hangs from, which way its loose end lies, how stiff it is, how much the air moves it. */
-const LOOSE: Record<string, { of: string; end: V3; stiff: number; air: number }> = {
+interface Loose {
+  of: string
+  end: V3
+  stiff: number
+  air: number
+  /** How much it hangs straight down instead of keeping its place on what it hangs from (0..1). */
+  hang?: number
+  /** A coat's or a skirt's panel: the thigh that pushes it, how much, and whether only forwards (1) or backwards (-1). */
+  leg?: 'L' | 'R'
+  follow?: number
+  side?: number
+}
+const LOOSE: Record<string, Loose> = {
   hairT: { of: 'head', end: [0.03, 0.12, -0.02], stiff: 190, air: 0.5 },
   hairF: { of: 'head', end: [0, -0.12, 0.03], stiff: 230, air: 0.3 },
   hairL: { of: 'head', end: [0.03, -0.15, 0], stiff: 150, air: 0.7 },
@@ -318,7 +332,7 @@ const LOOSE: Record<string, { of: string; end: V3; stiff: number; air: number }>
   strap: { of: 'body', end: [0.01, -0.1, 0.01], stiff: 70, air: 1 },
 }
 /** Shown hands move in this much of a hurry (springs: how stiff, how much they are held back). */
-const PACE: Partial<Record<RigPose, [number, number]>> = {
+const PACE: Record<string, readonly [number, number]> = {
   idle: [60, 13],
   slump: [34, 11],
   toss: [80, 15],
@@ -336,7 +350,9 @@ const PACE: Partial<Record<RigPose, [number, number]>> = {
 }
 
 /** What it may do while it waits, and for how long. */
-const PLAY = { toss: 4.6, glove: 2.4, nape: 2.8, wrist: 2.6, loosen: 2.2 } as const
+const PLAY: Record<string, number> = { toss: 4.6, glove: 2.4, nape: 2.8, wrist: 2.6, loosen: 2.2 }
+/** The size of the body the poses were drawn for: shoulders, hips, head. */
+const DRAWN = { wide: 0.14, shoulder: 1.318, hip: 0.88, head: 1.44 }
 
 class Spring {
   v = 0
@@ -372,11 +388,18 @@ class BrawlerRig {
   private blink = 1.5
   private glance = { at: 0, x: 0, y: 0 }
   private was: RigPose = 'idle'
+  /** Its own poses, moves to pass the time and loose things. */
+  private poses: Record<string, Pose> = POSES
+  private plays = PLAY
+  private pace = PACE
+  private hangs: Record<string, Loose> = LOOSE
+  private tall = 1
+  private wide = 1
   private since = 0
   /** When it next does something to pass the time, and what. */
   private bored = 4 + Math.random() * 3
-  private played: RigPose | null = null
-  private play: { pose: RigPose; start: number; long: number } | null = null
+  private played: string | null = null
+  private play: { pose: string; start: number; long: number } | null = null
 
   constructor(body: THREE.Object3D) {
     const root = body.getObjectByName('body')!
@@ -390,10 +413,36 @@ class BrawlerRig {
       b.children.forEach((c) => read(c, p))
     }
     read(root, new THREE.Vector3())
+    const known = root.userData as { who?: string; loose?: Record<string, Loose> }
+    if (known.loose) this.hangs = { ...LOOSE, ...known.loose }
+    const own = known.who ? ACTING[known.who] : undefined
+    if (own) {
+      const idle: Pose = { ...IDLE, ...own.idle }
+      // what was drawn from the first one's way of standing takes this one's
+      this.poses = { ...POSES, idle }
+      for (const n of ['toss', 'clap', 'wave', 'head', 'fists'] as const) this.poses[n] = { ...idle, ...changed(POSES[n]) }
+      for (const n in own.poses) this.poses[n] = { ...(this.poses[n] ?? idle), ...own.poses[n as RigPose] }
+      this.plays = {}
+      this.pace = { ...PACE, ...own.pace }
+      for (const n in own.play) {
+        const { long, ...pose } = own.play[n]
+        this.plays[n] = long
+        this.poses[n] = { ...(n in POSES ? this.poses[n] : idle), ...pose }
+      }
+    }
+    this.tall = this.rest.legR.y / DRAWN.hip
+    this.wide = Math.abs(this.rest.armR.x) / DRAWN.wide
     const hand = (s: Side) => axes(this.limb(`fore${s}`, `hand${s}`), v([s === 'R' ? -1 : 1, 1, 0]))
     this.back = { R: hand('R'), L: hand('L') }
     this.grip.quaternion.copy(this.back.R)
     this.bone.handR.add(this.grip)
+  }
+
+  /** A place on the body the poses were drawn for, on this body. */
+  private place(a: V3) {
+    const sh = this.rest.armR.y, hip = this.rest.legR.y
+    const y = a[1] > DRAWN.shoulder ? sh + ((a[1] - DRAWN.shoulder) * (this.rest.head.y - sh)) / (DRAWN.head - DRAWN.shoulder) : hip + ((a[1] - DRAWN.hip) * (sh - hip)) / (DRAWN.shoulder - DRAWN.hip)
+    return new THREE.Vector3(a[0] * this.wide, y, a[2] * this.wide)
   }
 
   private limb(a: string, b: string) {
@@ -411,7 +460,7 @@ class BrawlerRig {
   snap(name: RigPose) {
     this.pose(name, 0, 0)
     this.pose(name, 0, 0)
-    this.face(POSES[name], name, 0)
+    this.face(this.poses[name], name, 0)
   }
 
   /** What it should be doing now; `dt` seconds have passed. `lively`: it may play with its ball while it waits. */
@@ -425,13 +474,13 @@ class BrawlerRig {
       this.bored = this.clock + 4 + Math.random() * 5
     }
     this.since += dt
-    let doing = name
+    let doing: string = name
     if (name === 'idle' && lively) {
       if (!this.play && this.clock > this.bored) {
         // (never the same thing twice running)
-        const all = (Object.keys(PLAY) as (keyof typeof PLAY)[]).filter((p) => p !== this.played)
+        const all = Object.keys(this.plays).filter((p) => p !== this.played)
         const pose = (this.played = all[Math.floor(Math.random() * all.length)])
-        this.play = { pose, start: this.clock, long: PLAY[pose] }
+        this.play = { pose, start: this.clock, long: this.plays[pose] }
       }
       if (this.play && this.clock > this.play.start + this.play.long) {
         this.play = null
@@ -442,12 +491,12 @@ class BrawlerRig {
     // small steps keep stiff springs steady when frames are slow
     const n = Math.max(1, Math.ceil(dt / 0.012))
     for (let i = 0; i < n; i++) this.pose(doing, dt / n, this.clock - dt + (dt * (i + 1)) / n)
-    this.face(POSES[doing], doing, dt)
+    this.face(this.poses[doing], doing, dt)
     this.hold(doing)
   }
 
   /** The ball: in the hand while it winds up, and going up and down while it plays. */
-  private hold(doing: RigPose) {
+  private hold(doing: string) {
     if (!this.ball) return
     const t = this.play ? this.clock - this.play.start : 0
     const playing = doing === 'toss' && t > 0.35 && t < 4.2
@@ -463,7 +512,7 @@ class BrawlerRig {
     this.ball.rotation.set(up * 30, up * 9, 0)
   }
 
-  private face(P: Pose, name: RigPose, dt: number) {
+  private face(P: Pose, name: string, dt: number) {
     const b = P.brows ?? [0, 0, 0, 0]
     const k = dt ? 1 - Math.exp(-18 * dt) : 1
     this.brows = this.brows.map((x, i) => x + (b[i] - x) * k)
@@ -498,9 +547,9 @@ class BrawlerRig {
   }
 
   /** One small step towards a pose; with no time passing, straight to it. */
-  private pose(name: RigPose, dt: number, time: number) {
-    const P = POSES[name]
-    const [K, C] = PACE[name] ?? [70, 14]
+  private pose(name: string, dt: number, time: number) {
+    const P = this.poses[name]
+    const [K, C] = this.pace[name] ?? [60, 13]
     const breath = time ? Math.sin(time * 2.1) : 0
     const slow = time ? Math.sin(time * 0.55) : 0
     const { world, pos, rest } = this
@@ -543,7 +592,7 @@ class BrawlerRig {
 
     // the trunk
     set('body', null, euler([P.turn[0], P.turn[1] + slow * 0.015, P.turn[2] + slow * 0.012]))
-    const hip = new THREE.Vector3(low(0, P.hips[0] + slow * 0.006), low(1, P.hips[1]), low(2, P.hips[2]))
+    const hip = new THREE.Vector3(low(0, P.hips[0] * this.tall + slow * 0.006), low(1, P.hips[1] * this.tall), low(2, P.hips[2] * this.tall))
     const mid = new THREE.Vector3(0, rest.legR.y, 0)
     const at = mid.clone().add(hip).add(new THREE.Vector3(0, breath * 0.002 + hop - bob, 0))
     this.bone.body.position.copy(at.clone().sub(mid.clone().applyQuaternion(world.body)))
@@ -567,7 +616,7 @@ class BrawlerRig {
       let down: THREE.Vector3
       if (A.to) {
         const from = rest[arm].clone().sub(rest.chest).applyQuaternion(world.chest).add(pos.chest)
-        const goal = v(A.to).sub(rest.chest).applyQuaternion(world.chest).add(pos.chest)
+        const goal = this.place(A.to).sub(rest.chest).applyQuaternion(world.chest).add(pos.chest)
         ;[up, down] = reach(from, goal, rest[arm].distanceTo(rest[fore]), rest[fore].distanceTo(rest[hand]), dir(A.pole ?? [0, -1, -1]))
       } else {
         const u = A.up!
@@ -585,7 +634,7 @@ class BrawlerRig {
     SIDES.forEach((s, i) => {
       const side = s === 'R' ? -1 : 1
       const F = P[`foot${s}`]
-      const [fwd, out, lift, yaw] = [0, 1, 2, 3].map((k) => low(3 + i * 4 + k, F[k]))
+      const [fwd, out, lift, yaw] = [0, 1, 2, 3].map((k) => low(3 + i * 4 + k, F[k] * (k < 3 ? this.tall : 1)))
       const from = rest[`leg${s}`].clone().applyQuaternion(world.body).add(this.bone.body.position)
       const foot = rest[`foot${s}`].clone().add(new THREE.Vector3(side * out, lift + hop * (i ? 1.25 : 0.95), fwd - hop * (i ? 0.9 : 0.2)))
       const pole = new THREE.Vector3(side * (0.12 + yaw * 0.6), 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn)
@@ -631,13 +680,22 @@ class BrawlerRig {
 
   /** Hair, jacket and strap: their loose ends are pulled back to where they belong, late and a little too far. */
   private trail(dt: number, time: number) {
-    for (const n in LOOSE) {
+    for (const n in this.hangs) {
       const o = this.bone[n]
       if (!o) continue
-      const L = LOOSE[n]
-      const root = this.rest[n].clone().sub(this.rest[L.of]).applyQuaternion(this.world[L.of]).add(this.pos[L.of])
+      const L = this.hangs[n]
+      const of = this.world[L.of]
+      const root = this.rest[n].clone().sub(this.rest[L.of]).applyQuaternion(of).add(this.pos[L.of])
       const end = v(L.end)
-      const home = end.clone().applyQuaternion(this.world[L.of]).add(root)
+      const way = of.clone()
+      if (L.hang) way.slerp(new THREE.Quaternion(), L.hang)
+      if (L.leg) {
+        // pushed by the thigh under it
+        const thigh = this.world[`leg${L.leg}`]
+        const fwd = this.limb(`leg${L.leg}`, `shin${L.leg}`).applyQuaternion(thigh).z
+        way.slerp(thigh, (L.follow ?? 0.8) * (L.side && L.side * fwd < 0 ? 0.12 : 1))
+      }
+      const home = end.clone().applyQuaternion(way).add(root)
       const s = (this.loose[n] ??= { at: home.clone(), speed: new THREE.Vector3() })
       if (!dt) s.at.copy(home)
       else {
@@ -646,13 +704,25 @@ class BrawlerRig {
         s.speed.addScaledVector(home.clone().sub(s.at).multiplyScalar(L.stiff).addScaledVector(s.speed, -Math.sqrt(L.stiff) * 0.75).add(air), dt)
         s.at.addScaledVector(s.speed, dt)
       }
-      const to = s.at.clone().sub(root).applyQuaternion(this.world[L.of].clone().invert()).normalize()
-      o.quaternion.setFromUnitVectors(end.normalize(), to)
+      const back = of.clone().invert()
+      const rest = home.sub(root).applyQuaternion(back).normalize()
+      const to = s.at.clone().sub(root).applyQuaternion(back).normalize()
+      end.normalize()
+      o.quaternion.setFromUnitVectors(rest, to)
       // never so far that it comes through what it hangs on
       const a = 2 * Math.acos(Math.min(1, Math.abs(o.quaternion.w)))
       if (a > 0.5) o.quaternion.slerp(new THREE.Quaternion(), 1 - 0.5 / a)
+      o.quaternion.multiply(new THREE.Quaternion().setFromUnitVectors(end, rest))
+      // (what hangs may have something hanging from it)
+      this.world[n] = of.clone().multiply(o.quaternion)
+      this.pos[n] = root
     }
   }
+}
+
+/** What a pose of the first one's changes in the way it stands. */
+function changed(p: Pose) {
+  return Object.fromEntries(Object.entries(p).filter(([k, x]) => x !== IDLE[k as keyof Pose])) as Partial<Pose>
 }
 
 /** Two bones of lengths `a` and `b` from one point to another, bent towards `pole`: which way each points. */

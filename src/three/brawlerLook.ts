@@ -36,7 +36,7 @@ void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryP
   gLit += k * w; gAll += w;
   vec3 c = mix( shade, material.diffuseColor, k );
   // light runs through skin: along the edge of the shade it glows red
-  if ( skin ) c += material.diffuseColor * vec3( 0.20, 0.015, -0.02 ) * ( 1.0 - smoothstep( 0.0, 0.085, abs( in_ - 0.455 ) ) );
+  if ( skin ) c += material.diffuseColor * vec3( 0.20, 0.015, -0.02 ) * smoothstep( 0.05, 0.40, ( material.diffuseColor.r - material.diffuseColor.b ) / max( material.diffuseColor.r, 0.02 ) ) * ( 1.0 - smoothstep( 0.0, 0.085, abs( in_ - 0.455 ) ) );
   reflectedLight.directDiffuse += directLight.color * RECIPROCAL_PI * c;
   vec3 h = normalize( directLight.direction + geometryViewDir ); float n = max( dot( geometryNormal, h ), 0.0 );
   gShine += directLight.color * RECIPROCAL_PI * pow( n, material.gloss ) * material.shine * k;
@@ -75,9 +75,9 @@ ToonMaterial material; material.gloss = 20.0; material.shine = 0.0;
 material.diffuseColor = diffuseColor.rgb;
 {
   vec3 c = diffuseColor.rgb; float grey = dot( c, vec3( 0.299, 0.587, 0.114 ) );
-  // the colour's own shade: deeper and fuller, a little towards violet; skin towards red
+  // the colour's own shade: deeper and fuller, a little towards violet; skin towards red (bloodless skin towards violet)
   vec3 s = mix( vec3( grey ), c, 1.12 ) * vec3( 0.46, 0.42, 0.54 );
-  if ( material.kind > 0.17 && material.kind < 0.5 ) s = c * vec3( 0.76, 0.47, 0.41 );
+  if ( material.kind > 0.17 && material.kind < 0.5 ) { float blood = smoothstep( 0.05, 0.40, ( c.r - c.b ) / max( c.r, 0.02 ) ); s = c * mix( vec3( 0.50, 0.45, 0.62 ), vec3( 0.76, 0.47, 0.41 ), blood ); }
   else if ( material.kind >= 0.5 && material.kind < 0.85 ) s = c * vec3( 0.50, 0.43, 0.54 );
   material.shadeColor = max( s, vec3( 0.0 ) );
 }
@@ -110,9 +110,9 @@ const FACE = /* glsl */ `
     vec2 p = ( vMapUv * 2.0 - 1.0 ) * vec2( uHalf.x, -uHalf.y ); vec2 q = ( p - uIris.xy - vec2( uGaze.x * uSide * 0.040, uGaze.y * 0.030 ) ) / uIris.zw; q.x *= uSide; float r = length( q );
     vec3 iris = texture2D( map, ( vec2( q.x, -q.y ) / 1.04 * 0.5 + 0.5 + vec2( 0.0, 4.0 ) ) / vec2( 4.0, 5.0 ) ).rgb; iris = pow( iris, vec3( 2.2 ) );
     c = mix( vec3( 0.95, 0.93, 0.95 ), iris, 1.0 - smoothstep( 0.965, 1.0, r ) ); c *= mix( vec3( 1.0 ), vec3( 0.50, 0.46, 0.66 ), m.b * m.g );
-    float crease = m.b * ( 1.0 - m.g ); float a = max( max( m.r, m.g ), crease * 0.75 ); c = mix( vec3( 0.34, 0.085, 0.070 ), c, clamp( m.g / max( a, 0.001 ), 0.0, 1.0 ) ); c = mix( c, uInk, m.r ); diffuseColor = vec4( c, a );
+    float crease = m.b * ( 1.0 - m.g ); float a = max( max( m.r, m.g ), crease * 0.75 ); c = mix( uCrease, c, clamp( m.g / max( a, 0.001 ), 0.0, 1.0 ) ); c = mix( c, uInk, m.r ); diffuseColor = vec4( c, a );
   } else {
-    float a = max( m.r, max( m.g, m.b ) ); c = vec3( 0.125, 0.014, 0.018 ); c = mix( c, vec3( 0.97, 0.94, 0.92 ), m.g ); c = mix( c, vec3( 0.76, 0.14, 0.13 ), m.b * step( 0.5, m.r ) ); if ( m.r < 0.5 ) c = mix( c, vec3( 0.62, 0.20, 0.15 ), m.b * ( 1.0 - m.r * 2.0 ) ); diffuseColor = vec4( c, a );
+    float a = max( m.r, max( m.g, m.b ) ); c = vec3( 0.125, 0.014, 0.018 ); c = mix( c, vec3( 0.97, 0.94, 0.92 ), m.g ); c = mix( c, vec3( 0.76, 0.14, 0.13 ), m.b * step( 0.5, m.r ) ); if ( m.r < 0.5 ) c = mix( c, uCrease * 1.9, m.b * ( 1.0 - m.r * 2.0 ) ); diffuseColor = vec4( c, a );
   }
 }
 `
@@ -186,6 +186,8 @@ export function dress(body: THREE.Object3D, light = '#f4f4f4', ink = '#1c1220'):
   const made: THREE.Material[] = []
   const eyes: { uFrame: { value: number }; uGaze: { value: THREE.Vector2 } }[] = []
   let mouth: { uFrame: { value: number } } | null = null
+  // what the model says of its own face: where the iris lies, the colour of a fold of its skin
+  const known = (body.getObjectByName('body')?.userData ?? {}) as { iris?: [number, number, number, number]; crease?: [number, number, number] }
   body.traverse((o) => {
     const m = o as THREE.Mesh
     if (!m.isMesh) return
@@ -206,8 +208,9 @@ export function dress(body: THREE.Object3D, light = '#f4f4f4', ink = '#1c1220'):
         uEye: { value: eye ? 1 : 0 },
         uSide: { value: name.endsWith('R') ? -1 : 1 },
         uHalf: { value: new THREE.Vector2(0.3, 0.3) },
-        uIris: { value: new THREE.Vector4(-0.004, -0.03, 0.112, 0.15) },
+        uIris: { value: new THREE.Vector4(...(known.iris ?? [-0.004, -0.03, 0.112, 0.15])) },
         uInk: { value: new THREE.Color(ink) },
+        uCrease: { value: new THREE.Vector3(...(known.crease ?? [0.34, 0.085, 0.07])) },
       }
       Object.assign(own, u)
       if (eye) eyes.push(u)
@@ -232,7 +235,7 @@ export function dress(body: THREE.Object3D, light = '#f4f4f4', ink = '#1c1220'):
         if (!s.fragmentShader.includes(a)) console.warn('brawlerLook: the toon shader has changed', a)
         s.fragmentShader = s.fragmentShader.replace(a, b)
       }
-      need('#include <common>', `#include <common>\n${face ? 'uniform float uFrame; uniform vec2 uGaze; uniform float uEye; uniform float uSide; uniform vec2 uHalf; uniform vec4 uIris; uniform vec3 uInk;' : `uniform sampler2D lookMap; uniform mediump sampler2DArray weaveMap; varying vec3 vFlat; varying vec3 vFlatNormal;\n${WEAVE}`}`)
+      need('#include <common>', `#include <common>\n${face ? 'uniform float uFrame; uniform vec2 uGaze; uniform float uEye; uniform float uSide; uniform vec2 uHalf; uniform vec4 uIris; uniform vec3 uInk; uniform vec3 uCrease;' : `uniform sampler2D lookMap; uniform mediump sampler2DArray weaveMap; varying vec3 vFlat; varying vec3 vFlatNormal;\n${WEAVE}`}`)
       if (!face) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uUnit; varying vec3 vFlat; varying vec3 vFlatNormal;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlat = position * uUnit; vFlatNormal = normal;')
       need('#include <lights_toon_pars_fragment>', TONES)
       need('#include <lights_toon_fragment>', MATERIAL)

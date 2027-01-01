@@ -288,10 +288,11 @@ class Bones:
 
 
 J_STRIDE = dict(POSITION=8, NORMAL=4, TEXCOORD_0=4, JOINTS_0=4, WEIGHTS_0=4)
-def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol=(.007, .0048, .0116), flames=(), quality=90, drawn=None):
+def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol=(.007, .0048, .0116), flames=(), quality=90, drawn=None, extras=None, fine=(1, .75)):
     """The game's monster file: one skin on a skeleton, an ink outline round it, and places where live fire burns
     (flames: bone, spot, height, width). drawn: a face's moving features (tools/brawlers/person.py): (picture, [(name,
-    bone, points, normals, uv, faces)])."""
+    bone, points, normals, uv, faces)]). extras: what the game should know of it. fine: how large the pictures of what it
+    is made of and of its relief are, next to the one of its colours."""
     from PIL import Image
     import fast_simplification
     by = {p.node: p for p in parts}; V = []; N = []; U = []; F = []; J4 = []; W4 = []; o = 0; IV = []; IF = []; IJ = []; IW = []; IC = []; io_ = 0
@@ -318,8 +319,8 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
     def quant(v): return np.round((v - mid) / k * 32767).astype(np.int16)
     def pos(v): q = np.zeros((len(v), 4), np.int16); q[:, :3] = quant(v); return array(q, 5122, 'VEC3', stride=8, norm=True, min=q[:, :3].min(0).tolist(), max=q[:, :3].max(0).tolist())
     def index(f, n): big = n >= 65535; a = f.astype(np.uint32 if big else np.uint16).ravel(); return array(a, 5125 if big else 5123, 'SCALAR', 34963)
-    mr = image(pics['surface'], 90 if drawn else 80, 1 if drawn else .5) if 'surface' in pics else None
-    J['materials'].append(dict(name='skin', pbrMetallicRoughness=dict(baseColorTexture=image(pics['base'], quality), **(dict(metallicRoughnessTexture=mr) if mr else dict(metallicFactor=0, roughnessFactor=.7))), **(dict(normalTexture=image(pics['relief'], 86, 1 if FAST else .75)) if 'relief' in pics else {}), emissiveTexture=image(pics['glow'], 82, .5), emissiveFactor=[1, 1, 1]))
+    mr = image(pics['surface'], 90 if drawn else 80, fine[0] if drawn else .5) if 'surface' in pics else None
+    J['materials'].append(dict(name='skin', pbrMetallicRoughness=dict(baseColorTexture=image(pics['base'], quality), **(dict(metallicRoughnessTexture=mr) if mr else dict(metallicFactor=0, roughnessFactor=.7))), **(dict(normalTexture=image(pics['relief'], 86, 1 if FAST else fine[1])) if 'relief' in pics else {}), emissiveTexture=image(pics['glow'], 82, .5), emissiveFactor=[1, 1, 1]))
     J['materials'].append(dict(name='ink', pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, 1] if drawn else [*inkcol, 1], metallicFactor=0, roughnessFactor=.9), extensions=dict(KHR_materials_unlit={})))
     nb = np.zeros((len(N), 4), np.int8); nb[:, :3] = np.round(N * 127); uv = np.round(np.clip(U, 0, 1) * 65535).astype(np.uint16)
     A = dict(POSITION=pos(V), NORMAL=array(nb, 5120, 'VEC3', stride=4, norm=True), TEXCOORD_0=array(uv, 5123, 'VEC2', stride=4, norm=True), JOINTS_0=array(J4, 5121, 'VEC4', stride=4), WEIGHTS_0=array(W4, 5121, 'VEC4', stride=4, norm=True))
@@ -341,6 +342,7 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
     at = {n: np.asarray(p, float) for n, (_, p, _) in bones.b.items()}; ibm = []
     for n, (up, p, swing) in bones.b.items():
         J['nodes'].append(dict(name=n, translation=(at[n] - (at[up] if up else 0)).tolist(), **(dict(extras=dict(swing=swing)) if swing is not None else {}))); M = np.eye(4) * k; M[3, 3] = 1; M[:3, 3] = mid - at[n]; ibm.append(M.T.astype(np.float32).ravel())
+    if extras: J['nodes'][0]['extras'] = extras
     for i, (n, (up, _, _)) in enumerate(bones.b.items()):
         if up: J['nodes'][bones.names.index(up)].setdefault('children', []).append(i)
     for i, (n, spot, h, w) in enumerate(flames): J['nodes'].append(dict(name=f'fx_flame_{n}_{i}', translation=(np.asarray(spot, float) - at[n]).tolist(), extras=dict(flame=dict(height=h, width=w)))); J['nodes'][bones.names.index(n)].setdefault('children', []).append(len(J['nodes']) - 1)

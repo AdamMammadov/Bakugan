@@ -1,4 +1,4 @@
-/** Showroom profiles of the series' main characters (keyed like CHARACTERS in profile/avatar). */
+/** Showroom profiles of the game's brawlers (keyed like CHARACTERS in profile/avatar). */
 export interface CharacterInfo {
   role: string
   story: string
@@ -16,68 +16,68 @@ export const CHARACTER_INFO: Record<string, CharacterInfo> = {
     weaknesses: ['Says yes to every challenge', 'Spends his best cards early', 'Cannot sit still through a long battle'],
     style: 'All-in: one big turn, played with a grin.',
   },
-  runo: {
-    role: 'Solis brawler · the team’s fighter',
+  piper: {
+    role: 'Solis brawler · first one awake',
     story:
-      'She helps run her parents’ restaurant and brawls with fierce determination. With Scarion she proves time and again that a Solis brawler can hit as hard as anyone.',
-    strengths: ['Fierce and competitive', 'Strong boosts and protective abilities', 'Keeps the team honest'],
-    weaknesses: ['Quick temper', 'Lets feelings cloud her judgement'],
-    style: 'Balanced: protects Scarion, then strikes back hard.',
+      'Piper works the early delivery round on a bicycle that is older than she is, and knows every shortcut in the city. Scarion dropped into her bag one grey morning and lit up the whole street. She has not had a quiet delivery since, and she would not want one.',
+    strengths: ['Never loses heart, whatever the score', 'Shields Scarion, then hits back twice as hard', 'Knows a dozen ways round any Gate Card'],
+    weaknesses: ['Talks through her own plans out loud', 'Rushes the last throw when the crowd is cheering'],
+    style: 'Bright and quick: hold the line, then flash back.',
   },
-  marucho: {
-    role: 'The team’s strategist',
+  otto: {
+    role: 'The youngest of them all',
     story:
-      'The youngest Battle Brawler and heir to a wealthy family. Marucho studies every brawl like a puzzle and backs his friends with resources and analysis, while Tidevane keeps him on his toes.',
-    strengths: ['Brilliant tactician who reads opponents', 'Calm under pressure', 'Clever Maris tricks'],
-    weaknesses: ['Doubts himself', 'Struggles when a plan falls apart', 'Tidevane can be unpredictable'],
-    style: 'Tactical: weakens and outthinks the opponent.',
+      'Otto was collecting shells after a storm when one of them opened and looked back at him. He asked Tidevane forty-one questions before lunch and wrote every answer in a notebook he keeps in his satchel. Older brawlers go easy on him exactly once.',
+    strengths: ['Remembers every card he has ever seen', 'Asks the one question nobody thought of', 'Patient far beyond his years'],
+    weaknesses: ['Loses his place when he is hurried', 'His hat slides over his eyes at the worst moments', 'Has to be home by eight'],
+    style: 'Curious: small tricks that turn into a tide.',
   },
-  shun: {
-    role: 'Former number-one ranked brawler',
+  soren: {
+    role: 'Glider pilot · strikes from above',
     story:
-      'Trained in ninja arts by his grandfather, Shun once topped the Bakugan rankings. He is quiet and prefers to brawl alone, but Aeryx and his friends teach him the value of the team.',
-    strengths: ['Lightning-fast reactions', 'Cool-headed and precise', 'Masters Zephyr speed and evasion'],
-    weaknesses: ['Lone wolf who keeps people at a distance', 'Too proud to ask for help'],
-    style: 'Speed: strikes first and never stays in one place.',
+      'Soren lives where the road ends, in a hut full of sails and string, and comes down to the valley only when the wind is wrong. Aeryx flew beside his glider for a whole summer before either of them said a word. They still do not say many.',
+    strengths: ['Sees the throw before the arm moves', 'Nothing rattles him', 'Turns a narrow chance into a clean hit'],
+    weaknesses: ['Would rather lose alone than ask for help', 'Drifts off when a battle turns slow'],
+    style: 'Speed: one line, one strike, gone.',
   },
-  julie: {
-    role: 'Terra brawler · the team’s cheerleader',
+  brynn: {
+    role: 'Engine-maker · the strongest arm in the crew',
     story:
-      'Upbeat and full of energy, Julie brawls with Cragmaul, the sturdiest Bakugan of the group. Her positivity lifts the team when things look darkest.',
-    strengths: ['Unshakeable positivity', 'Cragmaul’s heavy defence and power', 'Never takes a defeat to heart'],
-    weaknesses: ['Easily distracted', 'Can be overconfident'],
-    style: 'Defensive: soaks up attacks, then crushes with raw power.',
+      'Brynn repairs quarry engines with her brothers and can tell what is wrong with one by putting a hand on it. She dug Cragmaul out of a fallen wall with a borrowed pickaxe, apologised for the noise, and the two have been building each other up ever since.',
+    strengths: ['Cannot be pushed off a Gate Card', 'Fixes a losing battle one piece at a time', 'Laughs at her own defeats'],
+    weaknesses: ['Too trusting of anyone who says please', 'Slow to change a plan that is already half built'],
+    style: 'Solid: take the blow, then bring the wall down.',
   },
-  alice: {
-    role: 'Umbra brawler from Russia',
+  nell: {
+    role: 'Night librarian · speaks last, and quietly',
     story:
-      'A gentle, clever girl who lives with her grandfather, a Bakugan researcher. She is caring and shy — and carries a secret tied to the Umbra attribute and the masked brawler Masquerade.',
-    strengths: ['Kind and perceptive', 'Deep knowledge of Bakugan science', 'Calm, careful brawling'],
-    weaknesses: ['Shy and reluctant to fight', 'Burdened by a hidden secret'],
-    style: 'Careful: patient Umbra plays that turn the opponent’s power against them.',
+      'Nell keeps the lamps in a library that is open after dark, and reads whatever the day has left behind. Vesperoth had been asleep on the top shelf for longer than the building has stood. She dusted it off, it opened one wing, and neither of them was lonely again.',
+    strengths: ['Notices what everyone else missed', 'Turns an opponent’s own strength against them', 'Never repeats a mistake'],
+    weaknesses: ['Would rather not be looked at', 'Waits for the perfect moment a little too long'],
+    style: 'Careful: one soft move after another, until the lights are out.',
   },
-  klaus: {
-    role: 'Maris brawler · ranked among the world’s best',
+  desmond: {
+    role: 'Retired sea captain · the old master',
     story:
-      'A refined, wealthy German brawler who was once second in the world rankings, until Jett beat him. He treasures his partner Thalgrim like family. Brainwashed by Masquerade, he turned on the Battle Brawlers, then broke free after losing and helps them whenever he is needed.',
-    strengths: ['Elegant, precise strategy', 'Deep bond with Thalgrim', 'Experience from the top of the rankings'],
-    weaknesses: ['Proud and a little vain', 'Was easily turned by Masquerade'],
-    style: 'Graceful: Maris tricks that wear the opponent down.',
+      'Desmond commanded ships for thirty years and lost none. On his last voyage something vast swam under the keel for nine nights and brought them through the ice; on the tenth he put out his hand and Thalgrim came to it. He teaches the young ones now, and still wins more often than is polite.',
+    strengths: ['Plans the whole battle before the first throw', 'Calm in any weather', 'Thirty years of reading people'],
+    weaknesses: ['Too courteous to finish a weaker rival quickly', 'Distrusts anything invented this century'],
+    style: 'Graceful: give a little water, then take the whole shore.',
   },
-  shuji: {
-    role: 'Big-talking brawler from Jett’s neighbourhood',
+  dex: {
+    role: 'Night-shift brawler · bets on himself',
     story:
-      'A loud, stubborn brawler who keeps losing and keeps switching attributes, blaming the ones he lost with as “defective”. He started out with Terra Bakugan and never settles on one for long.',
-    strengths: ['Never short of confidence', 'Tries every attribute', 'Hits hard when he gets going'],
-    weaknesses: ['No real plan', 'Blames his Bakugan instead of learning', 'Gives up on an attribute too soon'],
-    style: 'Brute force: all-out attacks and little defence.',
+      'Dex sleeps through mornings, sews his own clothes badly and wins most of his meals in cellar brawls. Arakhron came down on a thread in front of his nose at four in the morning; he was too tired to be afraid, and it has respected him ever since.',
+    strengths: ['No one can guess his next move, himself included', 'Lays traps three turns deep', 'Plays best when he is exhausted'],
+    weaknesses: ['Cannot resist a stupid risk', 'Forgets his own traps', 'Owes money to half the arena'],
+    style: 'Crooked: let them walk in, then pull the thread.',
   },
-  masquerade: {
-    role: 'The masked Umbra brawler',
+  varek: {
+    role: 'The one they all have to beat',
     story:
-      'A mysterious brawler in a mask who sends defeated Bakugan to the Doom Dimension. Masquerade brawls with Noxaris and the dreaded Doom Card, and his true identity is the series’ great mystery.',
-    strengths: ['Ruthless, flawless strategy', 'Devastating Umbra ability chains', 'Noxaris’s raw power'],
-    weaknesses: ['Arrogance', 'Underestimates the bond between brawler and Bakugan'],
-    style: 'Relentless: drains the opponent and finishes with overwhelming force.',
+      'Nobody knows where Varek Lorne learned to brawl, only that he has not lost in years and has never said well played. He chose Noxaris because it would not bow to him, and it stays because he has never asked it to. He is waiting for someone who can make him take a step back.',
+    strengths: ['Wastes nothing: not a card, not a word', 'Noxaris’s raw power under perfect control', 'Reads fear like a page'],
+    weaknesses: ['Does not believe anyone can surprise him', 'Has no one to call when it goes wrong'],
+    style: 'Relentless: drains the opponent, and finishes without hurry.',
   },
 }

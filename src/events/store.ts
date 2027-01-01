@@ -100,7 +100,7 @@ export function normalize(raw: unknown): ProfileEvents {
   if (isObj(raw.bosses))
     for (const [id, b] of Object.entries(raw.bosses))
       if (isObj(b))
-        bosses[id] = {
+        bosses[id === 'masquerade' ? 'varek' : id] = {
           cleared: arr<Difficulty>(b.cleared),
           wins: Number(b.wins) || 0,
           losses: Number(b.losses) || 0,
