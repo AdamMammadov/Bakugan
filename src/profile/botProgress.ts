@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { BotBrawler } from './bots'
-import { currentSeason } from '../season/current'
+import { currentSeason, SEASON_ONE_START } from '../season/current'
 import { rankScore, ratingChange, ratingSwing, SEASON_KEEP } from './useProfiles'
 
 /**
@@ -15,8 +15,8 @@ import { rankScore, ratingChange, ratingSwing, SEASON_KEEP } from './useProfiles
 
 const MINUTE = 60_000
 const DAY = 86_400_000
-/** First (UTC) day the bots brawl on their own: their bots.ts numbers are where they stood at its start. */
-const START_DAY = Math.floor(Date.UTC(2026, 9, 17) / DAY)
+/** First (UTC) day the bots brawl on their own, the day Season 1 starts: their bots.ts numbers are where they stood then. */
+export const START_DAY = Math.floor(Date.parse(SEASON_ONE_START) / DAY)
 /** Share of wins that holds a rating level at a rank score (higher ranks need more). */
 function holdAt(score: number) {
   const { win, loss } = ratingSwing(score)

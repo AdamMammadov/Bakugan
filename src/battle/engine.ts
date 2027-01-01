@@ -4,7 +4,7 @@ import { attributeGateOf, gateFits, type GateCard } from '../data/gates'
 import { released } from '../season/release'
 
 /**
- * Bakugan brawl as in the Battle Brawlers anime (season 1).
+ * A Bakugan brawl.
  *
  * Match: each brawler has LIVES lives (the balls at the top of the screen; an event may set others). A match is a series of battles, one
  * Bakugan against one; the loser of a battle loses a life and a brawler out of lives is defeated. A beaten Bakugan

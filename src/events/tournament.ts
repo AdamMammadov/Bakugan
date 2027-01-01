@@ -15,7 +15,7 @@ import {
 import { abilitiesOf, BAKUGAN, type Entrant } from '../data/bakugan'
 import { gateDeck } from '../data/gates'
 import { botCharacter } from '../profile/avatar'
-import { BOTS, botNow, botTeam } from '../profile/bots'
+import { botById, BOTS, botNow, botTeam } from '../profile/bots'
 import { rankScore, tierOf, type Profile } from '../profile/useProfiles'
 import { cupAt, CUP_ROUNDS, dayKey, type CupStage, type Place } from './catalog'
 import type { CupEntrant, CupMatch, CupRun } from './store'
@@ -111,11 +111,11 @@ export function myMatch(run: CupRun): { match: CupMatch; foe: number } | null {
   return match ? { match, foe: match.a === run.me ? match.b : match.a } : null
 }
 
-/** A CPU entrant's own team with its cards. */
+/** A CPU entrant's own team with its cards (a cup saved before some of its Bakugan left the game: what the bot brings now). */
 function teamOf(e: CupEntrant): Entrant[] {
-  return e.team
+  const here = e.team.every(({ id }) => BAKUGAN.some((b) => b.id === id))
+  return (here ? e.team : botTeam(botById(e.id) ?? BOTS[0]))
     .map(({ id, form }) => ({ bakugan: BAKUGAN.find((b) => b.id === id)!, form }))
-    .filter((x) => x.bakugan)
     .map(({ bakugan, form }) => ({
       bakugan,
       form: Math.min(form, bakugan.evolutions.length - 1),

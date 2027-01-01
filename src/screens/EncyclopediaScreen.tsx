@@ -7,7 +7,7 @@ import { GRID, GRID_SIZE } from '../components/grid'
 import { PageNav } from '../components/PageNav'
 import { type Bakugan } from '../data/bakugan'
 import { viewable } from '../season/release'
-import { CARD_TYPES, cardBakugan, loadCards, type CardType, type DbCard } from '../data/cardDb'
+import { allCards, CARD_TYPES, type CardType, type DbCard } from '../data/cardDb'
 import { CORRELATIONS, DIAGONAL, ELEMENT_BY_ID, ELEMENTS, type ElementId } from '../data/elements'
 import {
   BP,
@@ -27,11 +27,10 @@ import { takeEncyclopediaTab } from '../store/encyclopediaTab'
 import { useGame } from '../store/useGame'
 
 type Tab = 'bakugan' | 'cards' | 'attributes' | 'rules'
-type Sort = 'name' | 'hsp-asc' | 'hsp-desc'
+type Sort = 'name' | 'power-desc' | 'power-asc'
 
 const TYPE_COLOR: Record<CardType, string> = {
-  character: '#ff9a3c',
-  ability: '#7ec8e3',
+  ability: '#ff9a3c',
   'attribute-gate': '#3ee07a',
   'character-gate': '#f5c518',
   'command-gate': '#e040fb',
@@ -40,16 +39,9 @@ const TYPE_COLOR: Record<CardType, string> = {
 export function EncyclopediaScreen() {
   // (a link elsewhere may open it at a tab, see encyclopediaTab.ts)
   const [tab, setTab] = useState<Tab>(() => takeEncyclopediaTab() ?? 'cards')
-  const [cards, setCards] = useState<DbCard[] | null>(null)
-  const [error, setError] = useState('')
+  const cards = useMemo(allCards, [])
   // set from the Bakugan tab to jump to that Bakugan's cards
   const [bakuganFilter, setBakuganFilter] = useState('')
-
-  useEffect(() => {
-    loadCards()
-      .then(setCards)
-      .catch((e: Error) => setError(e.message))
-  }, [])
 
   return (
     <motion.div
@@ -66,7 +58,7 @@ export function EncyclopediaScreen() {
       <div className="mt-6 flex gap-2">
         {(
           [
-            ['cards', `CARDS${cards ? ` (${cards.length})` : ''}`],
+            ['cards', `CARDS (${cards.length})`],
             ['bakugan', 'BAKUGAN'],
             ['attributes', 'ATTRIBUTES'],
             ['rules', 'HOW TO BRAWL'],
@@ -84,24 +76,17 @@ export function EncyclopediaScreen() {
         ))}
       </div>
 
-      {error && <p className="mt-8 text-red-300">{error}</p>}
       <div className="mt-6 pb-16">
-        {tab === 'cards' &&
-          (cards ? (
-            <CardsTab cards={cards} bakugan={bakuganFilter} setBakugan={setBakuganFilter} />
-          ) : (
-            !error && <p className="text-white/50">Loading the card database…</p>
-          ))}
+        {tab === 'cards' && <CardsTab cards={cards} bakugan={bakuganFilter} setBakugan={setBakuganFilter} />}
         {tab === 'bakugan' && (
           <BakuganTab
-            cards={cards ?? []}
             onCards={(name) => {
               setBakuganFilter(name)
               setTab('cards')
             }}
           />
         )}
-        {tab === 'attributes' && <AttributesTab cards={cards ?? []} />}
+        {tab === 'attributes' && <AttributesTab cards={cards} />}
         {tab === 'rules' && <RulesTab />}
       </div>
     </motion.div>
@@ -115,11 +100,10 @@ function CardsTab({ cards, bakugan, setBakugan }: { cards: DbCard[]; bakugan: st
   const [types, setTypes] = useState<CardType[]>([])
   const [attrs, setAttrs] = useState<ElementId[]>([])
   const [sort, setSort] = useState<Sort>('name')
-  const [unreleased, setUnreleased] = useState(true)
   const [open, setOpen] = useState<DbCard | null>(null)
 
   const names = useMemo(
-    () => [...new Set(cards.map(cardBakugan).filter((b): b is string => !!b))].sort((a, b) => a.localeCompare(b)),
+    () => [...new Set(cards.map((c) => c.bakugan).filter((b): b is string => !!b))].sort((a, b) => a.localeCompare(b)),
     [cards],
   )
 
@@ -127,16 +111,15 @@ function CardsTab({ cards, bakugan, setBakugan }: { cards: DbCard[]; bakugan: st
     const q = query.trim().toLowerCase()
     const list = cards.filter(
       (c) =>
-        (unreleased || !c.pending) &&
         (!types.length || types.includes(c.type)) &&
-        (!attrs.length || c.attributes.some((a) => attrs.includes(a))) &&
-        (!bakugan || cardBakugan(c) === bakugan) &&
-        (!q || `${c.name} ${c.text} ${c.user ?? ''} ${c.catalogue}`.toLowerCase().includes(q)),
+        (!attrs.length || attrs.includes(c.attribute)) &&
+        (!bakugan || c.bakugan === bakugan) &&
+        (!q || `${c.name} ${c.text} ${c.user ?? ''} ${c.label}`.toLowerCase().includes(q)),
     )
     return list.sort((a, b) =>
-      sort === 'name' ? a.name.localeCompare(b.name) : sort === 'hsp-asc' ? a.hsp - b.hsp : b.hsp - a.hsp,
+      sort === 'name' ? a.name.localeCompare(b.name) : sort === 'power-asc' ? a.power - b.power : b.power - a.power,
     )
-  }, [cards, query, types, attrs, bakugan, sort, unreleased])
+  }, [cards, query, types, attrs, bakugan, sort])
 
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
@@ -146,7 +129,7 @@ function CardsTab({ cards, bakugan, setBakugan }: { cards: DbCard[]; bakugan: st
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search name, effect, Bakugan or catalogue no…"
+          placeholder="Search name, effect or Bakugan…"
           className="w-96 rounded-md border border-white/15 bg-black/50 px-3 py-2 outline-none focus:border-white/50"
         />
         <select
@@ -167,13 +150,9 @@ function CardsTab({ cards, bakugan, setBakugan }: { cards: DbCard[]; bakugan: st
           className="rounded-md border border-white/15 bg-black/80 px-3 py-2 text-sm outline-none"
         >
           <option value="name">Sort: name</option>
-          <option value="hsp-asc">Sort: HSP low → high</option>
-          <option value="hsp-desc">Sort: HSP high → low</option>
+          <option value="power-desc">Sort: G high → low</option>
+          <option value="power-asc">Sort: G low → high</option>
         </select>
-        <label className="flex items-center gap-2 text-sm text-white/60">
-          <input type="checkbox" checked={unreleased} onChange={(e) => setUnreleased(e.target.checked)} />
-          Show unreleased
-        </label>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -232,7 +211,7 @@ function CardsTab({ cards, bakugan, setBakugan }: { cards: DbCard[]; bakugan: st
   )
 }
 
-const cardColor = (c: DbCard) => (c.attributes[0] ? ELEMENT_BY_ID[c.attributes[0]]?.color : undefined) ?? TYPE_COLOR[c.type]
+const cardColor = (c: DbCard) => ELEMENT_BY_ID[c.attribute].color
 const typeLabel = (t: CardType) => CARD_TYPES.find((x) => x.id === t)!.label
 
 function CardTile({ card, onOpen }: { card: DbCard; onOpen: () => void }) {
@@ -247,18 +226,13 @@ function CardTile({ card, onOpen }: { card: DbCard; onOpen: () => void }) {
         <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: TYPE_COLOR[card.type] }}>
           {typeLabel(card.type)}
         </span>
-        {card.pending && <span className="rounded bg-white/10 px-1 text-[9px] tracking-widest text-white/50">UNRELEASED</span>}
-        <span className="ml-auto flex gap-0.5">
-          {card.attributes.map((a) => (
-            <img key={a} src={ELEMENT_BY_ID[a]?.icon} alt={a} className="h-4 w-4" />
-          ))}
-        </span>
+        <img src={ELEMENT_BY_ID[card.attribute].icon} alt={card.attribute} className="ml-auto h-4 w-4" />
       </div>
       <p className="font-display mt-1 font-bold">{card.name}</p>
       {card.user && <p className="text-xs text-white/45">{card.user}</p>}
       <p className="mt-1.5 line-clamp-3 text-xs leading-snug whitespace-pre-line text-white/65">{card.text}</p>
-      <p className="mt-auto pt-2 text-[10px] text-white/35">
-        {card.hsp} HSP · max {card.limit} · {card.catalogue}
+      <p className="font-display mt-auto pt-2 text-[11px] tracking-wider" style={{ color }}>
+        {card.label}
       </p>
     </button>
   )
@@ -290,28 +264,14 @@ function CardModal({ card, onClose }: { card: DbCard; onClose: () => void }) {
           <span className="text-xs font-bold tracking-widest uppercase" style={{ color: TYPE_COLOR[card.type] }}>
             {typeLabel(card.type)}
           </span>
-          <span className="ml-auto flex gap-1">
-            {card.attributes.map((a) => (
-              <img key={a} src={ELEMENT_BY_ID[a]?.icon} alt={a} className="h-7 w-7" />
-            ))}
-          </span>
+          <img src={ELEMENT_BY_ID[card.attribute].icon} alt={card.attribute} className="ml-auto h-7 w-7" />
         </div>
         <h2 className="font-display mt-2 text-3xl font-black">{card.name}</h2>
         {card.user && <p className="mt-1 text-white/55">Used by: {card.user}</p>}
         <p className="mt-5 text-lg leading-relaxed whitespace-pre-line text-white/85">{card.text}</p>
-        <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-          {[
-            ['HSP COST', card.hsp],
-            ['DECK LIMIT', card.limit],
-            ['CATALOGUE', card.catalogue],
-          ].map(([k, v]) => (
-            <div key={k} className="rounded-md border border-white/10 py-2">
-              <p className="font-display text-[10px] tracking-widest text-white/40">{k}</p>
-              <p className="font-display font-bold">{v}</p>
-            </div>
-          ))}
-        </div>
-        {card.pending && <p className="mt-4 text-sm text-white/45">Not released yet.</p>}
+        <p className="font-display mt-6 text-xl font-bold" style={{ color }}>
+          {card.label}
+        </p>
       </motion.div>
     </motion.div>
   )
@@ -319,28 +279,12 @@ function CardModal({ card, onClose }: { card: DbCard; onClose: () => void }) {
 
 // ---------------------------------------------------------------- bakugan
 
-function BakuganTab({ cards, onCards }: { cards: DbCard[]; onCards: (name: string) => void }) {
+function BakuganTab({ onCards }: { onCards: (name: string) => void }) {
   const openBakugan = useGame((s) => s.openBakugan)
   const chooseElement = useGame((s) => s.chooseElement)
   const [element, setElement] = useState<ElementId | null>(null)
   const [info, setInfo] = useState<Bakugan | null>(null)
   const profile = useActiveProfile()
-
-  // every Bakugan that has its own cards, with the attributes its variants come in
-  const index = useMemo(() => {
-    const map = new Map<string, { cards: number; attributes: Set<ElementId> }>()
-    for (const c of cards) {
-      const name = cardBakugan(c)
-      if (!name) continue
-      const entry = map.get(name) ?? { cards: 0, attributes: new Set<ElementId>() }
-      entry.cards++
-      const variant = (c.user ?? c.name).split(' ')[0].toLowerCase() as ElementId
-      if (ELEMENT_BY_ID[variant]) entry.attributes.add(variant)
-      c.attributes.forEach((a) => entry.attributes.add(a))
-      map.set(name, entry)
-    }
-    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-  }, [cards])
 
   return (
     <>
@@ -389,6 +333,12 @@ function BakuganTab({ cards, onCards }: { cards: DbCard[]; onCards: (name: strin
                     FULL PROFILE
                   </button>
                   <button
+                    onClick={() => onCards(b.name)}
+                    className="font-display flex-1 border border-white/30 py-1.5 text-xs tracking-widest hover:bg-white/10"
+                  >
+                    CARDS
+                  </button>
+                  <button
                     disabled={!ownsBakugan(profile, b.id)}
                     title={ownsBakugan(profile, b.id) ? undefined : unlockHint(profile, b)}
                     onClick={() => {
@@ -404,34 +354,6 @@ function BakuganTab({ cards, onCards }: { cards: DbCard[]; onCards: (name: strin
               </div>
             )
           })}
-      </div>
-
-      <h2 className="font-display mt-10 text-xs tracking-[0.22em] text-white/40">
-        ALL BAKUGAN IN THE CARD DATABASE · {index.length}
-      </h2>
-      <p className="mt-1 text-sm text-white/45">3D models for these come later. Click one to see its cards.</p>
-      <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2">
-        {index
-          .filter(([, v]) => !element || v.attributes.has(element))
-          .map(([name, v]) => (
-            <button
-              key={name}
-              onClick={() => onCards(name)}
-              className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-left transition hover:border-white/40"
-            >
-              <span className="flex-1">
-                <span className="block font-semibold">{name}</span>
-                <span className="text-xs text-white/45">
-                  {v.cards} card{v.cards > 1 ? 's' : ''}
-                </span>
-              </span>
-              <span className="flex -space-x-1">
-                {[...v.attributes].map((a) => (
-                  <img key={a} src={ELEMENT_BY_ID[a].icon} alt={a} className="h-5 w-5" />
-                ))}
-              </span>
-            </button>
-          ))}
       </div>
 
       <AnimatePresence>
@@ -457,7 +379,7 @@ function AttributesTab({ cards }: { cards: DbCard[] }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(420px,1fr))] gap-4">
       {ELEMENTS.map((e) => {
-        const count = cards.filter((c) => c.attributes.includes(e.id)).length
+        const count = cards.filter((c) => c.attribute === e.id).length
         return (
           <div key={e.id} className="rounded-xl border bg-black/40 p-6" style={{ borderColor: `${e.color}55` }}>
             <div className="flex items-center gap-4">
@@ -540,8 +462,8 @@ function RulesTab() {
       [
         'The system matches you with a CPU brawler on your level: as many Bakugan as you bring, the same forms and the same number of cards. Bots get sharper as your rank rises.',
         `A win gives each of your Bakugan ${XP.winMin}–${XP.winMax} XP (+${XP.ko} per battle it wins), ${BP.win} Battle Points (+${BP.streakBonus} per win streak) and about +${RATING.win} rating at Rookie against an equal brawler, more against a stronger one and less the higher your rank. A loss gives ${XP.lossMin}–${XP.lossMax} XP and ${BP.loss} BP, and costs about −${RATING.loss} rating at Rookie, more the higher your rank.`,
-        `Evolving takes ${EVOLVE_XP.map((x) => x.toLocaleString('en')).join(' / ')} XP for the 2nd / 3rd / 4th form. A new ability card unlocks every 1,500 XP.`,
-        `A new Bakugan costs more the higher its G-Power: from ${bakuganPrice(320, true).bp.toLocaleString('en')} BP for a 320 G one of your attribute to ${bakuganPrice(470, true).bp.toLocaleString('en')} BP for a 470 G one, ${PRICES.otherFactor} times that from another attribute; or it unlocks with player XP instead.`,
+        `Evolving takes ${EVOLVE_XP[0].toLocaleString('en')} XP. A new ability card unlocks every 1,500 XP.`,
+        `A new Bakugan costs more the higher its G-Power: from ${bakuganPrice(330, true).bp.toLocaleString('en')} BP for a 330 G one of your attribute to ${bakuganPrice(440, true).bp.toLocaleString('en')} BP for a 440 G one, ${PRICES.otherFactor} times that from another attribute; or it unlocks with player XP instead.`,
         `Ranks: ${TIERS.map((t) => t.name).join(', ')}, each with divisions V → IV → III → II → I, then ${TOP_RANK.name} (${TOP_RANK.min.toLocaleString('en')}+). Rank score = rating + 1 per ${RANK_XP.per} XP (at most ${RANK_XP.max}); the battle screen shows it as HSP under each brawler.`,
       ],
     ],

@@ -84,7 +84,7 @@ export function EventsScreen() {
           <p className="font-display text-xs tracking-[0.22em] text-amber-300">TOURNAMENTS · BOSS BATTLES · RULE EVENTS</p>
           <h1 className="font-display text-5xl font-black tracking-wider">EVENTS</h1>
           <p className="mt-1 max-w-3xl text-white/55">
-            More than the arena: knockout cups against brawlers of your rank, the villains of the anime with boosted teams, and
+            More than the arena: knockout cups against brawlers of your rank, villains with boosted teams, and
             matches with special Gate Card rules. New events every day.
           </p>
         </div>
@@ -703,7 +703,7 @@ function RuleArt({ ev }: { ev: RuleEvent }) {
       return fan(COMMAND_GATES.slice(0, 5).map((g) => ({ element: g.kind === 'command' ? g.element : 'pyrus', label: g.name })))
     case 'character-clash':
       return fan(
-        ['dragonoid', 'hydranoid', 'skyress', 'preyas'].map((id) => {
+        ['embral', 'noxaris', 'aeryx', 'tidevane'].map((id) => {
           const b = bakuganById(id)
           return { element: b.element, label: `${b.name} ×1.5` }
         }),

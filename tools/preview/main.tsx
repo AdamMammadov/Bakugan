@@ -1,5 +1,5 @@
 // Dev-only model preview used to compare Blender output with reference renders.
-// http://localhost:5173/tools/preview/?model=hydranoid/ball.glb&az=-0.6&el=0.1&d=3.85&open=1
+// http://localhost:5173/tools/preview/?model=embral/ball.glb&az=-0.6&el=0.1&d=3.85&open=1
 // ?bakugan=embral&open=1 shows the game's own ball of a Bakugan (with the creature rising out of a pod ball)
 import { useGLTF } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
@@ -11,7 +11,7 @@ import { BAKUGAN } from '../../src/data/bakugan'
 import { BallModel } from '../../src/three/BakuganModels'
 
 const q = new URLSearchParams(location.search)
-const model = q.get('model') ?? 'hydranoid/ball.glb'
+const model = q.get('model') ?? 'embral/ball.glb'
 const open = q.get('open') === '1'
 const az = Number(q.get('az') ?? 0)
 const el = Number(q.get('el') ?? 0)

@@ -3,8 +3,8 @@ import { persist } from 'zustand/middleware'
 import { abilitiesOf, BAKUGAN, type Bakugan, type Entrant } from '../data/bakugan'
 import type { ElementId } from '../data/elements'
 import { normalizeAvatar, type Avatar } from './avatar'
-import { currentSeason, seasonBakugan, seasonOfBakugan } from '../season/current'
-import { isReleased, OWNER_GIFTS, STARTERS } from '../season/release'
+import { currentSeason, SEASON_ONE_START, seasonBakugan, seasonOfBakugan } from '../season/current'
+import { isReleased, LAUNCH, OWNER_GIFTS, STARTERS } from '../season/release'
 import { cosmeticsOnSale, PACKS } from '../shop/shop'
 import { gloryItem } from '../season/glory'
 import {
@@ -36,7 +36,7 @@ import {
  *   with a small, capped share from total XP.
  */
 
-/** Bakugan XP needed for each next form (index = current form). E.g. Hydranoid → Dual 6.5k → Alpha 15k. */
+/** Bakugan XP needed for each next form (index = current form). E.g. Embral → Pyroclast Embral 6.5k. */
 export const EVOLVE_XP = [6500, 15000, 26000]
 /** Ability cards unlocked at the start, plus one more every CARD_XP. */
 const START_CARDS = 3
@@ -193,6 +193,8 @@ interface ChallengeProgress {
 
 export interface SeasonProgress {
   id: number
+  /** The first season's start date (SEASON_ONE_START) it was counted from: a new date starts the seasons over. */
+  first?: string
   passXp: number
   /** The best rank score reached this season: Glory is paid for it when the season ends. */
   peak?: number
@@ -449,6 +451,7 @@ const freshChallenges = (key: string): ChallengeProgress => ({ key, stats: {}, d
 export function emptySeason(id: number, now = Date.now()): SeasonProgress {
   return {
     id,
+    first: SEASON_ONE_START,
     passXp: 0,
     premium: false,
     claimed: [],
@@ -463,7 +466,7 @@ export function emptySeason(id: number, now = Date.now()): SeasonProgress {
 /** The profile's progress for the running season, rolling over to a new season when needed. */
 export function seasonFor(p: Profile, now = Date.now()): SeasonProgress {
   const id = currentSeason(now).id
-  const s = p.season && p.season.id === id ? p.season : emptySeason(id, now)
+  const s = p.season && p.season.id === id && p.season.first === SEASON_ONE_START ? p.season : emptySeason(id, now)
   return {
     ...s,
     day: s.day.key === dayKey(now) ? s.day : freshChallenges(dayKey(now)),
@@ -479,7 +482,15 @@ export const SEASON_KEEP = 0.6
 /** Ends a finished season: history entry, a rank title, and a softer rating for the new one. */
 function rollSeason(p: Profile, now = Date.now()): Profile {
   const id = currentSeason(now).id
-  if (!p.season || p.season.id === id) return p.season ? p : { ...p, season: emptySeason(id, now) }
+  // no season yet, or the seasons started over (SEASON_ONE_START moved): a fresh one, the rating untouched
+  if (!p.season) return { ...p, season: emptySeason(id, now) }
+  if (p.season.first !== SEASON_ONE_START) {
+    // (the best rank reached still counts for the Glory store)
+    const score = Math.max(p.season.peak ?? 0, rankScore(p))
+    const past = { season: p.season.id, level: passLevel(p.season.passXp), tier: tierOf(score).name, score }
+    return { ...p, season: emptySeason(id, now), seasonHistory: [...(p.seasonHistory ?? []), past], seasonNotice: null }
+  }
+  if (p.season.id === id) return p
   const old = p.season
   const tier = tierOf(rankScore(p)).name
   const title = `Season ${old.id} ${tier}`
@@ -604,6 +615,9 @@ interface ProfilesState {
   addFriend: (id: string) => void
   removeFriend: (id: string) => void
 }
+
+/** BP for something a profile owned that left the game, when there is nothing to swap it for (up here: a save is moved as the store is made). */
+const GONE_BP = 3000
 
 const patchActive = (s: ProfilesState, fn: (p: Profile) => Profile) => ({
   profiles: s.profiles.map((p) => (p.id === s.activeId ? fn(p) : p)),
@@ -964,16 +978,15 @@ export const useProfiles = create<ProfilesState>()(
     }),
     {
       name: 'bakugan-profiles',
-      version: 7,
+      version: 8,
       // v3 (new economy and rules): every earlier test profile is cleared so everyone starts from zero
-      // v4: Tripod Epsilon left the roster; Robotallion (now Aquos) took its place, so it takes its owners too
       // v5: an evolution with cards of its own unlocks them with XP from when it was reached
       // v6: friends list (empty for existing profiles)
+      // v8: the Bakugan of the series left the game: each is swapped for one of the game's own
       // v7: a photo is a portrait on top of a look; a photo-only avatar takes the series character of its attribute
       migrate: (state, version) => {
         if (version < 3) return { profiles: [], activeId: null }
         let s = state as { profiles: Profile[]; activeId: string | null }
-        if (version < 4) s = { ...s, profiles: s.profiles.map((p) => renameBakugan(p, 'tripod-epsilon', 'robotallion')) }
         if (version < 5)
           s = {
             ...s,
@@ -988,6 +1001,7 @@ export const useProfiles = create<ProfilesState>()(
           }
         if (version < 6) s = { ...s, profiles: s.profiles.map((p) => ({ ...p, friends: p.friends ?? [] })) }
         if (version < 7) s = { ...s, profiles: s.profiles.map((p) => ({ ...p, avatar: normalizeAvatar(p.avatar, p.element) })) }
+        if (version < 8) s = { ...s, profiles: s.profiles.map(swapGone) }
         return s
       },
     },
@@ -995,15 +1009,34 @@ export const useProfiles = create<ProfilesState>()(
 )
 
 /**
- * Moves a profile from a Bakugan that left the roster to the one that replaced it, owned and on the team.
- * Owning both keeps the one further along.
+ * A profile whose Bakugan left the game gets one of the game's own for each: the most trained first, its own attribute
+ * first, with the form, XP, wins and place on the team of the one it stands in for. Once it has them all, BP instead.
+ * Skins that only fitted a Bakugan that left are paid out in BP too.
  */
-function renameBakugan(p: Profile, from: string, to: string): Profile {
-  const moved = p.collection.map((o) => (o.id === from ? { ...o, id: to } : o))
-  const pick = moved.filter((o) => o.id === to).sort((a, b) => b.form - a.form || b.xp - a.xp)[0]
-  const collection = moved.filter((o) => o.id !== to || o === pick)
-  const team = [...new Set(p.team.map((id) => (id === from ? to : id)))]
-  return { ...p, collection, team }
+function swapGone(p: Profile): Profile {
+  const here = (id: string) => BAKUGAN.some((b) => b.id === id)
+  const free = LAUNCH.filter((id) => !p.collection.some((o) => o.id === id)).sort(
+    (a, b) => Number(bakuganById(b).element === p.element) - Number(bakuganById(a).element === p.element),
+  )
+  const gone = p.collection.filter((o) => !here(o.id)).sort((a, b) => b.form - a.form || b.xp - a.xp)
+  const to = new Map(gone.map((o) => [o.id, free.shift()]))
+  const skins = (p.cosmetics?.owned ?? []).filter((k) => k.startsWith('skin:') && !SKIN_BY_ID[k.slice(5)])
+  const collection: OwnedBakugan[] = p.collection.flatMap((o) => {
+    const skin = o.skin && SKIN_BY_ID[o.skin] ? o.skin : undefined
+    if (here(o.id)) return [{ ...o, skin }]
+    const id = to.get(o.id)
+    if (!id) return []
+    return [{ ...o, id, skin, form: Math.min(o.form, bakuganById(id).evolutions.length - 1), cardsFrom: undefined }]
+  })
+  if (!collection.length) collection.push(own(starterFor(p.element)))
+  const team = [...new Set(p.team.map((id) => to.get(id) ?? id))].filter((id) => collection.some((o) => o.id === id))
+  return {
+    ...p,
+    collection,
+    team: team.length ? team : [collection[0].id],
+    bp: p.bp + GONE_BP * ([...to.values()].filter((id) => !id).length + skins.length),
+    cosmetics: p.cosmetics && { ...p.cosmetics, owned: p.cosmetics.owned.filter((k) => !skins.includes(k)) },
+  }
 }
 
 export const useActiveProfile = () => useProfiles((s) => s.profiles.find((p) => p.id === s.activeId) ?? null)

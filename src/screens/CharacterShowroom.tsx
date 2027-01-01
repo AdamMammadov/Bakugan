@@ -21,7 +21,7 @@ export function CharacterShowroom() {
   const c = CHARACTERS[index]
   const info = CHARACTER_INFO[c.id]
   const element = ELEMENT_BY_ID[c.element]
-  const partner = BAKUGAN.find((b) => c.bakugan.includes(b.name) || b.name.includes(c.bakugan))
+  const partner = BAKUGAN.find((b) => b.name === c.bakugan)
 
   const step = useCallback((d: number) => {
     playSfx('tick')

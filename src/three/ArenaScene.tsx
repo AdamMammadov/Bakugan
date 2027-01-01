@@ -158,7 +158,7 @@ export function ArenaScene({ fighters, gate, event, shields, defeated, brawlers,
   )
 
   const [el0, el1] = [fighters[0].bakugan.element, fighters[1].bakugan.element]
-  // the big screen names each Bakugan as the HUD does: by the form on the field (Pyroclast Embral, Preyas Angelo)
+  // the big screen names each Bakugan as the HUD does: by the form on the field (Embral, Pyroclast Embral)
   const [name0, name1] = [formOf(fighters[0]).name, formOf(fighters[1]).name]
   const colors = useMemo<[string, string]>(() => [ELEMENT_BY_ID[el0].color, ELEMENT_BY_ID[el1].color], [el0, el1])
   const names = useMemo<[string, string]>(() => [name0, name1], [name0, name1])

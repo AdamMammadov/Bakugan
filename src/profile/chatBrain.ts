@@ -1,7 +1,7 @@
 import { abilitiesOf, abilityLabel, BAKUGAN, type Bakugan } from '../data/bakugan'
 import { ELEMENT_BY_ID, ELEMENTS, type ElementId } from '../data/elements'
 import { currentSeason } from '../season/current'
-import { LAUNCH, OWNER_ONLY } from '../season/release'
+import { isReleased, LAUNCH } from '../season/release'
 import { botById, botNow, BOTS, botTeam } from './bots'
 import { ATTR_WORD, azOrdinal, DAY_WORD, hourPhrase, LINES, type Lang, type LineKey } from './chatLines'
 import { KIRA_LINES, type KiraKey } from './kiraLines'
@@ -98,7 +98,7 @@ const EN_WORDS = W(
 )
 const count = (re: RegExp, t: string) => (t.match(new RegExp(re.source, 'gu')) ?? []).length
 
-/** The language of one message, and whether it was clear (a lone "ok" or "Drago" is not). */
+/** The language of one message, and whether it was clear (a lone "ok" or "Embral" is not). */
 export function detectLang(text: string): { lang: Lang; sure: boolean } {
   const cyr = (text.match(/[Ѐ-ӿ]/g) ?? []).length
   const lat = (text.match(/[a-zA-ZÀ-ɏə]/g) ?? []).length
@@ -241,7 +241,6 @@ const NAMES = (() => {
   const list: { name: string; id: string; form: number }[] = []
   for (const b of BAKUGAN) b.evolutions.forEach((e, form) => list.push({ name: e.name, id: b.id, form }))
   for (const b of BAKUGAN) list.push({ name: b.name, id: b.id, form: 0 })
-  list.push({ name: 'Drago', id: 'dragonoid', form: 0 }, { name: 'Skyres', id: 'skyress', form: 0 })
   const seen = new Set<string>()
   return list
     .filter((x) => !seen.has(fold(x.name)) && !!seen.add(fold(x.name)))
@@ -252,14 +251,14 @@ const NAMES = (() => {
     }))
 })()
 
-/** The Bakugan a message names, in the order named, at most two ("Drago vs Tigrerra"). */
+/** The Bakugan a message names, in the order named, at most two ("Embral vs Scarion"). */
 function bakuganIn(t: string) {
   const found: { b: Bakugan; form: number; at: number }[] = []
   let rest = t
   for (const n of NAMES) {
     const m = n.re.exec(rest)
     if (!m) continue
-    // blank it out, so "Dragonoid" is not found again inside "Delta Dragonoid"
+    // blank it out, so "Embral" is not found again inside "Pyroclast Embral"
     rest = rest.slice(0, m.index) + ' '.repeat(m[0].length) + rest.slice(m.index + m[0].length)
     if (!found.some((f) => f.b.id === n.id)) found.push({ b: BAKUGAN.find((b) => b.id === n.id)!, form: n.form, at: m.index })
   }
@@ -338,7 +337,7 @@ const PERSONAS: Persona[] = ['hype', 'chill', 'pro', 'kind']
 
 const formName = (b: Bakugan, form: number) => b.evolutions[form]?.name ?? b.name
 const strongestOf = (element: ElementId) =>
-  BAKUGAN.filter((b) => b.element === element && !OWNER_ONLY.includes(b.id)).reduce((a, b) => (b.baseG > a.baseG ? b : a))
+  BAKUGAN.filter((b) => b.element === element && isReleased(b.id)).reduce((a, b) => (b.baseG > a.baseG ? b : a))
 
 function botInfo(input: ChatInput): BotInfo {
   const base = botById(input.botId)!
@@ -408,7 +407,6 @@ function bakuganVars(b: Bakugan) {
     bG: b.baseG,
     bBrawl: b.brawlG,
     Battr: ELEMENT_BY_ID[b.element].name,
-    bBrawler: b.brawler,
     bEvos: [...new Set(b.evolutions.map((e) => e.name))].join(' → '),
     bMax: max.name,
     bMaxG: max.gPower,

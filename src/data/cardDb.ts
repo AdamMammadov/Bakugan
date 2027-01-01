@@ -1,52 +1,64 @@
-import { asset } from '../asset'
+import { viewable } from '../season/release'
+import { abilitiesOf, abilityLabel } from './bakugan'
 import type { ElementId } from './elements'
+import { ATTRIBUTE_GATES, CHARACTER_GATES, COMMAND_GATES, gateElementOf, gateLabel } from './gates'
 
-/** One card of the card database (public/data/cards.json, built by tools/data/cards.py). */
+/** One card of the encyclopedia: an ability card of a Bakugan's form, or a Gate Card. */
 export interface DbCard {
   id: string
   name: string
   type: CardType
-  attributes: ElementId[]
-  /** Who can play it: a Bakugan ("Pyrus Neo Dragonoid") or an attribute ("Haos"); null for anyone. */
+  attribute: ElementId
+  /** The Bakugan it belongs to (an ability card, a Character Gate Card), by name. */
+  bakugan: string | null
+  /** The form that plays it ("Pyroclast Embral"), for an ability card. */
   user: string | null
   text: string
-  /** Deck-building cost. */
-  hsp: number
-  /** Copies allowed in one deck. */
-  limit: number
-  catalogue: string
-  /** Not released yet. */
-  pending?: boolean
+  /** What it does, in short ("+100G", "NULLIFY", "Pyrus +150"). */
+  label: string
+  /** G it moves, to sort by. */
+  power: number
 }
 
-export type CardType = 'character' | 'ability' | 'attribute-gate' | 'character-gate' | 'command-gate'
+export type CardType = 'ability' | 'attribute-gate' | 'character-gate' | 'command-gate'
 
-export const CARD_TYPES: { id: CardType; label: string; group: 'Ability' | 'Gate' }[] = [
-  { id: 'character', label: 'Character Ability', group: 'Ability' },
-  { id: 'ability', label: 'Attribute Ability', group: 'Ability' },
-  { id: 'attribute-gate', label: 'Attribute Gate', group: 'Gate' },
-  { id: 'character-gate', label: 'Character Gate', group: 'Gate' },
-  { id: 'command-gate', label: 'Command Gate', group: 'Gate' },
+export const CARD_TYPES: { id: CardType; label: string }[] = [
+  { id: 'ability', label: 'Ability' },
+  { id: 'attribute-gate', label: 'Attribute Gate' },
+  { id: 'character-gate', label: 'Character Gate' },
+  { id: 'command-gate', label: 'Command Gate' },
 ]
 
-const ATTRIBUTE_WORD = /^(Pyrus|Aquos|Subterra|Ventus|Haos|Darkus)\s+/i
-
-/** "Pyrus Neo Dragonoid" → "Neo Dragonoid": the Bakugan without its attribute variant. */
-export const baseBakugan = (user: string) => user.replace(ATTRIBUTE_WORD, '').trim()
-
-/** The Bakugan a card belongs to: character abilities by their user, character gates by their name. */
-export function cardBakugan(card: DbCard): string | null {
-  if (card.type === 'character' && card.user) return baseBakugan(card.user)
-  if (card.type === 'character-gate') return baseBakugan(card.name)
-  return null
-}
-
-let cache: Promise<DbCard[]> | null = null
-
-export function loadCards(): Promise<DbCard[]> {
-  cache ??= fetch(asset('data/cards.json')).then((r) => {
-    if (!r.ok) throw new Error(`Card database failed to load (${r.status})`)
-    return r.json() as Promise<DbCard[]>
-  })
-  return cache
+/** Every card there is now: each Bakugan's own cards in each of its forms, and all the Gate Cards. */
+export function allCards(): DbCard[] {
+  const known = viewable()
+  const abilities = known.flatMap((b) =>
+    b.evolutions.flatMap((e, form) =>
+      abilitiesOf(b, form).map((a): DbCard => ({
+        id: `${b.id}-${form}-${a.id}`,
+        name: a.name,
+        type: 'ability',
+        attribute: b.element,
+        bakugan: b.name,
+        user: e.name,
+        text: a.description,
+        label: abilityLabel(a),
+        power: a.type === 'shield' ? 0 : a.amount,
+      })),
+    ),
+  )
+  const gates = [...ATTRIBUTE_GATES, ...CHARACTER_GATES, ...COMMAND_GATES]
+    .filter((g) => g.kind !== 'character' || known.some((b) => b.id === g.bakugan))
+    .map((g): DbCard => ({
+      id: g.id,
+      name: g.name,
+      type: `${g.kind}-gate`,
+      attribute: gateElementOf(g),
+      bakugan: g.kind === 'character' ? g.name : null,
+      user: null,
+      text: g.text,
+      label: gateLabel(g),
+      power: g.kind === 'character' ? 0 : g.amount,
+    }))
+  return [...abilities, ...gates]
 }

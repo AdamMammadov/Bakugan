@@ -7,11 +7,9 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { BAKUGAN, type Ability, type Entrant } from '../../src/data/bakugan'
-import { ORIGINAL_ABILITIES, ROSTER } from '../../src/data/roster'
+import { ROSTER } from '../../src/data/roster'
 import { field } from './sim'
 
-/** The owner's own giant, never met by players, and its instant win stay as they are. */
-const SKIP = ['dharak']
 /** The G-Power the decks meet at, and what a usual card is worth there: first forms, evolutions. */
 const STAGE = [
   { level: 490, usual: 125, min: 60, max: 210 },
@@ -35,7 +33,7 @@ interface Deck {
   raw: number[]
 }
 
-const source = (id: string) => ORIGINAL_ABILITIES[id] ?? ROSTER.find((b) => b.id === id)!.abilities
+const source = (id: string) => ROSTER.find((b) => b.id === id)!.abilities
 const sourceForm = (id: string, form: number) => ROSTER.find((b) => b.id === id)?.evolutions[form]?.abilities
 
 /** At most one nullify card among the first three and two among the first five: with more, there is nothing to fight with. */
@@ -70,7 +68,6 @@ function deck(id: string, form: number, stage: 0 | 1, key: string, from: Ability
 
 const decks: Deck[] = []
 for (const b of BAKUGAN) {
-  if (SKIP.includes(b.id)) continue
   decks.push(deck(b.id, 0, 0, b.id, source(b.id)))
   b.evolutions.forEach((e, form) => {
     const own = sourceForm(b.id, form)
@@ -110,7 +107,7 @@ function tune(stage: 0 | 1) {
   const sum = all.map((d) => d.raw.map(() => 0))
   for (let round = 0; round < ROUNDS; round++) {
     const late = round / ROUNDS
-    const n = Math.round((stage ? 6 : 2) * (1 + late))
+    const n = Math.round(8 * (1 + late))
     const step = 0.42 * (1 - late) ** 1.5 + 0.045
     const rate = STEPS.map((c, k) => field(all.map((d) => entrantOf(d, c)), n, 100 + 400 * k + round).rate)
     all.forEach((d, k) => {
@@ -134,7 +131,7 @@ function tune(stage: 0 | 1) {
   STEPS.forEach((count, step) => {
     const best = all.map((d) => ({ off: 1, raw: d.raw }))
     for (let pass = 0; pass <= POLISH; pass++) {
-      const rate = field(all.map((d) => entrantOf(d, count)), stage ? 24 : 10, 5000 + 40 * step + pass).rate
+      const rate = field(all.map((d) => entrantOf(d, count)), 60, 5000 + 40 * step + pass).rate
       all.forEach((d, k) => {
         const off = rate[k] - 0.5
         if (Math.abs(off) < best[k].off) best[k] = { off: Math.abs(off), raw: d.raw }

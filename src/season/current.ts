@@ -1,22 +1,21 @@
 import { BAKUGAN } from '../data/bakugan'
 import { seasonAt, type SeasonRole } from './season'
 
-/** Start date of Season 1; later seasons follow every 35 days. */
-export const SEASON_ONE_START = '2026-10-05'
+/**
+ * Start date of Season 1; later seasons follow every 35 days. Set a new date to start the game's seasons over: every
+ * player begins Season 1 again (nothing is taken from their rating) and the CPU brawlers stand where they started.
+ */
+export const SEASON_ONE_START = '2027-01-01'
 
 /**
  * The Bakugan each season brings and how they are obtained: 4 from the pass (slot order =
  * pass levels 10, 20, 30, 40) and 8 earned in play. Everything else is in the shop.
- * Season 1 is twelve of the game's own, two of each attribute; the ones it had before came to Season 2.
+ * Season 1 is twelve of them, two of each attribute. A later season's are added here when they are made.
  */
 const SEASONS: Record<number, { pass: string[]; challenge: string[] }> = {
   1: {
     pass: ['fenrakar', 'velmeris', 'albasteth', 'pangrell'],
     challenge: ['fanarix', 'vitrok', 'nilugor', 'sahrakesh', 'zelmantis', 'chamerune', 'borealdur', 'arakhron'],
-  },
-  2: {
-    pass: ['helios', 'vladitor', 'ingram', 'elico'],
-    challenge: ['fourtress', 'elfin', 'wilda', 'premo-vulcan', 'altair', 'nemus', 'brontes', 'leonidas'],
   },
 }
 

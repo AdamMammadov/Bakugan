@@ -1,5 +1,5 @@
 import { botById, botNow, isBot } from './bots'
-import { roll } from './botProgress'
+import { roll, START_DAY } from './botProgress'
 import { rankScore, tierOf } from './useProfiles'
 import type { Clan } from './useClans'
 
@@ -55,7 +55,7 @@ function legacyXp(clan: Clan, now: number) {
   if (!clan.cpu) return 0
   let seed = 3
   for (const ch of clan.id) seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) | 0
-  const days = Math.max(0, (Math.min(now, Date.UTC(2026, 9, 17)) - clan.createdAt) / DAY)
+  const days = Math.max(0, (Math.min(now, START_DAY * DAY) - clan.createdAt) / DAY)
   return Math.round(days * 40 * (0.75 + 0.5 * roll(seed, 5)))
 }
 

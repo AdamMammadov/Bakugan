@@ -79,6 +79,7 @@ export interface Character {
   id: string
   name: string
   element: ElementId
+  /** Their partner (its name). */
   bakugan: string
   parts: AvatarParts
   /** Portrait rendered from the character's game model, when we have one. */
@@ -104,7 +105,7 @@ export const CHARACTERS: Character[] = [
     id: 'dan',
     name: 'Dan Kuso',
     element: 'pyrus',
-    bakugan: 'Drago',
+    bakugan: 'Embral',
     image: 'characters/dan.webp',
     model: 'models/brawlers/dan.glb',
     voice: { female: false, pitch: 1.05, rate: 1.12 },
@@ -122,7 +123,7 @@ export const CHARACTERS: Character[] = [
     id: 'runo',
     name: 'Runo Misaki',
     element: 'haos',
-    bakugan: 'Tigrerra',
+    bakugan: 'Scarion',
     image: 'characters/runo.webp',
     model: 'models/brawlers/runo.glb',
     voice: { female: true, pitch: 1.3 },
@@ -140,7 +141,7 @@ export const CHARACTERS: Character[] = [
     id: 'marucho',
     name: 'Marucho Marukura',
     element: 'aquos',
-    bakugan: 'Preyas',
+    bakugan: 'Tidevane',
     image: 'characters/marucho.webp',
     model: 'models/brawlers/marucho.glb',
     voice: { female: false, pitch: 1.45, rate: 1.1 },
@@ -158,7 +159,7 @@ export const CHARACTERS: Character[] = [
     id: 'shun',
     name: 'Shun Kazami',
     element: 'ventus',
-    bakugan: 'Skyress',
+    bakugan: 'Aeryx',
     image: 'characters/shun.webp',
     model: 'models/brawlers/shun.glb',
     voice: { female: false, pitch: 0.9, rate: 1.0 },
@@ -176,7 +177,7 @@ export const CHARACTERS: Character[] = [
     id: 'julie',
     name: 'Julie Makimoto',
     element: 'subterra',
-    bakugan: 'Gorem',
+    bakugan: 'Cragmaul',
     image: 'characters/julie.webp',
     model: 'models/brawlers/julie.glb',
     voice: { female: true, pitch: 1.5, rate: 1.15 },
@@ -194,7 +195,7 @@ export const CHARACTERS: Character[] = [
     id: 'alice',
     name: 'Alice Gehabich',
     element: 'darkus',
-    bakugan: 'Hydranoid',
+    bakugan: 'Vesperoth',
     image: 'characters/alice.webp',
     model: 'models/brawlers/alice.glb',
     voice: { female: true, pitch: 1.2, rate: 0.98 },
@@ -212,7 +213,7 @@ export const CHARACTERS: Character[] = [
     id: 'klaus',
     name: 'Klaus von Hertzon',
     element: 'aquos',
-    bakugan: 'Sirenoid',
+    bakugan: 'Thalgrim',
     image: 'characters/klaus.webp',
     model: 'models/brawlers/klaus.glb',
     voice: { female: false, pitch: 0.85, rate: 0.98 },
@@ -230,7 +231,7 @@ export const CHARACTERS: Character[] = [
     id: 'shuji',
     name: 'Shuji',
     element: 'darkus',
-    bakugan: 'Fear Ripper',
+    bakugan: 'Arakhron',
     image: 'characters/shuji.webp',
     model: 'models/brawlers/shuji.glb',
     voice: { female: false, pitch: 0.75, rate: 1.08 },
@@ -248,7 +249,7 @@ export const CHARACTERS: Character[] = [
     id: 'masquerade',
     name: 'Masquerade',
     element: 'darkus',
-    bakugan: 'Hydranoid',
+    bakugan: 'Noxaris',
     image: 'characters/masquerade.webp',
     model: 'models/brawlers/masquerade.glb',
     voice: { female: false, pitch: 0.6, rate: 0.95 },
@@ -311,14 +312,12 @@ const BOT_FOR: Record<ElementId, string> = {
 export const botCharacter = (element: ElementId) => CHARACTER_BY_ID[BOT_FOR[element]]
 
 /**
- * The CPU brawler who brings this Bakugan: its own brawler when they are in the cast (Sirenoid →
- * Klaus, Fear Ripper → Shuji), otherwise a random brawler of the attribute, so Alice, Shuji and the
+ * The CPU brawler who brings this Bakugan: the one whose partner it is (Thalgrim → Klaus, Arakhron →
+ * Shuji), otherwise a random brawler of the attribute, so Alice, Shuji and the
  * rest all show up. `avoid` is the player's own character, so nobody brawls against themselves.
  */
-export function opponentCharacter(bakugan: { id: string; element: ElementId; brawler: string }, avoid?: string): Character {
-  const own = CHARACTERS.find(
-    (c) => c.name === bakugan.brawler || bakugan.brawler.startsWith(c.name) || c.name.startsWith(bakugan.brawler),
-  )
+export function opponentCharacter(bakugan: { name: string; element: ElementId }, avoid?: string): Character {
+  const own = CHARACTERS.find((c) => c.bakugan === bakugan.name)
   if (own && own.id !== avoid) return own
   const pool = CHARACTERS.filter((c) => c.element === bakugan.element && c.id !== avoid)
   const list = pool.length ? pool : CHARACTERS.filter((c) => c.id !== avoid)

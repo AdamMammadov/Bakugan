@@ -1,9 +1,8 @@
 import { BAKUGAN, type Entrant } from './bakugan'
-import { ROSTER } from './roster'
 import type { ElementId } from './elements'
 
 /**
- * Gate Cards, after the Battle Brawlers anime and the season-1 card game (the card database and the Bakugan Wiki). A Gate Card is set face-down and does nothing until its
+ * Gate Cards. A Gate Card is set face-down and does nothing until its
  * owner opens it ("Gate Card, open!"). It always works in the favour of the brawler it is open for: its owner, or the
  * opponent who closed it and opened it for themselves (engine gateDelta):
  * - Attribute Gate Cards give that brawler's Bakugan extra G's: in full if it has the card's attribute, half otherwise;
@@ -55,24 +54,16 @@ export const ATTRIBUTE_GATES: GateCard[] = ELEMENTS.flatMap((element) =>
   })),
 )
 
-export const CHARACTER_GATES: GateCard[] = [
-  ['dragonoid', 'Dragonoid'],
-  ['preyas', 'Preyas'],
-  ['gorem', 'Gorem'],
-  ['skyress', 'Skyress'],
-  ['tigrerra', 'Tigrerra'],
-  ['hydranoid', 'Hydranoid'],
-  // launch roster Bakugan that have their own Character Gate Card
-  ...ROSTER.filter((b) => b.characterGate).map((b) => [b.id, b.name]),
-].map(([bakugan, name]) => ({
-  id: `char-${bakugan}`,
+/** Every Bakugan has a Character Gate Card of its own, so none has an edge in its deck. */
+export const CHARACTER_GATES: GateCard[] = BAKUGAN.map(({ id, name }) => ({
+  id: `char-${id}`,
   kind: 'character' as const,
   name,
-  bakugan,
+  bakugan: id,
   text: `If your Bakugan is ${name}, its G-Power rises by half (×1.5); any other Bakugan's, by a quarter.`,
 }))
 
-/** Season-1 Command Gate Cards, their numbers set to this game's G scale. */
+/** Command Gate Cards, their numbers set to this game's G scale. */
 export const COMMAND_GATES: GateCard[] = [
   {
     id: 'level-down',
@@ -160,7 +151,7 @@ export function gateElementOf(gate: GateCard): ElementId {
   return gate.element
 }
 
-/** Short label for a gate card, e.g. "Pyrus +150", "Dragonoid ×2" or "Level Down". */
+/** Short label for a gate card, e.g. "Pyrus +150", "Embral ×1.5" or "Level Down". */
 export function gateLabel(gate: GateCard) {
   if (gate.kind === 'attribute') return `${cap(gate.element)} +${gate.amount}`
   if (gate.kind === 'character') return `${gate.name} ×1.5`
@@ -173,7 +164,7 @@ export const gateKindLabel = (gate: GateCard) =>
 /**
  * A side's Gate Card deck: every card its team's Bakugan can set, so a brawler always sets a Gate Card that is their
  * own Bakugan's (gateFits): for each Bakugan its attribute's Attribute Gate Card, the Command Gate Card drawn in its
- * attribute and its own Character Gate Card when it has one. A full Darkus team brings the Darkus cards, a team of three
+ * attribute and its own Character Gate Card. A full Darkus team brings the Darkus cards, a team of three
  * attributes the cards of all three.
  */
 export function gateDeck(team: Entrant[]): GateCard[] {

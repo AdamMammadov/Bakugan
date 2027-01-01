@@ -6,7 +6,7 @@ import { dayKey, weekKey, type Reward } from '../season/season'
  * sees the same board on the same day.
  *
  * - Bakugan Cup: a new 8-brawler knockout cup every CUP_DAYS days, one free entry a day.
- * - Boss battles: villains of the anime with a boosted team; 4 of the 7 are in each week, the rest return later.
+ * - Boss battles: villains with a boosted team; 4 of the 7 are in each week, the rest return later.
  * - Rule events: a daily one (rules change every day) and a weekly attribute reactor (a new attribute each week).
  */
 
@@ -138,7 +138,7 @@ export interface Boss {
   title: string
 }
 
-/** Villains of the anime, with their own Bakugan. */
+/** The villains, with their own Bakugan. */
 export const BOSSES: Boss[] = [
   {
     id: 'masquerade',
@@ -146,11 +146,11 @@ export const BOSSES: Boss[] = [
     element: 'darkus',
     look: 'masquerade',
     team: [
-      { id: 'hydranoid', form: 2 },
-      { id: 'laserman', form: 0 },
+      { id: 'noxaris', form: 1 },
+      { id: 'arakhron', form: 0 },
     ],
     quote: 'Your Bakugan will be sent to the Doom Dimension!',
-    bio: 'The masked brawler who sent Bakugan to the Doom Dimension, with Alpha Hydranoid at his side.',
+    bio: 'The masked brawler who sent Bakugan to the Doom Dimension, with Nightfall Noxaris at his side.',
     title: 'Unmasker',
   },
   {
@@ -158,9 +158,9 @@ export const BOSSES: Boss[] = [
     name: 'Shadow Prove',
     element: 'darkus',
     look: 'klaus',
-    team: [{ id: 'hades', form: 0 }],
+    team: [{ id: 'fenrakar', form: 1 }],
     quote: 'Hya-ha-ha! Let me hear you scream!',
-    bio: 'The wildest of the Vexos. His three-headed Hades never stops coming.',
+    bio: 'The wildest of the Vexos. His Eclipse Fenrakar never stops coming.',
     title: 'Shadow Hunter',
   },
   {
@@ -168,9 +168,9 @@ export const BOSSES: Boss[] = [
     name: 'Mylene Farrow',
     element: 'aquos',
     look: 'runo',
-    team: [{ id: 'elico', form: 1 }],
+    team: [{ id: 'velmeris', form: 1 }],
     quote: 'Brawling is not a game. It is a duty.',
-    bio: 'The ice-cold Vexos strategist. Blast Elico drowns every attack in its tide.',
+    bio: 'The ice-cold Vexos strategist. Masquerade Velmeris drowns every attack in its tide.',
     title: 'Tidebreaker',
   },
   {
@@ -178,9 +178,9 @@ export const BOSSES: Boss[] = [
     name: 'Lync Volan',
     element: 'ventus',
     look: 'marucho',
-    team: [{ id: 'altair', form: 0 }],
+    team: [{ id: 'zelmantis', form: 1 }],
     quote: "Oh, you thought this would be easy? That's so cute.",
-    bio: "The Vexos' sly youngest brawler, riding the wind with Altair.",
+    bio: "The Vexos' sly youngest brawler, riding the wind with Typhoon Zelmantis.",
     title: 'Windcatcher',
   },
   {
@@ -188,9 +188,9 @@ export const BOSSES: Boss[] = [
     name: 'Volt Luster',
     element: 'haos',
     look: 'shuji',
-    team: [{ id: 'brontes', form: 1 }],
+    team: [{ id: 'kaolith', form: 1 }],
     quote: 'A true warrior meets his rival head-on.',
-    bio: 'The Vexos powerhouse. Alto Brontes bends light into crushing blows.',
+    bio: 'The Vexos powerhouse. Seraph Kaolith bends light into crushing blows.',
     title: 'Lightning Rod',
   },
   {
@@ -198,9 +198,9 @@ export const BOSSES: Boss[] = [
     name: 'Gus Grav',
     element: 'subterra',
     look: 'shun',
-    team: [{ id: 'premo-vulcan', form: 1 }],
+    team: [{ id: 'gurzhan', form: 1 }],
     quote: 'For Master Spectra, I will not lose.',
-    bio: "Spectra's loyal right hand. Rex Vulcan stands like a mountain.",
+    bio: "Spectra's loyal right hand. Warlord Gurzhan stands like a mountain.",
     title: 'Mountain Mover',
   },
   {
@@ -209,11 +209,11 @@ export const BOSSES: Boss[] = [
     element: 'pyrus',
     look: 'masquerade',
     team: [
-      { id: 'helios', form: 2 },
-      { id: 'premo-vulcan', form: 1 },
+      { id: 'vitrok', form: 1 },
+      { id: 'gurzhan', form: 1 },
     ],
-    quote: 'Power is everything. Helios, show them!',
-    bio: 'The masked leader of the Vexos, chasing ultimate power with Helios MK2 — and Gus at his side.',
+    quote: 'Power is everything. Vitrok, show them!',
+    bio: 'The masked leader of the Vexos, chasing ultimate power with Molten Vitrok — and Gus at his side.',
     title: 'Phantom Slayer',
   },
 ]

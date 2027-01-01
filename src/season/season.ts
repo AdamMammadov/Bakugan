@@ -135,35 +135,6 @@ export const SKINS: Skin[] = [
   // the Glory store (ranked seasons): earned only
   { id: 'victor', name: 'Victor', color: '#e8e2d0', glow: '#ffd76a', rarity: 'epic', from: EARNED },
   { id: 'eclipse', name: 'Eclipse', color: '#0d0a14', glow: '#ff8a3d', rarity: 'legendary', from: EARNED },
-  // model skins
-  {
-    id: 'titanium-trox',
-    name: 'Titanium Trox',
-    color: '#8a9099',
-    glow: '#dce6f0',
-    rarity: 'legendary',
-    from: SHOP,
-    models: { trox: 'models/trox/titanium.glb' },
-  },
-  {
-    id: 'titanium-dragonoid',
-    name: 'Titanium Dragonoid',
-    color: '#8a9099',
-    glow: '#ff5a4a',
-    rarity: 'legendary',
-    from: SHOP,
-    models: { dragonoid: 'models/dragonoid/titanium.glb' },
-  },
-  // the Season 2 pass's top skin; in the shop once that season is over
-  {
-    id: 'golden-dragonoid',
-    name: 'Golden Dragonoid',
-    color: '#f0a020',
-    glow: '#fff1a8',
-    rarity: 'legendary',
-    from: { pass: 2 },
-    models: { dragonoid: 'models/dragonoid/golden.glb' },
-  },
 ]
 export const SKIN_BY_ID = Object.fromEntries(SKINS.map((s) => [s.id, s])) as Record<string, Skin>
 
@@ -268,8 +239,8 @@ export type Reward =
 const PREMIUM = new Set([4, 5, 8, 9, 10, 14, 15, 18, 19, 20, 24, 25, 28, 29, 30, 34, 35, 38, 39, 40, 44, 45, 48])
 export const isPremiumLevel = (level: number) => PREMIUM.has(level)
 
-/** Each season's showpiece pass skin (level 45). */
-const SEASON_SKIN: Record<number, string> = { 2: 'golden-dragonoid' }
+/** A season's showpiece pass skin (level 45), for a season that has one. */
+const SEASON_SKIN: Record<number, string> = {}
 
 export function passRewards(season: number): Reward[] {
   const t = (name: string): Reward => ({ kind: 'title', name: `Season ${season} ${name}` })

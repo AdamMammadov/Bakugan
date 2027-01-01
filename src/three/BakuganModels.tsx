@@ -6,7 +6,6 @@ import { formModels, type Bakugan, type Entrant } from '../data/bakugan'
 import { ELEMENT_BY_ID } from '../data/elements'
 import { asset } from '../asset'
 import { BakuganBall } from './BakuganBall'
-import { PROCEDURAL_BALLS } from './balls/procedural'
 import { NormalizedModel } from './NormalizedModel'
 import { SKIN_BY_ID } from '../season/season'
 import { PlaceholderMonster } from './PlaceholderMonster'
@@ -114,10 +113,7 @@ export function BallModel({
   const ballUrl = bakugan.evolutions[form]?.models?.ball ?? bakugan.models?.ball
   const skin = skinId ? SKIN_BY_ID[skinId] : undefined
   const element = skin ? { ...ELEMENT_BY_ID[bakugan.element], color: skin.color } : ELEMENT_BY_ID[bakugan.element]
-  // a skinned ball uses the plain ball so the skin colour shows
-  const Custom = skin ? undefined : PROCEDURAL_BALLS[bakugan.id]
-  const placeholder = Custom ? <Custom openRef={openRef} /> : <BakuganBall color={element.color} openRef={openRef} />
-  if (!ballUrl) return placeholder
+  if (!ballUrl) return <BakuganBall color={element.color} openRef={openRef} />
   return (
     <Suspense fallback={null}>
       <group position={[0, -BALL_SIZE / 2, 0]}>

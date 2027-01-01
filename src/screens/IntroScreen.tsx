@@ -28,7 +28,7 @@ export function IntroScreen() {
   useParallax(root)
   const [leaving, setLeaving] = useState(false)
   const [stageIn, setStageIn] = useState(false)
-  // the hero: the returning player's lead, else Dragonoid
+  // the hero: the returning player's lead, else the Pyrus starter
   const hero = useMemo(() => {
     const { profiles, activeId } = useProfiles.getState()
     const profile = profiles.find((p) => p.id === activeId) ?? null

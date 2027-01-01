@@ -66,7 +66,7 @@ const BANNERS: [string, ElementId | null][] = [
   ['RUNO', 'haos'],
   ['MARUCHO', 'aquos'],
   ['SHUN', 'ventus'],
-  ['JULIE ♥ GOREM', 'subterra'],
+  ['JULIE ♥ CRAGMAUL', 'subterra'],
   ['ALICE', 'darkus'],
   ['KLAUS', 'aquos'],
   ['JOE', 'haos'],

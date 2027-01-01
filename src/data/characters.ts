@@ -11,7 +11,7 @@ export const CHARACTER_INFO: Record<string, CharacterInfo> = {
   dan: {
     role: 'Leader of the Battle Brawlers',
     story:
-      'A hot-headed boy who started the Battle Brawlers with his friends after Bakugan cards rained from the sky. His partner Drago chose him, and together they set out to protect Vestroia — and Earth — from the forces of Naga.',
+      'A hot-headed boy who started the Battle Brawlers with his friends after Bakugan cards rained from the sky. His partner Embral chose him, and the two have not turned down a brawl since.',
     strengths: ['Never gives up, even in a losing brawl', 'Bold, all-out power plays with Pyrus cards', 'Inspires the whole team'],
     weaknesses: ['Rushes in without a plan', 'Impatient and easy to provoke', 'Weak at long-term strategy'],
     style: 'Aggressive: power-ups and big finishing attacks.',
@@ -19,23 +19,23 @@ export const CHARACTER_INFO: Record<string, CharacterInfo> = {
   runo: {
     role: 'Haos brawler · the team’s fighter',
     story:
-      'She helps run her parents’ restaurant and brawls with fierce determination. With Tigrerra she proves time and again that a Haos brawler can hit as hard as anyone.',
+      'She helps run her parents’ restaurant and brawls with fierce determination. With Scarion she proves time and again that a Haos brawler can hit as hard as anyone.',
     strengths: ['Fierce and competitive', 'Strong boosts and protective abilities', 'Keeps the team honest'],
     weaknesses: ['Quick temper', 'Lets feelings cloud her judgement'],
-    style: 'Balanced: protects Tigrerra, then strikes back hard.',
+    style: 'Balanced: protects Scarion, then strikes back hard.',
   },
   marucho: {
     role: 'The team’s strategist',
     story:
-      'The youngest Battle Brawler and heir to a wealthy family. Marucho studies every brawl like a puzzle and backs his friends with resources and analysis, while Preyas keeps him on his toes.',
+      'The youngest Battle Brawler and heir to a wealthy family. Marucho studies every brawl like a puzzle and backs his friends with resources and analysis, while Tidevane keeps him on his toes.',
     strengths: ['Brilliant tactician who reads opponents', 'Calm under pressure', 'Clever Aquos tricks'],
-    weaknesses: ['Doubts himself', 'Struggles when a plan falls apart', 'Preyas can be unpredictable'],
+    weaknesses: ['Doubts himself', 'Struggles when a plan falls apart', 'Tidevane can be unpredictable'],
     style: 'Tactical: weakens and outthinks the opponent.',
   },
   shun: {
     role: 'Former number-one ranked brawler',
     story:
-      'Trained in ninja arts by his grandfather, Shun once topped the Bakugan rankings. He is quiet and prefers to brawl alone, but Skyress and his friends teach him the value of the team.',
+      'Trained in ninja arts by his grandfather, Shun once topped the Bakugan rankings. He is quiet and prefers to brawl alone, but Aeryx and his friends teach him the value of the team.',
     strengths: ['Lightning-fast reactions', 'Cool-headed and precise', 'Masters Ventus speed and evasion'],
     weaknesses: ['Lone wolf who keeps people at a distance', 'Too proud to ask for help'],
     style: 'Speed: strikes first and never stays in one place.',
@@ -43,8 +43,8 @@ export const CHARACTER_INFO: Record<string, CharacterInfo> = {
   julie: {
     role: 'Subterra brawler · the team’s cheerleader',
     story:
-      'Upbeat and full of energy, Julie brawls with Gorem, the sturdiest Bakugan of the group. Her positivity lifts the team when things look darkest.',
-    strengths: ['Unshakeable positivity', 'Gorem’s heavy defence and power', 'Never takes a defeat to heart'],
+      'Upbeat and full of energy, Julie brawls with Cragmaul, the sturdiest Bakugan of the group. Her positivity lifts the team when things look darkest.',
+    strengths: ['Unshakeable positivity', 'Cragmaul’s heavy defence and power', 'Never takes a defeat to heart'],
     weaknesses: ['Easily distracted', 'Can be overconfident'],
     style: 'Defensive: soaks up attacks, then crushes with raw power.',
   },
@@ -59,8 +59,8 @@ export const CHARACTER_INFO: Record<string, CharacterInfo> = {
   klaus: {
     role: 'Aquos brawler · ranked among the world’s best',
     story:
-      'A refined, wealthy German brawler who was once second in the world rankings, until Dan beat him. He treasures his partner Sirenoid like family. Brainwashed by Masquerade, he turned on the Battle Brawlers, then broke free after losing and helps them whenever he is needed.',
-    strengths: ['Elegant, precise strategy', 'Deep bond with Sirenoid', 'Experience from the top of the rankings'],
+      'A refined, wealthy German brawler who was once second in the world rankings, until Dan beat him. He treasures his partner Thalgrim like family. Brainwashed by Masquerade, he turned on the Battle Brawlers, then broke free after losing and helps them whenever he is needed.',
+    strengths: ['Elegant, precise strategy', 'Deep bond with Thalgrim', 'Experience from the top of the rankings'],
     weaknesses: ['Proud and a little vain', 'Was easily turned by Masquerade'],
     style: 'Graceful: Aquos tricks that wear the opponent down.',
   },
@@ -75,8 +75,8 @@ export const CHARACTER_INFO: Record<string, CharacterInfo> = {
   masquerade: {
     role: 'The masked Darkus brawler',
     story:
-      'A mysterious brawler in a mask who sends defeated Bakugan to the Doom Dimension. Masquerade brawls with Hydranoid and the dreaded Doom Card, and his true identity is the series’ great mystery.',
-    strengths: ['Ruthless, flawless strategy', 'Devastating Darkus ability chains', 'Hydranoid’s raw power'],
+      'A mysterious brawler in a mask who sends defeated Bakugan to the Doom Dimension. Masquerade brawls with Noxaris and the dreaded Doom Card, and his true identity is the series’ great mystery.',
+    strengths: ['Ruthless, flawless strategy', 'Devastating Darkus ability chains', 'Noxaris’s raw power'],
     weaknesses: ['Arrogance', 'Underestimates the bond between brawler and Bakugan'],
     style: 'Relentless: drains the opponent and finishes with overwhelming force.',
   },
