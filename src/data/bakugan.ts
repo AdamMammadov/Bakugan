@@ -711,6 +711,42 @@ if (zenith)
     length: 2.3,
   }
 
+// The evolutions of the twelve of Season 1, drawn in code (tools/monsters/<name>.py), one skin on a skeleton, inked; each ball closed and
+// open drawn in code too (tools/balls/<name>.py). The number is the size in the arena.
+const SEASON_1_EVOLVED: Record<string, number> = {
+  // the fox grown to its nine tails in a fireman's coat of indigo cloth, a great standing lantern in hand. Its ball: nine tails closed
+  // over the coat, a lantern between each two
+  'Vigil Fanarix': 1.95,
+  // the scorpion with a furnace for a body and two stings, its mane pulled out of hot glass, the blowpipe in its claws. Its ball: the
+  // furnace shut, flames in its panes
+  'Molten Vitrok': 1.6,
+  // the toad with the great drum on its belt and a hoop of thunder drums behind it. Its ball: the drums drawn in round it, the gong in front
+  'Stormdrum Nilugor': 1.95,
+  // the jellyfish in a cage crinoline of silver, a laughing and a weeping mask in its hands. Its ball: the cage shut, the three faces in it
+  'Masquerade Velmeris': 2.2,
+  // the pangolin with a walled city on its back, the gate for a shield. Its ball: the town inside its walls, all eight towers up
+  'Citadel Pangrell': 1.95,
+  // the serpent riding its flying carpet, seven leaves of tile open behind the hood. Its ball: the carpet drawn up round it
+  'Mirage Sahrakesh': 2,
+  // the mantis with four blades and both paper fans open to the full round, the sea painted on them. Its ball: the fans shut round it
+  'Typhoon Zelmantis': 2.15,
+  // the chameleon with three temple gates on its back and the sunstone in its tail. Its ball: the calendar stone of the temple
+  'Solstice Chamerune': 1.85,
+  // the cat with the sun for a mane, four wings and a globe of lapis under its paw. Its ball: the globe, the noon line standing round it
+  'Meridian Albasteth': 2,
+  // the bear with the lantern room of the lighthouse on its head, in a cloak of sails. Its ball: the lantern room itself
+  'Beacon Borealdur': 2.2,
+  // the spider with the tall clock on its back and the clock's two hands to fight with. Its ball: the clock turned to a ball of walnut
+  'Midnight Arakhron': 2,
+  // the wolf loose at last, the black sun in the curve of its tail. Its ball: the black sun, the corona streaming back from it
+  'Eclipse Fenrakar': 2,
+}
+for (const b of ROSTER)
+  for (const e of b.evolutions) {
+    const scale = SEASON_1_EVOLVED[e.name]
+    if (scale) e.models = { ...ROSTER_MODELS[b.id], ball: `models/${b.id}/evo-ball.glb`, monster: `models/${b.id}/evo.glb`, scale }
+  }
+
 BAKUGAN.push(...ROSTER)
 
 /**

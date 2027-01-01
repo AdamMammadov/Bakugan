@@ -13,6 +13,7 @@ B = load(os.path.join(HERE, 'yelvorn.py'), 'wrapkit')
 O = load(os.path.join(HERE, 'fenrakar.py'), 'wolfball'); C = O.C
 M = load(os.path.join(HERE, '..', 'monsters', 'eclipse.py'), 'eclipse')
 import beast
+C.EYE = M.P0.EYE                                                      # the sun in its eyes
 carry, piece, thin, at, ab, off, clip, Wrap, BOX = (getattr(B, k) for k in ('carry', 'piece', 'thin', 'at', 'ab', 'off', 'clip', 'Wrap', 'BOX'))
 NIGHT, DUSK, MIST, SILV, INK, IRON, RUST, FUR, METAL, FIRE, EMB = (getattr(M, k) for k in ('NIGHT', 'DUSK', 'MIST', 'SILV', 'INK', 'IRON', 'RUST', 'FUR', 'METAL', 'FIRE', 'EMB'))
 A = {}
@@ -45,19 +46,19 @@ def fire(p):
     return [Shape(e, flame, lambda k: .35 * step(.16, .04, av[k]) * (t[k] > .1), (0, .5)), Shape(np.minimum(rim, bead), lambda k: (np.tile([255, 248, 224.], (len(k), 1)), np.full(len(k), 1.2)), None, (0, .4))]
 # ---- closed: coat, collar, the end of the chain
 def coat(p):
-    s = O.night(.874)(p)[0]; u, w, a = polar(p); s.d = np.maximum(s.d, (w - COLL) * .9); return [s]
+    s = O.night(.899)(p)[0]; u, w, a = polar(p); s.d = np.maximum(s.d, (w - COLL) * .9); return [s]
 GAP = 2.50
 def collar(p):
     r = np.linalg.norm(p, axis=1); u, w, a = polar(p); s = (w - COLL - .03) * .92; d = np.maximum(np.abs(r - .915) - .034, np.abs(s) - .078) - .010; d = np.minimum(d, np.hypot(r - .938, np.abs(s) - .078) - .022); k_ = np.round(a / (np.pi / 6)) * np.pi / 6; d = np.minimum(d, np.sqrt((np.sin(a - k_) * np.sin(w) * .95)**2 + s**2 + (r - .958)**2) - .034); da = (a - GAP + np.pi) % (2 * np.pi) - np.pi; gap = (.17 - np.abs(da + .05 * np.sin(s * 60))) * .58; d = np.maximum(d, gap); ck = np.abs(np.sin((a - 5.35) / 2) * 2 * .58 + .028 * np.sin(s * 52)) - .010; d = np.maximum(d, -ck); lk = np.minimum(links(p, CHN, .118, .038, .037, .0170), np.hypot(np.hypot((u - unit(CHN[0])) @ _e1, r - .945) - .050, (u - unit(CHN[0])) @ _e2) - .017); G = np.minimum(np.abs(gap), np.abs(ck)); rust = step(.10, .62, bumps(p, 5) + .45 * speck(p, 13))
     def iron(k): c = lerp(beaten(p[k], IRON * 1.1, .040, .4), RUST * (.9 + .3 * speck(p[k], 26))[:, None], .6 * rust[k]); hot = np.exp(-(G[k] / .045)**2); return lerp(c, FIRE, .85 * hot), .9 * hot
     return [Shape(d, iron, lambda k: dents(p[k], .035) * .4, METAL), Shape(lk, lambda k: lerp(beaten(p[k], IRON * 1.1, .02, .4), RUST, .55 * step(.05, .6, bumps(p[k], 5))), None, METAL)]
 CHN = curve([spot(COLL + .14, np.pi, .925), spot(COLL + .28, np.pi + .05, .935), spot(COLL + .42, np.pi - .10, .930), spot(COLL + .54, np.pi - .34, .935)], 10); _e1 = unit(np.cross(unit(CHN[0]), FX)); _e2 = FX
-FACE = Wrap(O.FACE.a, O.FACE.A, at(0, .09), (0, 1, 0), .892, 1.28, .52, O.FACE.rise)
+FACE = Wrap(O.FACE.a, O.FACE.A, at(0, .03), (0, 1, 0), .908, 1.36, .46, O.FACE.rise)
 def ruffled(seed):
     def out(q, w): e = q - (q @ FC)[:, None] * FC; return unit(unit(e) + .16 * w)
-    return O.locks('ruff', O.ball, lambda q: (np.arccos(np.clip(unit(q) @ FC, -1, 1)) > .43) & (np.arccos(np.clip(unit(q) @ FC, -1, 1)) < .575), out, .15, (.026, .040), .060, seed, 9000, 'all', O.DARK_, .960)
+    return O.locks('ruff', lambda p: np.linalg.norm(p, axis=1) - .893, lambda q: (np.arccos(np.clip(unit(q) @ FC, -1, 1)) > .43) & (np.arccos(np.clip(unit(q) @ FC, -1, 1)) < .575) & (np.abs(polar(q)[2]) > .78), out, .17, (.028, .042), .056, seed, 9000, 'all', O.DARK_, .970)
 def closed_parts():
-    n = 'all'; return thin([piece('stone', clip(stone(.886), .970), *BOX, .0092, 22000, n, soft=.004, detail=1.25, wear=(0, .10)), piece('fire', clip(fire, .985), *BOX, .0080, 34000, n, soft=.003, detail=.95, wear=(0, .05)), piece('coat', clip(coat, .975), (-.7, -.6, .4), (.7, .75, 1.), .0092, 5000, n, detail=1.1, wear=(0, .05)), ruffled(5), piece('collar', clip(collar, .990), (-1., -1.02, .0), (1., 1., 1.02), .0074, 15000, n, soft=.004, detail=1.1, wear=(.2, .25)), carry(mon('head'), FACE, n, faces=17000, clip=.993, cut=O.facecut, detail=1.4)], 98000)
+    n = 'all'; return thin([piece('stone', clip(stone(.886), .970), *BOX, .0092, 22000, n, soft=.004, detail=1.25, wear=(0, .10)), piece('fire', clip(fire, .985), *BOX, .0080, 34000, n, soft=.003, detail=.95, wear=(0, .05)), piece('coat', clip(coat, .975), (-.7, -.6, .4), (.7, .75, 1.), .0092, 5000, n, detail=1.1, wear=(0, .05)), ruffled(5), piece('collar', clip(collar, .990), (-1., -1.02, .0), (1., 1., 1.02), .0074, 15000, n, soft=.004, detail=1.1, wear=(.2, .25)), carry(O.mon('head'), FACE, n, faces=17000, clip=.993, cut=O.facecut, detail=1.4)], 98000)
 
 # ---- open
 SC, UP = O.SC, O.UP; NECK = O.NECK; I3 = np.eye(3)
@@ -78,7 +79,7 @@ def cuffcut(i, n):
     return cut
 def open_parts():
     crest = lambda q: (np.abs(q[:, 0]) < .20) & (q[:, 1] > .1) & (q[:, 2] < .35); belly = lambda q: (q[:, 1] < -.66)
-    S = [piece('coat', scorched, (-1.,) * 3, (1.,) * 3, .0098, 20000, 'body', detail=1.2, wear=(0, .05)), O.locks('crest', O.ball, crest, lambda q, w: unit(O.flow(q) + .35 * w), .26, (.030, .046), .060, 6, 9000, 'body', O.DARK_), O.locks('belly', O.ball, belly, lambda q, w: unit(O.flow(q) + .20 * w), .18, (.028, .042), .066, 8, 5000, 'body', O.PALE), carry(O.mon('hide'), NECK, 'head', faces=6000, cut=O.neckcut, detail=1.), carry(mon('head'), NECK, 'head', faces=18000, detail=1.4), carry(O.mon('mane'), NECK, 'head', faces=15000, detail=.9), carry(mon('irons'), COL, 'head', 'collar', faces=8000, cut=lambda p: 1.90 - COL.back(p)[:, 1], detail=1.1), carry(mon('hide'), TLM, 'tail', 'dock', faces=3500, cut=tailcut, detail=.8), carry(mon('brush'), TLM, 'tail', faces=16000, detail=.9), carry(mon('sun'), TLM, 'sun', faces=16000, detail=1.05)]
+    S = [piece('coat', scorched, (-1.,) * 3, (1.,) * 3, .0098, 20000, 'body', detail=1.2, wear=(0, .05)), O.locks('crest', O.ball, crest, lambda q, w: unit(O.flow(q) + .35 * w), .26, (.030, .046), .060, 6, 9000, 'body', O.DARK_), O.locks('belly', O.ball, belly, lambda q, w: unit(O.flow(q) + .20 * w), .18, (.028, .042), .066, 8, 5000, 'body', O.PALE), carry(O.mon('hide'), NECK, 'head', faces=6000, cut=O.neckcut, detail=1.), carry(O.mon('head'), NECK, 'head', faces=18000, detail=1.4), carry(O.mon('mane'), NECK, 'head', faces=15000, detail=.9), carry(mon('irons'), COL, 'head', 'collar', faces=8000, cut=lambda p: 1.90 - COL.back(p)[:, 1], detail=1.1), carry(mon('hide'), TLM, 'tail', 'dock', faces=3500, cut=tailcut, detail=.8), carry(mon('brush'), TLM, 'tail', faces=16000, detail=.9), carry(mon('sun'), TLM, 'sun', faces=16000, detail=1.05)]
     for i, n in enumerate(M.LEGS): S += [carry(mon('hide'), LG[n], 'leg_' + n, 'leg_' + n, faces=7000, cut=legcut(i, n), detail=1.), carry(mon('irons'), LG[n], 'leg_' + n, 'cuff_' + n, faces=2000, cut=cuffcut(i, n), detail=1.)]
     return thin(S, 156000)
 MOVES = dict(head=dict(at=(0, .44, .40), fold=(0, -.05, .10)), tail=dict(at=(0, .30, -.76), fold=(0, .05, -.12)), sun=dict(at=(0, 1.30, -.80), fold=(0, .20, -.10)))

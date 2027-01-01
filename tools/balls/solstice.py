@@ -48,8 +48,23 @@ def sunstone(p):
 def rnd_(w, a, R): return (SUNAT * np.cos(w) + (SX * np.sin(a) + SY * np.cos(a)) * np.sin(w)) * R
 TA = np.linspace(-.62, 2 * np.pi - .95, 40); TW = np.interp(np.linspace(0, 1, 40), [0, .1, .85, 1], [.50, .46, .455, .47]); CP = [rnd_(w, a, R) for w, a, R in zip(TW, TA, np.interp(np.linspace(0, 1, 40), [0, .15, 1], [.84, .895, .915]))]; CR = [float(v) for v in np.linspace(.108, .046, 40)]; CT = Tube(CP, CR, [unit(q) for q in CP], 6)
 def coil(p): d, t, a, v = CT.at(p); return [O.coat(d * .9, p, np.sin(t * 46 + bumps(p, 5)), np.clip(.80 - .30 * np.abs(a) / 1.6 + .12 * bumps(p, 3.5), 0, 1), .8)]
-FACEAT = .50; FACE = Wrap(O.FACE.a, O.FACE.A, at(0, FACEAT), (0, 1, 0), .885, 1.27, .50)
+FACEAT = .50
 def under(n): e = n - at(0, FACEAT); return .10 * step(1.10, .88, np.hypot(e[:, 0] / .42, (n - at(0, FACEAT)) @ unit(np.array([0, .89, -.45])) / .36)) * (n[:, 2] > -.2)
+LAY = Wrap((0, 0, 0), np.eye(3), at(0, FACEAT), (0, 1, 0), .86, 1.); EYEAT = np.array([.262, .030, .040])
+def face(p):
+    """The chameleon looking out of the stone under its horns: made for the ball, for laid flat its own head is all side and no front."""
+    q = LAY.back(p); m = fold(q); x, y, z = m.T; d = melt(ellipsoid(m, (0, .02, -.02), (.345, .285, .115)), ellipsoid(m, (0, -.095, .040), (.205, .150, .078)), .07); d = melt(d, ellipsoid(m, (0, -.205, .0), (.170, .075, .085)), .05)
+    for L, R in (([(.045, -.02, .100), (.125, .115, .085), (.235, .245, .060), (.300, .330, .030)], (.022, .030, .036, .034)), ([(0, .03, .085), (0, .17, .090), (0, .34, .060)], (.016, .030, .030))): d = melt(d, limb(m, [np.array(o) for o in L], R, 6)[0], .035)
+    left = q[:, 0] > 0; T = []
+    for look in ((.16, .30, 1.), (.34, -.22, 1.)):
+        N_ = frame((0, 0, 0), unit(np.array(look)), (0, 1, 0))[1]; e = (m - EYEAT) @ N_; r = np.hypot(e[:, 0], e[:, 1]); l = np.linalg.norm(e, axis=1); ring = np.arctan2(r, e[:, 2]); dome = l - .112 - .0055 * np.cos(ring * 24) * step(.35, .5, ring); dome = -melt(-dome, np.maximum(r - .047, .070 - e[:, 2]), .009); T.append((dome, np.linalg.norm(e - [0, 0, .066], axis=1) - .050, e, ring))
+    tu, bead, e, ring = [np.where(left if i.ndim == 1 else left[:, None], i, j) for i, j in zip(*T)]
+    d = melt(d, tu, .022); mo = y + .168 - 1.15 * x * x - 2.2 * np.maximum(x - .17, 0)**1.5; line = np.maximum(np.abs(mo) - .0065, x - .262); d = -melt(-d, line, .010); d = -melt(-d, np.linalg.norm((m - [.052, -.045, .118]) * [1, 1, .6], axis=1) - .015, .008); knob = np.min([np.linalg.norm(m - np.array(o), axis=1) - w for o, w in (((.105, .085, .112), .017), ((.160, .155, .100), .019), ((.215, .222, .088), .018), ((0, .10, .112), .016), ((0, .17, .120), .018), ((0, .245, .108), .017))], 0); d = melt(d, knob, .008)
+    S = O.coat(d * .95, p, np.sin(x * 15 + y * 6 + 1.1 * bumps(p, 4)) - .25, np.clip(.45 + 1.1 * y + .15 * bumps(p, 4), 0, 1), .7); base = S.col; eyed = tu < .012
+    def paint(k):
+        c = base(k); c = lerp(c, CREAM * (.92 + .12 * speck(p[k], 12))[:, None], .80 * step(.0, -.02, mo[k])); rc = ramp(.5 + .5 * np.cos(ring[k] * 12), TEAL, LIME, ORNG); c = np.where(eyed[k][:, None], lerp(rc, DEEP * .5, step(.52, .42, ring[k])), c); c = lerp(c, ORNG * 1.05, step(.006, -.002, knob[k])); return lerp(c, DEEP * .45, step(.010, .004, np.maximum(np.abs(mo[k]), x[k] - .262)))
+    iris_ = lambda k: (lerp(ramp(np.clip(np.hypot(e[k, 0], e[k, 1]) / .043, 0, 1), (12, 16, 12), (14, 18, 12), (255, 214, 90), (232, 142, 36), (110, 60, 20)), (255, 255, 250), step(.012, .008, np.hypot(e[k, 0] + .012, e[k, 1] - .015))), .30 * step(.015, .022, np.hypot(e[k, 0], e[k, 1])))
+    return [Shape(S.d, paint, lambda k: np.maximum(.45 * step(.010, .003, np.abs(line[k])), .5 * eyed[k] * step(.44, .36, ring[k])), SKIN), Shape(bead, iris_, None, (0, .04))]
 def horns(p):
     """The three horns, laid back along the stone."""
     m = fold(p); L = [[at(.38, .76, .90), at(.47, .99, .955), at(.58, 1.21, .965), at(.75, 1.42, .950)], [at(0, .84, .93), at(0, 1.03, .975), at(0, 1.25, .970), at(0, 1.48, .950)]]; D = [limb(m, L[0], (.092, .078, .062, .044), 8), limb(p, L[1], (.072, .064, .052, .038), 8)]; f = D[0][0] < D[1][0]; d, t = np.where(f, D[0][0], D[1][0]), np.where(f, D[0][1], D[1][1]); s = t * 6.2; e = np.abs((s % 1) - .5) * .12; d = d + .012 * step(.014, .006, e) * (t > .10) * (t < .93) + .006 * bumps(p, 9); g = np.where((t > .10) & (t < .93), e, 9.); return [Shape(d * .95, M.rocky(p, g, t), lambda k: .5 * np.clip(-speck(p[k], 26), 0, 1), STONE)]
@@ -64,7 +79,7 @@ def creep(V, K):
     def shapes(p): d = np.min([chain(p, c, np.linspace(.019, .010, len(c)))[0] for c in V], 0); return [leafy(K, p, (LEAF * .7, LEAF, LIME * .95, LIME * 1.1), CREAM, ORNG, .12), Shape(d, lambda k: ramp(np.clip(.5 + .5 * speck(p[k], 14), 0, 1), VINE * .6, VINE, VINE * 1.4), None, (0, .7))]
     return shapes
 def closed_parts():
-    n = 'all'; return thin([piece('calendar', clip(calendar(.902, under), .970), *BOX, .0080, 40000, n, soft=.003, detail=1.4, wear=(0, .10)), piece('sunstone', clip(sunstone, .985), (-.5, -.8, .5), (.5, .2, 1.02), .0070, 4000, n, soft=.003, detail=1.2, wear=(0, .05)), piece('coil', clip(coil, .990), *BOX, .0084, 9000, n, soft=.004, detail=1.1, wear=(0, .08)), carry(O.mon('hide'), FACE, n, faces=16000, clip=.990, cut=O.facecut, detail=1.4), piece('horns', clip(horns, .992), *BOX, .0080, 7000, n, soft=.004, detail=1.1, wear=(0, .08)), piece('vines', clip(creep(VI, LV), .992), *BOX, .0078, 14000, n, detail=.95, wear=(0, .08))], 98000)
+    n = 'all'; return thin([piece('calendar', clip(calendar(.902, under), .970), *BOX, .0080, 40000, n, soft=.003, detail=1.4, wear=(0, .10)), piece('sunstone', clip(sunstone, .985), (-.5, -.8, .5), (.5, .2, 1.02), .0070, 4000, n, soft=.003, detail=1.2, wear=(0, .05)), piece('coil', clip(coil, .990), *BOX, .0084, 9000, n, soft=.004, detail=1.1, wear=(0, .08)), piece('face', clip(face, .992), (-.62, .0, .25), (.62, .98, 1.02), .0066, 17000, n, detail=1.45, wear=(0, .06)), piece('horns', clip(horns, .992), *BOX, .0080, 7000, n, soft=.004, detail=1.1, wear=(0, .08)), piece('vines', clip(creep(VI, LV), .992), *BOX, .0078, 14000, n, detail=.95, wear=(0, .08))], 98000)
 
 # ---- open
 SC = .84; UP = 1.20; HC = O.C.HO; HEAD = Move((0, 1.72, 1.10), np.eye(3), (0, .22, .66), rot((1, 0, 0), .04), 1.12); HZ = Move(M.HO + M.UPW, np.eye(3), HEAD.on(np.array([HC]))[0], rot((1, 0, 0), .04), 1.12)

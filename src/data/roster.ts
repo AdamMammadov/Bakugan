@@ -5408,6 +5408,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Fanarix",
         "series": "Original",
         "gPower": 350
+      },
+      {
+        "name": "Vigil Fanarix",
+        "series": "Original",
+        "gPower": 540,
+        "abilities": [
+          {
+            "id": "lanterns-on-the-pole",
+            "name": "Lanterns on the Pole",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "One fire for every house that is still awake: adds 250 G to Vigil Fanarix.",
+            "estimated": true
+          },
+          {
+            "id": "nobody-goes-out-tonight",
+            "name": "Nobody Goes Out Tonight",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "It holds the pole across the road: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "nine-lights-in-the-fog",
+            "name": "Nine Lights in the Fog",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "flameWave",
+            "description": "Only one of them is the fox, and you have just walked past it: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "oil-from-your-lamp",
+            "name": "Oil from Your Lamp",
+            "type": "drain",
+            "amount": 150,
+            "effect": "flameWave",
+            "description": "Yours goes down, its own burns up: transfers 150 G from the opponent to Vigil Fanarix.",
+            "estimated": true
+          },
+          {
+            "id": "the-watch-goes-round",
+            "name": "The Watch Goes Round",
+            "type": "attack",
+            "amount": 250,
+            "effect": "flameWave",
+            "description": "Down one street and up the next, and it ends where you are standing.",
+            "estimated": true
+          },
+          {
+            "id": "every-wick-at-once",
+            "name": "Every Wick at Once",
+            "type": "attack",
+            "amount": 300,
+            "effect": "fireball",
+            "description": "For a moment it is noon, and very warm.",
+            "estimated": true
+          },
+          {
+            "id": "knock-with-the-pole",
+            "name": "Knock with the Pole",
+            "type": "attack",
+            "amount": 200,
+            "effect": "quake",
+            "description": "Twice on the stones, and the third time not on the stones.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -5490,6 +5560,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Vitrok",
         "series": "Original",
         "gPower": 420
+      },
+      {
+        "name": "Molten Vitrok",
+        "series": "Original",
+        "gPower": 640,
+        "abilities": [
+          {
+            "id": "white-heat",
+            "name": "White Heat",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "You cannot look at it any more, and it can look at you: adds 250 G to Molten Vitrok.",
+            "estimated": true
+          },
+          {
+            "id": "it-runs-together-again",
+            "name": "It Runs Together Again",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "The crack closes before you have heard it: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "pour",
+            "name": "Pour",
+            "type": "attack",
+            "amount": 300,
+            "effect": "flameWave",
+            "description": "Everything that was in the pot, and it was a big pot.",
+            "estimated": true
+          },
+          {
+            "id": "skin-on-the-glass",
+            "name": "Skin on the Glass",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "flameWave",
+            "description": "Your blow goes in, and the glass sets round it: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "the-last-gather",
+            "name": "The Last Gather",
+            "type": "attack",
+            "amount": 250,
+            "effect": "fireball",
+            "description": "One more turn on the pipe, and it swings.",
+            "estimated": true
+          },
+          {
+            "id": "cullet",
+            "name": "Cullet",
+            "type": "drain",
+            "amount": 100,
+            "effect": "flameWave",
+            "description": "Broken things go back into the furnace, yours too: transfers 100 G from the opponent to Molten Vitrok.",
+            "estimated": true
+          },
+          {
+            "id": "too-hot-to-hold",
+            "name": "Too Hot to Hold",
+            "type": "attack",
+            "amount": 200,
+            "effect": "fireball",
+            "description": "So it hands it to you.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -5572,6 +5712,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Nilugor",
         "series": "Original",
         "gPower": 430
+      },
+      {
+        "name": "Stormdrum Nilugor",
+        "series": "Original",
+        "gPower": 650,
+        "abilities": [
+          {
+            "id": "seven-drums",
+            "name": "Seven Drums",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "They start one after another, and then you cannot tell them apart: adds 250 G to Stormdrum Nilugor.",
+            "estimated": true
+          },
+          {
+            "id": "count-until-the-thunder",
+            "name": "Count until the Thunder",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "waterJet",
+            "description": "One. Tw—: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "rain-on-skins",
+            "name": "Rain on Skins",
+            "type": "weaken",
+            "amount": 150,
+            "effect": "waterJet",
+            "description": "Such a soft sound. It goes on all night: subtracts 150 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "cloudburst",
+            "name": "Cloudburst",
+            "type": "attack",
+            "amount": 300,
+            "effect": "waterSphere",
+            "description": "The whole pond, from above.",
+            "estimated": true
+          },
+          {
+            "id": "hand-flat-on-the-drum",
+            "name": "Hand Flat on the Drum",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "And there is not a sound: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "the-big-one",
+            "name": "The Big One",
+            "type": "attack",
+            "amount": 250,
+            "effect": "quake",
+            "description": "You do not hear that drum. You sit down.",
+            "estimated": true
+          },
+          {
+            "id": "it-jumps-to-the-beat",
+            "name": "It Jumps to the Beat",
+            "type": "attack",
+            "amount": 200,
+            "effect": "quake",
+            "description": "It is heavier than it was, and it still likes to jump.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -5654,6 +5864,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Velmeris",
         "series": "Original",
         "gPower": 360
+      },
+      {
+        "name": "Masquerade Velmeris",
+        "series": "Original",
+        "gPower": 560,
+        "abilities": [
+          {
+            "id": "guess-who",
+            "name": "Guess Who",
+            "type": "weaken",
+            "amount": 250,
+            "effect": "waterSphere",
+            "description": "Two masks, one mirror and no face at all: subtracts 250 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "the-ball-begins",
+            "name": "The Ball Begins",
+            "type": "boost",
+            "amount": 200,
+            "effect": "aura",
+            "description": "The doors open, and the music is already playing: adds 200 G to Masquerade Velmeris.",
+            "estimated": true
+          },
+          {
+            "id": "the-other-mask",
+            "name": "The Other Mask",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "You have struck the one that laughs. It was the other one: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "midnight-masks-off",
+            "name": "Midnight, Masks Off",
+            "type": "attack",
+            "amount": 300,
+            "effect": "waterSphere",
+            "description": "Everybody takes theirs off. So does it.",
+            "estimated": true
+          },
+          {
+            "id": "change-of-partners",
+            "name": "Change of Partners",
+            "type": "drain",
+            "amount": 200,
+            "effect": "waterSphere",
+            "description": "Somehow you are holding nothing, and it has both hands full: transfers 200 G from the opponent to Masquerade Velmeris.",
+            "estimated": true
+          },
+          {
+            "id": "silk-and-salt",
+            "name": "Silk and Salt",
+            "type": "attack",
+            "amount": 200,
+            "effect": "waterJet",
+            "description": "The sleeve only brushes your cheek.",
+            "estimated": true
+          },
+          {
+            "id": "last-waltz",
+            "name": "Last Waltz",
+            "type": "attack",
+            "amount": 250,
+            "effect": "waterSphere",
+            "description": "Three steps. You get through the first.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -5736,6 +6016,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Pangrell",
         "series": "Original",
         "gPower": 440
+      },
+      {
+        "name": "Citadel Pangrell",
+        "series": "Original",
+        "gPower": 670,
+        "abilities": [
+          {
+            "id": "man-the-walls",
+            "name": "Man the Walls",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "There is a light in every window and somebody at each of them: adds 250 G to Citadel Pangrell.",
+            "estimated": true
+          },
+          {
+            "id": "gate-on-its-arm",
+            "name": "Gate on Its Arm",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "Oak, iron and a lamp on either side: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "the-key-turns",
+            "name": "The Key Turns",
+            "type": "attack",
+            "amount": 300,
+            "effect": "quake",
+            "description": "It is a very large key, and it does not need a lock.",
+            "estimated": true
+          },
+          {
+            "id": "long-siege",
+            "name": "Long Siege",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "quake",
+            "description": "They have bread up there until spring. What have you got: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "the-town-stands-up",
+            "name": "The Town Stands Up",
+            "type": "attack",
+            "amount": 250,
+            "effect": "quake",
+            "description": "Upper town, lower town and market, all at the same time.",
+            "estimated": true
+          },
+          {
+            "id": "tithe",
+            "name": "Tithe",
+            "type": "drain",
+            "amount": 100,
+            "effect": "quake",
+            "description": "One sack in ten, and it counts them itself: transfers 100 G from the opponent to Citadel Pangrell.",
+            "estimated": true
+          },
+          {
+            "id": "chimney-smoke",
+            "name": "Chimney Smoke",
+            "type": "weaken",
+            "amount": 150,
+            "effect": "aura",
+            "description": "They have put green wood on, all of them together: subtracts 150 G from the opponent.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -5818,6 +6168,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Sahrakesh",
         "series": "Original",
         "gPower": 370
+      },
+      {
+        "name": "Mirage Sahrakesh",
+        "series": "Original",
+        "gPower": 570,
+        "abilities": [
+          {
+            "id": "seven-leaves-of-the-fan",
+            "name": "Seven Leaves of the Fan",
+            "type": "boost",
+            "amount": 200,
+            "effect": "aura",
+            "description": "They open one behind the other, and the last is the widest: adds 200 G to Mirage Sahrakesh.",
+            "estimated": true
+          },
+          {
+            "id": "water-over-there",
+            "name": "Water over There",
+            "type": "weaken",
+            "amount": 250,
+            "effect": "aura",
+            "description": "Trees too, and a well. It is only a little further: subtracts 250 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "the-carpet-lifts",
+            "name": "The Carpet Lifts",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "Just a hand's breadth, and just in time: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "rub-the-lamp",
+            "name": "Rub the Lamp",
+            "type": "drain",
+            "amount": 200,
+            "effect": "aura",
+            "description": "Three wishes. The first one was yours: transfers 200 G from the opponent to Mirage Sahrakesh.",
+            "estimated": true
+          },
+          {
+            "id": "wall-of-sand",
+            "name": "Wall of Sand",
+            "type": "attack",
+            "amount": 300,
+            "effect": "quake",
+            "description": "At first it is only a brown line along the sky.",
+            "estimated": true
+          },
+          {
+            "id": "from-under-the-pattern",
+            "name": "From Under the Pattern",
+            "type": "attack",
+            "amount": 250,
+            "effect": "quake",
+            "description": "You were following the border with your eyes.",
+            "estimated": true
+          },
+          {
+            "id": "shake-the-rug",
+            "name": "Shake the Rug",
+            "type": "attack",
+            "amount": 200,
+            "effect": "tornado",
+            "description": "You were still standing on it.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -5900,6 +6320,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Zelmantis",
         "series": "Original",
         "gPower": 380
+      },
+      {
+        "name": "Typhoon Zelmantis",
+        "series": "Original",
+        "gPower": 600,
+        "abilities": [
+          {
+            "id": "two-suns-one-storm",
+            "name": "Two Suns, One Storm",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "Both fans open to their whole round: adds 250 G to Typhoon Zelmantis.",
+            "estimated": true
+          },
+          {
+            "id": "four-blades-one-breath",
+            "name": "Four Blades, One Breath",
+            "type": "attack",
+            "amount": 300,
+            "effect": "tornado",
+            "description": "In, and out, and it puts them away.",
+            "estimated": true
+          },
+          {
+            "id": "coat-of-straw",
+            "name": "Coat of Straw",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "The rain runs off it, and so do you: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "eye-of-the-storm",
+            "name": "Eye of the Storm",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "tornado",
+            "description": "It is quite calm where you are. Do not take a step: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "the-painted-wave",
+            "name": "The Painted Wave",
+            "type": "attack",
+            "amount": 250,
+            "effect": "waterSphere",
+            "description": "It folds the fan, and the sea stays where it was.",
+            "estimated": true
+          },
+          {
+            "id": "out-of-your-sails",
+            "name": "Out of Your Sails",
+            "type": "drain",
+            "amount": 150,
+            "effect": "tornado",
+            "description": "One turn of the left fan: transfers 150 G from the opponent to Typhoon Zelmantis.",
+            "estimated": true
+          },
+          {
+            "id": "cold-tea",
+            "name": "Cold Tea",
+            "type": "attack",
+            "amount": 200,
+            "effect": "tornado",
+            "description": "And whose fault is that.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -5982,6 +6472,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Chamerune",
         "series": "Original",
         "gPower": 390
+      },
+      {
+        "name": "Solstice Chamerune",
+        "series": "Original",
+        "gPower": 590,
+        "abilities": [
+          {
+            "id": "longest-day",
+            "name": "Longest Day",
+            "type": "boost",
+            "amount": 250,
+            "effect": "lightBeam",
+            "description": "The light comes through all three gates in one line: adds 250 G to Solstice Chamerune.",
+            "estimated": true
+          },
+          {
+            "id": "longest-night",
+            "name": "Longest Night",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "shadowOrb",
+            "description": "Same stones, other side of the year: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "through-the-gate",
+            "name": "Through the Gate",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "Your blow goes in on this side. Nobody has seen it come out: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "the-sunstone-unrolls",
+            "name": "The Sunstone Unrolls",
+            "type": "attack",
+            "amount": 300,
+            "effect": "lightBeam",
+            "description": "It had it in the tail all the time.",
+            "estimated": true
+          },
+          {
+            "id": "year-turns-over",
+            "name": "Year Turns Over",
+            "type": "drain",
+            "amount": 150,
+            "effect": "aura",
+            "description": "From now on your days get shorter: transfers 150 G from the opponent to Solstice Chamerune.",
+            "estimated": true
+          },
+          {
+            "id": "three-horns",
+            "name": "Three Horns",
+            "type": "attack",
+            "amount": 200,
+            "effect": "quake",
+            "description": "Lowered, all at the same height.",
+            "estimated": true
+          },
+          {
+            "id": "wind-out-of-the-south-gate",
+            "name": "Wind out of the South Gate",
+            "type": "attack",
+            "amount": 250,
+            "effect": "tornado",
+            "description": "It opens that one only twice a year.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -6064,6 +6624,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Albasteth",
         "series": "Original",
         "gPower": 340
+      },
+      {
+        "name": "Meridian Albasteth",
+        "series": "Original",
+        "gPower": 530,
+        "abilities": [
+          {
+            "id": "high-noon",
+            "name": "High Noon",
+            "type": "boost",
+            "amount": 250,
+            "effect": "lightBeam",
+            "description": "Nothing in the whole court throws a shadow: adds 250 G to Meridian Albasteth.",
+            "estimated": true
+          },
+          {
+            "id": "paw-on-the-world",
+            "name": "Paw on the World",
+            "type": "drain",
+            "amount": 150,
+            "effect": "aura",
+            "description": "It rolls it a little towards itself: transfers 150 G from the opponent to Meridian Albasteth.",
+            "estimated": true
+          },
+          {
+            "id": "four-wings",
+            "name": "Four Wings",
+            "type": "attack",
+            "amount": 250,
+            "effect": "lightBeam",
+            "description": "Two to rise with, two for you.",
+            "estimated": true
+          },
+          {
+            "id": "mane-of-the-sun",
+            "name": "Mane of the Sun",
+            "type": "attack",
+            "amount": 300,
+            "effect": "lightBeam",
+            "description": "Every ray of it, and there are a good many.",
+            "estimated": true
+          },
+          {
+            "id": "lids-half-closed",
+            "name": "Lids Half Closed",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "It saw that before you thought of it: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "too-bright-to-count",
+            "name": "Too Bright to Count",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "lightBeam",
+            "description": "Red, blue, green, and then only white: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "over-the-edge-of-the-map",
+            "name": "Over the Edge of the Map",
+            "type": "weaken",
+            "amount": 150,
+            "effect": "aura",
+            "description": "It gives the globe a small push, just to see: subtracts 150 G from the opponent.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -6146,6 +6776,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Borealdur",
         "series": "Original",
         "gPower": 410
+      },
+      {
+        "name": "Beacon Borealdur",
+        "series": "Original",
+        "gPower": 630,
+        "abilities": [
+          {
+            "id": "keeper-of-every-coast",
+            "name": "Keeper of Every Coast",
+            "type": "boost",
+            "amount": 250,
+            "effect": "lightBeam",
+            "description": "Far off a second lamp answers, and then a third: adds 250 G to Beacon Borealdur.",
+            "estimated": true
+          },
+          {
+            "id": "hoist-the-signal",
+            "name": "Hoist the Signal",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "aura",
+            "description": "Four flags. They mean: turn back: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "both-paws-on-the-anchor",
+            "name": "Both Paws on the Anchor",
+            "type": "attack",
+            "amount": 300,
+            "effect": "quake",
+            "description": "It lifts it right over its head first.",
+            "estimated": true
+          },
+          {
+            "id": "under-its-sail",
+            "name": "Under Its Sail",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "There is room for a whole crew, and it does not get wet: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "full-beam",
+            "name": "Full Beam",
+            "type": "attack",
+            "amount": 250,
+            "effect": "lightBeam",
+            "description": "Ships see it from thirty miles. You are standing at six feet.",
+            "estimated": true
+          },
+          {
+            "id": "safe-harbour",
+            "name": "Safe Harbour",
+            "type": "boost",
+            "amount": 100,
+            "effect": "aura",
+            "description": "Flat water, and somebody has put the kettle on: adds 100 G to Beacon Borealdur.",
+            "estimated": true
+          },
+          {
+            "id": "ninth-wave",
+            "name": "Ninth Wave",
+            "type": "attack",
+            "amount": 200,
+            "effect": "waterSphere",
+            "description": "It let the other eight go by.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -6228,6 +6928,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Arakhron",
         "series": "Original",
         "gPower": 330
+      },
+      {
+        "name": "Midnight Arakhron",
+        "series": "Original",
+        "gPower": 520,
+        "abilities": [
+          {
+            "id": "twelve",
+            "name": "Twelve",
+            "type": "weaken",
+            "amount": 250,
+            "effect": "shadowOrb",
+            "description": "It counted them for you, out loud: subtracts 250 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "the-long-hand",
+            "name": "The Long Hand",
+            "type": "attack",
+            "amount": 300,
+            "effect": "shadowOrb",
+            "description": "It goes round once an hour, or once, now.",
+            "estimated": true
+          },
+          {
+            "id": "the-short-hand",
+            "name": "The Short Hand",
+            "type": "attack",
+            "amount": 200,
+            "effect": "shadowOrb",
+            "description": "You were watching the other one.",
+            "estimated": true
+          },
+          {
+            "id": "turn-it-back",
+            "name": "Turn It Back",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "Ten seconds. You have not done that yet: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "new-mainspring",
+            "name": "New Mainspring",
+            "type": "boost",
+            "amount": 200,
+            "effect": "aura",
+            "description": "It fits it itself, with four legs, without looking: adds 200 G to Midnight Arakhron.",
+            "estimated": true
+          },
+          {
+            "id": "time-and-a-half",
+            "name": "Time and a Half",
+            "type": "drain",
+            "amount": 200,
+            "effect": "shadowOrb",
+            "description": "Half of it was yours: transfers 200 G from the opponent to Midnight Arakhron.",
+            "estimated": true
+          },
+          {
+            "id": "the-case-opens",
+            "name": "The Case Opens",
+            "type": "attack",
+            "amount": 250,
+            "effect": "quake",
+            "description": "There is a pendulum behind the door, and it is heavy.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },
@@ -6310,6 +7080,76 @@ export const ROSTER: Bakugan[] = [
         "name": "Fenrakar",
         "series": "Original",
         "gPower": 400
+      },
+      {
+        "name": "Eclipse Fenrakar",
+        "series": "Original",
+        "gPower": 620,
+        "abilities": [
+          {
+            "id": "it-took-a-bite",
+            "name": "It Took a Bite",
+            "type": "boost",
+            "amount": 250,
+            "effect": "aura",
+            "description": "One edge of the sun is gone, and it is licking its lips: adds 250 G to Eclipse Fenrakar.",
+            "estimated": true
+          },
+          {
+            "id": "noon-goes-out",
+            "name": "Noon Goes Out",
+            "type": "weaken",
+            "amount": 200,
+            "effect": "shadowOrb",
+            "description": "The birds stop first: subtracts 200 G from the opponent.",
+            "estimated": true
+          },
+          {
+            "id": "ring-of-fire",
+            "name": "Ring of Fire",
+            "type": "attack",
+            "amount": 300,
+            "effect": "shadowOrb",
+            "description": "This is all that is left round the edge.",
+            "estimated": true
+          },
+          {
+            "id": "what-the-chains-held",
+            "name": "What the Chains Held",
+            "type": "attack",
+            "amount": 250,
+            "effect": "quake",
+            "description": "They were not there to keep it from the sheep.",
+            "estimated": true
+          },
+          {
+            "id": "broken-slab",
+            "name": "Broken Slab",
+            "type": "shield",
+            "amount": 0,
+            "effect": "shieldDome",
+            "description": "It brings a forepaw down, and the stone stands up: cancels the opponent's last ability card.",
+            "estimated": true
+          },
+          {
+            "id": "warmth-of-the-day",
+            "name": "Warmth of the Day",
+            "type": "drain",
+            "amount": 150,
+            "effect": "shadowOrb",
+            "description": "You had some left: transfers 150 G from the opponent to Eclipse Fenrakar.",
+            "estimated": true
+          },
+          {
+            "id": "two-minutes-of-night",
+            "name": "Two Minutes of Night",
+            "type": "attack",
+            "amount": 200,
+            "effect": "shadowOrb",
+            "description": "It needs one.",
+            "estimated": true
+          }
+        ]
       }
     ]
   },

@@ -48,6 +48,19 @@ def port(p):
     def glass(k): t = s[k] / .4; c = ramp(np.clip(t * 1.05, 0, 1), FLAME * 1.0, (236, 255, 214), GLASS * 1.02, (90, 196, 190), (44, 140, 160)); c = lerp(c, np.array([20, 84, 100.]), .55 * step(.22, .0, f[k]) * (i[k] > 0)); c = lerp(c, (240, 255, 246), .7 * step(.80, .97, f[k]) * (i[k] > 0)); return c, np.clip(1.05 - 1.1 * t + .25 * f[k], .10, 1.1)
     return [Shape(g, glass, lambda k: .5 * step(.08, .0, f[k]), (0, .06)), Shape(np.minimum(np.minimum(ring, rim), np.minimum(bar, bolt)), lambda k: lerp(beaten(p[k], BRASS, .022, .35, 1.), np.array([92, 150, 124.]), .35 * step(.25, .75, bumps(p[k], 5) + .4 * speck(p[k], 14))), lambda k: dents(p[k], .025) * .25, METAL)]
 FACE = Wrap(HO + [0, .02, .10], np.eye(3), at(0, .34), (0, 1, 0), .866, 1.42, .27, lambda q: .17 * step(.10, .20, q[:, 1]) * step(.09, .15, np.abs(q[:, 0])))
+def earsat(c, t=.48, az=.70):
+    """Where the two round ears stand about the face looking out along c."""
+    x = np.array([1., 0, 0]); y = unit(np.cross(c, x)); return [(unit(c * np.cos(t) + (x * s * np.sin(az) + y * np.cos(az)) * np.sin(t)), unit(x * s * np.sin(az) * .6 + y * np.cos(az))) for s in (1, -1)]
+def ears(c, r=.915, t=.48, az=.70):
+    """The bear's round ears, pricked up out of the coat: on the ball they would lie buried in it."""
+    def shapes(p):
+        S = []
+        for n, v in earsat(c, t, az):
+            h = unit(n * .80 + c * .35); v = unit(v - (v @ h) * h); w = np.cross(v, h); M = np.stack([w, v, h], 1); q = (p - n * r) @ M; rim = ellipsoid(q, (0, 0, 0), (.122, .128, .078)); cup = ellipsoid(q, (0, -.012, .062), (.082, .088, .060)); d = melt(-melt(-rim, cup, .022), ellipsoid(q, (0, -.11, -.03), (.13, .07, .06)), .03); f = unit(np.tile(v, (len(p), 1)) + .5 * (q[:, :1] * w) / .12); inn = step(.024, .004, cup)
+            S.append(Shape(d - .0055 * strands(p, f, 15, 4, 6) * (1 - .6 * inn), lambda k, f=f, inn=inn, q=q: lerp(LIT * furry(p[k], f[k], FUR0, FUR1, FUR2), np.array([150, 126, 122.]) * (.75 + .5 * step(-.06, .06, q[k, 1]))[:, None], .85 * inn[k]), lambda k, f=f, inn=inn: np.clip(.38 - .5 * hair(p[k], f[k]), 0, 1) * .8 * (1 - inn[k]), FUR))
+        return S
+    return shapes
+def clear(q, c, far=.17, t=.48, az=.70): u = unit(q); return np.all([np.arccos(np.clip(u @ n, -1, 1)) > far for n, _ in earsat(c, t, az)], 0)
 def facecut(p): q = FACE.back(p) - HO; return np.maximum(np.maximum(-.16 - q[:, 2], -.230 - q[:, 1]), np.abs(q[:, 0]) - .36)
 def mitts(p):
     """Its two paws hooked over the edge of the wool."""
@@ -56,8 +69,8 @@ def mitts(p):
     return [Shape(d - .004 * strands(p, f, 16, 4, 6), lambda k: furry(p[k], f[k], FUR0, FUR1, FUR2), lambda k: np.clip(.35 - .5 * hair(p[k], f[k]), 0, 1) * .8, FUR), Shape(nail, PADC, None, (0, .35))]
 S1 = unit(np.cross(C.AX, unit(np.array([.10, .55, .83])))); ANC = Wrap(C.AO + C.AX * .25, np.stack([np.cross(C.AX, S1), C.AX, S1], 1), at(-1.36, .02), (0, 1, .12), .945, .56, .42)
 def closed_parts():
-    PARTED[0] = 1; n = 'all'; bare = lambda q: (unit(q) @ BK < np.cos(.60)) & (unit(q)[:, 1] < -.52); crown = lambda q: (unit(q) @ BK < np.cos(.58)) & (unit(q)[:, 1] > .10) & (np.arccos(np.clip(unit(q) @ FCE, -1, 1)) > .47)
-    return thin([piece('pelt', clip(pelt(.874), .975), *BOX, .0098, 14000, n, detail=1., wear=(0, .05)), locks('locks', lambda q: bare(q) | crown(q), .868, .20, 5, 17000, n, .975), carry(mon('head'), FACE, n, faces=17000, clip=.990, cut=facecut, detail=1.4), piece('knit', clip(knit, .980), *BOX, .0076, 20000, n, soft=.002, detail=1.5, wear=(0, .10)), piece('port', clip(port, .990), *BOX, .0074, 15000, n, soft=.003, detail=1.15, wear=(.15, .15)), piece('mitts', clip(mitts, .992), *BOX, .0078, 8000, n, detail=1.1, wear=(0, .05)), carry(mon('anchor'), ANC, n, faces=8000, clip=.990, detail=1.1)], 98000)
+    PARTED[0] = 1; n = 'all'; bare = lambda q: (unit(q) @ BK < np.cos(.60)) & (unit(q)[:, 1] < -.52); crown = lambda q: (unit(q) @ BK < np.cos(.58)) & (unit(q)[:, 1] > .10) & (np.arccos(np.clip(unit(q) @ FCE, -1, 1)) > .47) & clear(q, FCE)
+    return thin([piece('pelt', clip(pelt(.874), .975), *BOX, .0098, 14000, n, detail=1., wear=(0, .05)), locks('locks', lambda q: bare(q) | crown(q), .868, .20, 5, 17000, n, .975), carry(mon('head'), FACE, n, faces=17000, clip=.990, cut=facecut, detail=1.4), piece('ears', clip(ears(FCE), .992), (-.75, .3, .2), (.75, 1., 1.), .0078, 6000, n, detail=1.1, wear=(0, .05)), piece('knit', clip(knit, .980), *BOX, .0076, 20000, n, soft=.002, detail=1.5, wear=(0, .10)), piece('port', clip(port, .990), *BOX, .0074, 15000, n, soft=.003, detail=1.15, wear=(.15, .15)), piece('mitts', clip(mitts, .992), *BOX, .0078, 8000, n, detail=1.1, wear=(0, .05)), carry(mon('anchor'), ANC, n, faces=8000, clip=.990, detail=1.1)], 98000)
 
 # ---- open
 UP = 1.22; HEAD = Move((0, 2.22, .13), np.eye(3), (0, .86, .20), rot((1, 0, 0), .05), 1.04)

@@ -63,7 +63,7 @@ def tuft():
     g = np.random.default_rng(8); Q, F = [], []; x, y = np.array([1., 0, 0]), np.cross(FC, [1., 0, 0])
     for t, n in ((.37, 24), (.44, 28)):
         for i in range(n): a = (i + .5 * (t > .4)) / n * 2 * np.pi + g.normal(0, .05); e = x * np.sin(a) + y * np.cos(a); q = FC * np.cos(t) + e * np.sin(t); Q.append(q * .880); F.append(unit(e * np.cos(t) - FC * np.sin(t) + q * .14 + g.normal(0, .10, 3)))
-    Q, F = np.array(Q), np.array(F); return Locks(Q, F, .155 * g.uniform(.75, 1.15, len(Q)), g.uniform(.028, .040, len(Q)), .14, unit(Q), 8)
+    Q, F = np.array(Q), np.array(F); ok = O.clear(Q, FC, .15, .43); Q, F = Q[ok], F[ok]; return Locks(Q, F, .155 * g.uniform(.75, 1.15, len(Q)), g.uniform(.028, .040, len(Q)), .14, unit(Q), 8)
 TF = tuft()
 def tufted(p): return [TF.shape(p, FUR0 * O.LIT, FUR1 * O.LIT, FUR2 * O.LIT)]
 def mitts(p):
@@ -73,7 +73,7 @@ def mitts(p):
     return [Shape(d - .004 * strands(p, f, 16, 4, 6), lambda k: furry(p[k], f[k], FUR0, FUR1, FUR2), lambda k: np.clip(.35 - .5 * hair(p[k], f[k]), 0, 1) * .8, FUR), Shape(nail, PADC, None, (0, .35))]
 ANC = Wrap(C.AO + C.AX * .25, np.stack([np.cross(-C.AX, O.S1), -C.AX, O.S1], 1), at(0, -.83), (0, 1, 0), .935, .56, .36)
 def closed_parts():
-    n = 'all'; return thin([piece('room', clip(room, .990), *BOX, .0076, 32000, n, soft=.003, detail=1.15, wear=(.15, .15)), piece('sails', clip(sails, .970), *BOX, .0094, 13000, n, soft=.003, detail=1.35, wear=(0, .10)), piece('bunting', clip(bunting, .985), *BOX, .0078, 15000, n, soft=.002, detail=1.1, wear=(0, .08)), piece('coat', clip(ruff, .975), (-.7, -.6, .4), (.7, .8, 1.), .0092, 5000, n, detail=1., wear=(0, .05)), piece('tufts', clip(tufted, .985), (-.75, -.6, .4), (.75, .85, 1.02), .0086, 7000, n, detail=.9, wear=(0, .06)), carry(O.mon('head'), FACE, n, faces=17000, clip=.992, cut=O.facecut, detail=1.4), piece('mitts', clip(mitts, .995), (-.7, -.7, .4), (.7, .2, 1.03), .0078, 7000, n, detail=1.1, wear=(0, .05)), carry(O.mon('anchor'), ANC, n, faces=7000, clip=.992, detail=1.)], 98000)
+    n = 'all'; return thin([piece('room', clip(room, .990), *BOX, .0076, 32000, n, soft=.003, detail=1.15, wear=(.15, .15)), piece('sails', clip(sails, .970), *BOX, .0094, 13000, n, soft=.003, detail=1.35, wear=(0, .10)), piece('bunting', clip(bunting, .985), *BOX, .0078, 15000, n, soft=.002, detail=1.1, wear=(0, .08)), piece('coat', clip(ruff, .975), (-.7, -.6, .4), (.7, .8, 1.), .0092, 5000, n, detail=1., wear=(0, .05)), piece('tufts', clip(tufted, .985), (-.75, -.6, .4), (.75, .85, 1.02), .0086, 7000, n, detail=.9, wear=(0, .06)), carry(O.mon('head'), FACE, n, faces=17000, clip=.992, cut=O.facecut, detail=1.4), piece('ears', clip(O.ears(FC, .905, .41), .994), (-.6, .1, .4), (.6, .85, 1.02), .0076, 6000, n, detail=1.1, wear=(0, .05)), piece('mitts', clip(mitts, .995), (-.7, -.7, .4), (.7, .2, 1.03), .0078, 7000, n, detail=1.1, wear=(0, .05)), carry(O.mon('anchor'), ANC, n, faces=7000, clip=.992, detail=1.)], 98000)
 
 # ---- open
 UP = O.UP; HEAD = O.HEAD; SH = .86; SY = .44
