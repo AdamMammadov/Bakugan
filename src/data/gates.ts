@@ -7,7 +7,7 @@ import type { ElementId } from './elements'
  * opponent who closed it and opened it for themselves (engine gateDelta):
  * - Attribute Gate Cards give that brawler's Bakugan extra G's: in full if it has the card's attribute, half otherwise;
  * - Character Gate Cards raise its G-Power by half if it is the card's Bakugan (×1.5), by a quarter otherwise;
- * - Command Gate Cards have a rule of their own (Level Down, Energy Merge, Super Pyrus…).
+ * - Command Gate Cards have a rule of their own (Level Down, Energy Merge, Super Ignis…).
  * "You" in a card's text is the brawler it is open for.
  */
 export type GateCommand =
@@ -87,7 +87,7 @@ export const COMMAND_GATES: GateCard[] = [
   {
     id: 'super-pyrus',
     kind: 'command',
-    name: 'Super Pyrus',
+    name: 'Super Ignis',
     command: 'super-pyrus',
     element: 'pyrus',
     amount: 100,
@@ -100,7 +100,7 @@ export const COMMAND_GATES: GateCard[] = [
     command: 'positive-delta',
     element: 'haos',
     amount: 200,
-    text: "A Pyrus, Aquos or Haos opponent loses 200 G's; an opponent of any other attribute, 100 G's.",
+    text: "An Ignis, Maris or Solis opponent loses 200 G's; an opponent of any other attribute, 100 G's.",
   },
   {
     id: 'reloaded',
@@ -151,7 +151,7 @@ export function gateElementOf(gate: GateCard): ElementId {
   return gate.element
 }
 
-/** Short label for a gate card, e.g. "Pyrus +150", "Embral ×1.5" or "Level Down". */
+/** Short label for a gate card, e.g. "Ignis +150", "Embral ×1.5" or "Level Down". */
 export function gateLabel(gate: GateCard) {
   if (gate.kind === 'attribute') return `${cap(gate.element)} +${gate.amount}`
   if (gate.kind === 'character') return `${gate.name} ×1.5`
@@ -164,7 +164,7 @@ export const gateKindLabel = (gate: GateCard) =>
 /**
  * A side's Gate Card deck: every card its team's Bakugan can set, so a brawler always sets a Gate Card that is their
  * own Bakugan's (gateFits): for each Bakugan its attribute's Attribute Gate Card, the Command Gate Card drawn in its
- * attribute and its own Character Gate Card. A full Darkus team brings the Darkus cards, a team of three
+ * attribute and its own Character Gate Card. A full Umbra team brings the Umbra cards, a team of three
  * attributes the cards of all three.
  */
 export function gateDeck(team: Entrant[]): GateCard[] {

@@ -464,7 +464,7 @@ export function gateDelta(d: Duel, gate: GateCard, opener: SideIndex): [number, 
         break
       }
       case 'positive-delta': {
-        // in full against a Pyrus, Aquos or Haos opponent, half against any other
+        // in full against an Ignis, Maris or Solis opponent, half against any other
         const hit: ElementId[] = ['pyrus', 'aquos', 'haos']
         const x = hit.includes(d.fighters[foe].bakugan.element) ? gate.amount : gate.amount / 2
         delta[foe] = -Math.min(x, p(foe))

@@ -14,7 +14,7 @@ export interface DbCard {
   /** The form that plays it ("Pyroclast Embral"), for an ability card. */
   user: string | null
   text: string
-  /** What it does, in short ("+100G", "NULLIFY", "Pyrus +150"). */
+  /** What it does, in short ("+100G", "NULLIFY", "Ignis +150"). */
   label: string
   /** G it moves, to sort by. */
   power: number

@@ -26,7 +26,7 @@ export type EffectPreset =
   | 'shadowOrb'
   | 'shieldDome'
   | 'aura'
-  /** A great card's giant beam (Chaos Magnalia's: a Darkus beam and pillar of darkness). */
+  /** A great card's giant beam (Chaos Magnalia's: an Umbra beam and pillar of darkness). */
   | 'chaosBeam'
 
 export interface Ability {
@@ -148,20 +148,20 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // (tools/balls/cragmaul.py): closed, a shell of sand-coloured rock with the bone-crested head sunk in its ring; as it
   // opens, the shell parts in two halves, the crystals stand up from under it, the head, legs and maul tail come out
   cragmaul: { ball: 'models/cragmaul/ball.glb', monster: 'models/cragmaul/monster.glb', scale: 1.3, length: 2.2, stage: 0.92 },
-  // the game's own Ventus Bakugan, drawn in code (tools/monsters/aeryx.py): a great green eagle with a white breast, a
+  // the game's own Zephyr Bakugan, drawn in code (tools/monsters/aeryx.py): a great green eagle with a white breast, a
   // crest of pale plumes, wide wings and a fan of tail feathers, every quill and covert its own; its eyes and the leaf of
   // light in its breast glow. It hovers, its wings spread, so it is
   // given their whole span. Its ball is drawn in code (tools/balls/aeryx.py): closed, an eagle
   // asleep with its wings drawn round it, its hooked beak on its breast; as it opens, the wings go up feather by
   // feather, the head rises on its neck, the tail fans out and it stands on its talons
   aeryx: { ball: 'models/aeryx/ball.glb', monster: 'models/aeryx/monster.glb', fly: true, scale: 1.3, length: 2.2 },
-  // the game's own Haos Bakugan, drawn in code (tools/monsters/scarion.py): a great beetle of light on six jointed legs,
+  // the game's own Solis Bakugan, drawn in code (tools/monsters/scarion.py): a great beetle of light on six jointed legs,
   // pearl enamel let into gold, a twin pair of long horns arching forward from its shield, hung with gold beads, a gold
   // horn on its nose and faceted cyan eyes that glow; its middle pair of legs stays with the body. Its ball is
   // drawn in code (tools/balls/scarion.py): closed, a scarab rolled up under its wing cases; as it opens, the cases
   // swing off its back, veined wings unfold from under them, its twin horns rise and it stands on six jointed legs
   scarion: { ball: 'models/scarion/ball.glb', monster: 'models/scarion/monster.glb', scale: 1.35, length: 2.3, stage: 0.95 },
-  // the game's own Darkus Bakugan, drawn in code (tools/monsters/noxaris.py) after the owner's own design: a centaur
+  // the game's own Umbra Bakugan, drawn in code (tools/monsters/noxaris.py) after the owner's own design: a centaur
   // knight of the eclipse in violet plate edged with beaten silver, mail under it, a horned helmet before a ring of blunt
   // spikes, a crescent-bladed staff and a round shield with a moon on it. One skin on a skeleton (helmet, both arms with
   // the forelegs, hind legs, tail), inked. Its staff and halo reach high over it, so it is shown two sizes up to stand
@@ -170,55 +170,55 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // in his fist on the other; as it opens, four horse's legs lift it, the knight rises out of it, the shield comes off
   // the ball's side onto his arm, the cloak streams behind him and a crescent stands at his back
   noxaris: { ball: 'models/noxaris/ball.glb', monster: 'models/noxaris/monster.glb', scale: 1.95 },
-  // the game's own second Pyrus Bakugan, drawn in code (tools/monsters/kilnar.py): a crimson ape that is its own forge,
+  // the game's own second Ignis Bakugan, drawn in code (tools/monsters/kilnar.py): a crimson ape that is its own forge,
   // a barred furnace in its beaten copper breastplate, two flues burning on its back (live fire), iron gauntlets it
   // leans its weight on. One skin on a skeleton (neck, head, jaw, both arms), inked. Its ball is drawn in code too
   // (tools/balls/kilnar.py): closed, the ape curled round its own furnace, its face over the barred fire door, both iron
   // fists under it and the flues folded down its back plate; as it opens, it comes up on its gauntlets, the head rises,
   // the flues stand up and the leather apron drops
   kilnar: { ball: 'models/kilnar/ball.glb', monster: 'models/kilnar/monster.glb', scale: 1.7 },
-  // the game's own second Aquos Bakugan, drawn in code (tools/monsters/thalgrim.py): a giant octopus, dark as deep water,
+  // the game's own second Maris Bakugan, drawn in code (tools/monsters/thalgrim.py): a giant octopus, dark as deep water,
   // its blue rings alight, in a drowned helmet of green bronze with red coral on it, a bronze collar and a rope belt hung
   // with glass floats; one arm wound round an anchor, one holding a ship's wheel. One skin on a skeleton (head, beard,
   // both raised arms, hind arms), inked. Its ball is drawn in code too (tools/balls/thalgrim.py): closed, the octopus
   // wound up in its own arms under the helmet, the anchor hugged below its beard, the wheel over its back; as it opens, it
   // stands up on six arms and swings out the anchor and the wheel
   thalgrim: { ball: 'models/thalgrim/ball.glb', monster: 'models/thalgrim/monster.glb', scale: 1.9 },
-  // the game's own second Subterra Bakugan, drawn in code (tools/monsters/gurzhan.py): a war mammoth in long umber hair, one
+  // the game's own second Terra Bakugan, drawn in code (tools/monsters/gurzhan.py): a war mammoth in long umber hair, one
   // whole tusk and one broken and capped with gold, a knotted carpet on its back, copper kettledrums on its shoulders, a gold
   // plate with a turquoise on its brow. One skin on a skeleton (head, trunk, legs, tail), inked. Its ball is drawn in code
   // too (tools/balls/gurzhan.py): closed, the mammoth rolled up in its carpet, trunk down in front and the tusks laid round
   // the sides under the drums; as it opens, it stands up on its feet and swings its head and tusks out
   gurzhan: { ball: 'models/gurzhan/ball.glb', monster: 'models/gurzhan/monster.glb', scale: 1.5 },
-  // the game's own second Ventus Bakugan, drawn in code (tools/monsters/yelvorn.py): a tall silver stag whose antlers are two
+  // the game's own second Zephyr Bakugan, drawn in code (tools/monsters/yelvorn.py): a tall silver stag whose antlers are two
   // junipers bent back by the wind, hung with bronze bells, a cloak of leaves over its back, a ring of jade on a red cord
   // and silk streamers along its flanks. One skin on a skeleton (neck, head, legs, tail, streamers), inked. Its ball is drawn
   // in code too (tools/balls/yelvorn.py): closed, the stag curled up with its head along its own flank and the streamers
   // wound round it; as it opens, it stands up, the neck rises and the streamers fly out behind
   yelvorn: { ball: 'models/yelvorn/ball.glb', monster: 'models/yelvorn/monster.glb', scale: 1.9 },
-  // the game's own second Haos Bakugan, drawn in code (tools/monsters/kaolith.py): a guardian lion-dog of white porcelain,
+  // the game's own second Solis Bakugan, drawn in code (tools/monsters/kaolith.py): a guardian lion-dog of white porcelain,
   // broken once and mended with gold, mane and tail of honey-coloured glaze, clouds brushed on it in cobalt, one paw on a lamp
   // of gold openwork. One skin on a skeleton (neck, head, jaw, legs, tail), inked. Its ball is drawn in code too
   // (tools/balls/kaolith.py): closed, the guardian curled up round its lamp; as it opens, it gets up and puts a paw on it
   kaolith: { ball: 'models/kaolith/ball.glb', monster: 'models/kaolith/monster.glb', scale: 1.6 },
-  // the game's own second Darkus Bakugan, drawn in code (tools/monsters/vesperoth.py): a great bat on its knuckles, amethyst
+  // the game's own second Umbra Bakugan, drawn in code (tools/monsters/vesperoth.py): a great bat on its knuckles, amethyst
   // grown into its back, wings half furled round it, leather outside and a sky of stars inside. One skin on a skeleton (neck,
   // head, jaw, arms, legs, wings), inked. Its ball is drawn in code too (tools/balls/vesperoth.py): closed, the bat asleep in
   // its own wings; as it opens, the wings come apart and show the sky on their inside
   vesperoth: { ball: 'models/vesperoth/ball.glb', monster: 'models/vesperoth/monster.glb', scale: 1.7 },
   // ---- Season 1: twelve of the game's own, drawn in code (tools/monsters/<id>.py, tools/balls/<id>.py), one skin on a skeleton,
   // inked; each ball closed and open drawn in code too
-  // Pyrus: a fox with paper lanterns lit on its tails. Its ball: closed, the fox asleep under its own tails and
+  // Ignis: a fox with paper lanterns lit on its tails. Its ball: closed, the fox asleep under its own tails and
   // lanterns; as it opens, the tails go up and every lantern with them.
   fanarix: { ball: 'models/fanarix/ball.glb', monster: 'models/fanarix/monster.glb', scale: 1.5 },
-  // Pyrus: a scorpion of blown glass, the colours still moving in it, its sting a drop that has not fallen. Its
+  // Ignis: a scorpion of blown glass, the colours still moving in it, its sting a drop that has not fallen. Its
   // ball: closed, a glassmaker's ball of a thousand little flowers, tail and tongs folded on it; as it opens,
   // tail and tongs come up.
   vitrok: { ball: 'models/vitrok/ball.glb', monster: 'models/vitrok/monster.glb', scale: 1.32 },
-  // Aquos: the old toad of the lotus pond, leaves over its back and a flower open on top. Its ball: closed, a
+  // Maris: the old toad of the lotus pond, leaves over its back and a flower open on top. Its ball: closed, a
   // pond's leaves folded shut over the sleeping toad; as it opens, it puffs up its throat and the flower opens.
   nilugor: { ball: 'models/nilugor/ball.glb', monster: 'models/nilugor/monster.glb', scale: 1.45 },
-  // Aquos: a jellyfish that moved in under a sunken ballroom's chandelier and put on the mask it found there.
+  // Maris: a jellyfish that moved in under a sunken ballroom's chandelier and put on the mask it found there.
   // Its ball: closed, a bell of blue enamel hung with pearls; as it opens, the gown comes out and the candles
   // stand up.
   velmeris: { ball: 'models/velmeris/ball.glb', monster: 'models/velmeris/monster.glb', scale: 1.8 },
@@ -229,26 +229,26 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // Terra: a serpent that wears the tiles of the palace it slept under, its hood the painted ceiling. Its ball:
   // closed, the serpent coiled with its hood spread over the coils; as it opens, it stands up out of them.
   sahrakesh: { ball: 'models/sahrakesh/ball.glb', monster: 'models/sahrakesh/monster.glb', scale: 1.7 },
-  // Ventus: a wandering mantis with a straw hat, a saffron scarf and two blunt blades of old jade. Its ball:
+  // Zephyr: a wandering mantis with a straw hat, a saffron scarf and two blunt blades of old jade. Its ball:
   // closed, a ball of woven cane under the straw hat; as it opens, the wanderer stands up and draws.
   zelmantis: { ball: 'models/zelmantis/ball.glb', monster: 'models/zelmantis/monster.glb', scale: 1.75 },
-  // Ventus: a chameleon with the stair of a drowned temple grown along its back, a wind sign lit in every
+  // Zephyr: a chameleon with the stair of a drowned temple grown along its back, a wind sign lit in every
   // stone. Its ball: closed, the chameleon rolled up in its tail with the stones round it; as it opens, the
   // stones stand up along its back.
   chamerune: { ball: 'models/chamerune/ball.glb', monster: 'models/chamerune/monster.glb', scale: 1.5 },
-  // Haos: the temple cat, cut from honey-veined alabaster, wings of enamelled feathers and the disc of the
+  // Solis: the temple cat, cut from honey-veined alabaster, wings of enamelled feathers and the disc of the
   // morning between them. Its ball: closed, the cat behind its folded enamel wings; as it opens, the wings part
   // and the disc rises.
   albasteth: { ball: 'models/albasteth/ball.glb', monster: 'models/albasteth/monster.glb', scale: 1.6 },
-  // Haos: the white bear that keeps the lighthouse: a knitted cowl, the great lens on one arm, an anchor in the
+  // Solis: the white bear that keeps the lighthouse: a knitted cowl, the great lens on one arm, an anchor in the
   // other paw. Its ball: closed, the bear rolled up in its knitting with its paws over the edge, the lens let
   // into its back; as it opens, it takes lens and anchor up.
   borealdur: { ball: 'models/borealdur/ball.glb', monster: 'models/borealdur/monster.glb', scale: 1.8 },
-  // Darkus: a spider of blued steel and brass that lives in a great stopped watch, a row of loupes for eyes.
+  // Umbra: a spider of blued steel and brass that lives in a great stopped watch, a row of loupes for eyes.
   // Its ball: closed, a clock made round, its hands at a quarter to midnight and its legs folded round it; as
   // it opens, the legs step out.
   arakhron: { ball: 'models/arakhron/ball.glb', monster: 'models/arakhron/monster.glb', scale: 1.6 },
-  // Darkus: the wolf that was chained under the open sky until its coat took the night in; it wears the collar
+  // Umbra: the wolf that was chained under the open sky until its coat took the night in; it wears the collar
   // and the broken chains. Its ball: closed, the wolf asleep in its tail, three chains round it and one lock on
   // all three; as it opens, the chains have given.
   fenrakar: { ball: 'models/fenrakar/ball.glb', monster: 'models/fenrakar/monster.glb', scale: 1.6 },

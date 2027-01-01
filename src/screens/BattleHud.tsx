@@ -382,7 +382,7 @@ function EffectChips({
           .filter(Boolean)
           .join(' · ')
         let label = ''
-        // the card's name, then what it did: "Subterra +150 → +75" (an Attribute Gate Card's name carries its own +)
+        // the card's name, then what it did: "Terra +150 → +75" (an Attribute Gate Card's name carries its own +)
         if (e.kind === 'gate') label = `▣ ${state.duel?.gate?.card.name ?? 'GATE'} → ${amount || '0'}`
         else if (e.card) {
           const a = e.card.ability

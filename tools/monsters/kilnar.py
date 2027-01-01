@@ -1,5 +1,5 @@
 """
-Kilnar, the game's own Pyrus Bakugan of the second six: a great ape who is his own forge. Crimson hair, an ash-grey back,
+Kilnar, the game's own Ignis Bakugan of the second six: a great ape who is his own forge. Crimson hair, an ash-grey back,
 a furnace door in his beaten copper breastplate, two iron flues burning on his back, and iron hammer-gauntlets he
 leans his weight on.
 """

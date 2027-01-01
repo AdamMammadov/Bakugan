@@ -227,16 +227,16 @@ export function ShieldDome({
   )
 }
 
-/** The finisher beam's colours: Darkus (black core, violet glow) or Pyrus (ember core, orange fire). */
+/** The finisher beam's colours: Umbra (black core, violet glow) or Ignis (ember core, orange fire). */
 const BEAM = {
   dark: { core: '#12001c', glow: '#a23cff', beam: '#9b35ff', heart: '#e6c8ff', ring: '#c77dff', pillar: '#8a2be2' },
   fire: { core: '#2b0600', glow: '#ff6a1a', beam: '#ff7b22', heart: '#fff0b0', ring: '#ffb347', pillar: '#e8430c' },
 }
 
 /**
- * Chaos Magnalia: a dark orb gathers at the user's mouth, a thick Darkus beam (black core, violet glow) crosses
+ * Chaos Magnalia: a dark orb gathers at the user's mouth, a thick Umbra beam (black core, violet glow) crosses
  * the field, and a pillar of darkness swallows the opponent where it lands. Hits at about `hitAt` seconds.
- * With `fire` it burns orange instead (a Pyrus finisher).
+ * With `fire` it burns orange instead (an Ignis finisher).
  */
 export function ChaosBeam({
   from,

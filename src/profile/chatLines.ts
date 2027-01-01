@@ -670,7 +670,7 @@ const ru: Lines = {
 
 export const LINES: Record<Lang, Lines> = { en, az, tr, ru }
 
-/** The word for each attribute in each language, e.g. Pyrus = "od" (az). */
+/** The word for each attribute in each language, e.g. Ignis = "od" (az). */
 export const ATTR_WORD: Record<Lang, Record<string, string>> = {
   en: { pyrus: 'fire', aquos: 'water', subterra: 'earth', ventus: 'wind', haos: 'light', darkus: 'darkness' },
   az: { pyrus: 'od', aquos: 'su', subterra: 'torpaq', ventus: 'külək', haos: 'işıq', darkus: 'qaranlıq' },

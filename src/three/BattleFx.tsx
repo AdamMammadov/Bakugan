@@ -719,7 +719,7 @@ function darkBolt(i: number): [THREE.Vector3, THREE.Vector3] {
   return [_a.clone(), _b.clone()]
 }
 
-/** A dark whirlpool opening on the ground under a Darkus Bakugan. */
+/** A dark whirlpool opening on the ground under an Umbra Bakugan. */
 function VortexDisc({ radius, dur }: { radius: number; dur: number }) {
   const mesh = useRef<THREE.Mesh>(null)
   const material = useMemo(

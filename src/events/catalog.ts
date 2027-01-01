@@ -290,7 +290,7 @@ function dailyOf(rule: RuleId, now: number): Omit<RuleEvent, 'id' | 'startsAt' |
       return {
         rule,
         name: 'Command Chaos',
-        blurb: 'Only Command Gate Cards are on the field today. Level Down, Energy Merge, Super Pyrus…',
+        blurb: 'Only Command Gate Cards are on the field today. Level Down, Energy Merge, Super Ignis…',
         rules: ['Both brawlers set Command Gate Cards only', 'A random hand of four commands each match'],
         goal: 3,
         rewards: DAILY_PRIZE,

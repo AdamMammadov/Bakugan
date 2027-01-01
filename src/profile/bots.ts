@@ -110,9 +110,9 @@ export const BOT_CLANS: BotClan[] = [
   { tag: 'VEST', name: 'Vestroia Vanguard', element: 'pyrus', motto: 'First to the field, last to fall.', founded: '2026-10-05' },
   { tag: 'BRWL', name: 'Battle Brawlers Unbound', element: 'ventus', motto: 'Brawl hard, brawl fair.', founded: '2026-10-05' },
   { tag: 'DRGN', name: 'Dragon Gate', element: 'darkus', motto: 'Every Gate Card hides a dragon.', founded: '2026-10-06' },
-  { tag: 'NOVA', name: 'Nova Haos', element: 'haos', motto: 'Shine brighter every brawl.', founded: '2026-10-07' },
+  { tag: 'NOVA', name: 'Nova Solis', element: 'haos', motto: 'Shine brighter every brawl.', founded: '2026-10-07' },
   { tag: 'TIDE', name: 'Tidebreakers', element: 'aquos', motto: 'Go with the flow, then crash the wave.', founded: '2026-10-09' },
-  { tag: 'TITN', name: 'Subterra Titans', element: 'subterra', motto: 'Solid ground, solid wins.', founded: '2026-10-11' },
+  { tag: 'TITN', name: 'Terra Titans', element: 'subterra', motto: 'Solid ground, solid wins.', founded: '2026-10-11' },
 ]
 
 /** Member ids of a CPU clan, strongest first (the first one leads it). */
