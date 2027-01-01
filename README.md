@@ -1,65 +1,7 @@
 # Bakugan Brawl Vault
 
-Interactive 3D Bakugan encyclopedia and brawl simulator.
-PC-first, English UI. Product requirements: [`docs/PRD.md`](docs/PRD.md).
+© The owner of this repository. All rights reserved.
 
-## Run
+The code, models, pictures, music, texts and other files made for this game may not be copied, changed, published or used in another work without the owner's written permission.
 
-```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check + production build
-npm run lint
-```
-
-## Flow
-
-1. **Intro** – click/any key (also unlocks browser audio).
-2. **Attribute wheel** – move the mouse around the wheel (GTA-style), click to become a brawler of that attribute. Arrow keys + Enter also work.
-3. **Attribute hub** – the Bakugan roster for that attribute.
-4. **Viewer** – 360° orbit/zoom, `Gate Card, Set!` → `Bakugan, Brawl!` transformation, live G-Power counter, Ability Cards with particle effects, evolution timeline.
-
-## Stack
-
-React 19 + TypeScript + Vite · React Three Fiber / drei / postprocessing · Zustand · Tailwind CSS v4 · Framer Motion · Howler.js
-
-```
-src/
-  data/        elements.ts, bakugan.ts  ← all content lives here
-  screens/     Intro, ElementWheel, ElementHub, Viewer
-  three/       3D scene, ball, placeholder monster, gate card, effects
-  audio/sfx.ts sound manager (real files with synthesized fallback)
-public/
-  wheel/       attribute wheel layers + icons
-  models/      drop .glb models here
-  sounds/      drop .mp3 sound effects here
-```
-
-## Adding assets
-
-### 3D models
-Put files at `public/models/<bakugan-id>/ball.glb` and `monster.glb`, then reference them in `src/data/bakugan.ts`:
-
-```ts
-models: { ball: 'models/embral/ball.glb', monster: 'models/embral/monster.glb' }
-```
-
-Without models the viewer shows procedural placeholders.
-
-Model guidelines:
-- Format `.glb` (glTF binary), ideally ≤ 5 MB, ≤ 50k triangles.
-- Ball: ~1 unit diameter, centered at origin.
-- Monster: ~3 units tall, feet at y = 0, facing +Z.
-- Check each model's license (CC-BY needs credit; keep a note of the source).
-
-### Sounds
-Drop files into `public/sounds/` with these names; anything missing falls back to a synthesized placeholder:
-
-`tick.mp3` · `select.mp3` · `start.mp3` · `gateCard.mp3` · `brawl.mp3` · `ability.mp3` · `gPower.mp3` · `hit.mp3` · `victory.mp3` · `defeat.mp3`
-
-## Credits
-
-- The 24 Bakugan, their evolutions, balls, ability cards and stories are the game's own. Their models are drawn in code (`tools/monsters`, `tools/balls`) or come from the game owner's own models.
-- Jett Marlow, his model and portrait are the game's own, drawn in code (`tools/brawlers`).
-- Masquerade brawler model and portrait: ripped from *Bakugan Battle Brawlers* (DS), via [The Models Resource](https://models.spriters-resource.com); converted with `tools/preview/convert.html`
-- Alice, Julie, Marucho, Runo, Shun, Klaus and Shuji brawler models and portraits: ripped from *Bakugan Battle Brawlers* (Wii), via [The Models Resource](https://models.spriters-resource.com)
+Brawlers still to be replaced (Alice, Julie, Klaus, Marucho, Masquerade, Runo, Shuji, Shun): models and portraits by way of [The Models Resource](https://models.spriters-resource.com).
