@@ -10,10 +10,10 @@ A = {}
 def mon(name):
     if not A: L = P0.parts(); fitted(L); A.update({q.name: q for q in L})
     return A[name]
-SP = [(0, 2.66, .78), (0, 2.62, .46), (0, 2.42, .16), (0, 1.98, -.10), (0, 1.40, -.24), (0, .92, -.34), (0, .54, -.72), (0, .32, -1.26), (0, .20, -1.84), (0, .15, -2.36)]
+SP = [(0, 2.72, .84), (0, 2.68, .50), (0, 2.42, .16), (0, 1.98, -.10), (0, 1.40, -.24), (0, .92, -.34), (0, .54, -.72), (0, .32, -1.26), (0, .20, -1.84), (0, .15, -2.36)]
 SR = (.100, .185, .400, .540, .560, .500, .360, .255, .165, .075); T = P.T = Tube(SP, SR, [(0, 1, -.1), (0, 1, -.3), (0, .8, -.7), (0, .4, -1), (0, .1, -1), (0, .5, -1), (0, 1, -.7), (0, 1, -.4), (0, 1, -.1), (0, 1, 0)], 12); P.SR = SR
-HM = Move((0, 1.19, 1.16), np.eye(3), (0, 2.63, .50), rot((1, 0, 0), .10), 1.08)
-def headcut(p): q = HM.back(p); return 1.06 - q[:, 2]
+HM = Move((0, 1.19, 1.16), np.eye(3), (0, 2.70, .58), rot((1, 0, 0), .08), 1.10)
+def headcut(p): q = HM.back(p); return np.maximum(1.06 - q[:, 2], .93 - .22 * np.clip(q[:, 2] - 1.45, 0, 1) - q[:, 1])      # (the old hands stay behind)
 # ---- limbs
 LEG = {1: [(.26, 1.00, -.20), (.56, .74, .22), (.48, .26, .02), (.50, .09, .12)], -1: [(.26, 1.00, -.20), (.52, .70, .10), (.48, .24, -.16), (.50, .09, -.06)]}
 ARM = {1: [(.40, 2.06, .10), (.84, 1.78, .16), (.74, 1.62, .62)], -1: [(-.40, 2.06, .10), (-.86, 1.72, .18), (-.86, 1.84, .66)]}
@@ -43,9 +43,9 @@ for t, a, w, h, kind, tn in ((.275, .0, .130, .88, 2, .1), (.262, -.62, .105, .5
     q, n = on_back(t, a); up = unit(n * .62 + np.array([0, .85, 0])); P.HOUSES.append((frame(q - n * .02 + up * .02, up, (np.cos(tn), 0, np.sin(tn)))[0], w, h, kind))
 P.TREES = [on_back(t, a) for t, a in ((.300, .30), (.300, -.28), (.372, .12), (.368, -.62), (.440, .02), (.440, -.92), (.442, .95), (.510, -.30), (.508, .55), (.580, .20), (.582, -.42), (.400, 1.2), (.400, -1.2))]; P.TREES = [(q, unit(n * .5 + np.array([0, 1., 0])), .15 + .05 * (i % 3)) for i, (q, n) in enumerate(P.TREES)]
 # ---- the city wall round its neck
-CO, CN = np.array([0, 2.42, .27]), unit(np.array([0, .82, .57])); cin, CM = frame(CO, CN); CR, TW = .440, [(i + .5) * 2 * np.pi / 6 for i in range(6)]
+CO, CN = np.array([0, 2.34, .27]), unit(np.array([0, .82, .57])); cin, CM = frame(CO, CN); CR, TW = .440, [(i + .5) * 2 * np.pi / 6 for i in range(6)]
 def rampart(p):
-    q = cin(p); r = np.hypot(q[:, 0], q[:, 1]); a = np.arctan2(q[:, 1], q[:, 0]); h = q[:, 2]; cren = (np.cos(a * 30) > .1) * .055; wl = np.maximum(np.abs(r - CR - .02 * (h > .085)) - .042, np.maximum(-.20 - h, h - .095 - cren)); i = np.round((a - np.pi / 6) / (np.pi / 3)); c = i * np.pi / 3 + np.pi / 6; x, y_ = r * np.cos(a - c) - CR - .010, r * np.sin(a - c); tr = np.hypot(x, y_); tu = np.maximum(tr - .088 - .012 * step(.17, .19, h), np.maximum(-.24 - h, h - .245)); ro = np.maximum((tr - .135 * (1 - (h - .235) / .27)) * .84, np.maximum(.235 - h, h - .49)); ws = np.minimum(wl, tu); intower = tu < wl
+    q = cin(p); r = np.hypot(q[:, 0], q[:, 1]); a = np.arctan2(q[:, 1], q[:, 0]); h = q[:, 2]; cren = (np.cos(a * 30) > .1) * .055; wl = np.maximum(np.abs(r - CR - .02 * (h > .085)) - .042, np.maximum(-.20 - h, h - .095 - cren)); i = np.round((a - np.pi / 6) / (np.pi / 3)); c = i * np.pi / 3 + np.pi / 6; x, y_ = r * np.cos(a - c) - CR - .010, r * np.sin(a - c); tr = np.hypot(x, y_); H0 = h; h = h + .13 * ((CM @ np.stack([np.cos(c), np.sin(c), 0 * c]))[2] > .3); tu = np.maximum(tr - .088 - .012 * step(.17, .19, h), np.maximum(-.24 - h, h - .245)); ro = np.maximum((tr - .135 * (1 - (h - .235) / .27)) * .84, np.maximum(.235 - h, h - .49)); ws = np.minimum(wl, tu); intower = tu < wl
     s = np.where(intower, np.arctan2(y_, x) * .095, a * CR); row = np.floor(h / .042); br = np.minimum(np.abs(h / .042 - row - .0), 1 - np.abs(h / .042 - row)) * .042; col = s / .070 + .5 * (row % 2); jb = np.minimum(br, np.minimum(col % 1, 1 - col % 1) * .070); u = np.where(intower, np.arctan2(y_, x), 9.); win = np.where(intower, np.maximum(np.abs(np.abs(u) - .0) * .095 - .014, np.abs(h - .115) - .034), np.maximum(np.abs(((a * 9 / np.pi) % 1) - .5) * CR * np.pi / 9 - .010, np.abs(h - .020) - .030))
     def stone(k): c = STONE * (.86 + .28 * rnd(row[k] * 7 + np.floor(col[k]), 2) + .10 * bumps(p[k], 9))[:, None]; c = lerp(c, WALL * .96, .30); c = lerp(c, MOSS, .5 * step(.2, .7, bumps(p[k], 4.4)) * step(.05, -.15, h[k])); c = lerp(c, UMBER * .8, .7 * step(.005, .001, jb[k])); wn = win[k] < 0; return np.where(wn[:, None], LAMP, c), 1. * wn
     def roof(k): rw = (h[k] - .235) / .034; c = ramp(rnd(np.floor(rw) * 13 + np.floor(np.arctan2(y_[k], x[k]) * 4) * 7 + i[k], 1), BRICK, CLAY, SAND * .95); return c

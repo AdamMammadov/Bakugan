@@ -5328,7 +5328,991 @@ export const ROSTER: Bakugan[] = [
         ]
       }
     ]
-  }
+  },
+  {
+    "id": "fanarix",
+    "name": "Fanarix",
+    "element": "pyrus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 350,
+    "brawlG": 450,
+    "description": "A fox out of the lantern festival that went home with nobody. Paper lanterns ride on its tails, every one lit from its own small fire, and it carries the last of the evening from town to town. It is light, quick and never where the smoke is.",
+    "abilities": [
+      {
+        "id": "hold-the-light",
+        "name": "Hold the Light",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "It turns every wick up at once: adds 150 G to Fanarix.",
+        "estimated": true
+      },
+      {
+        "id": "paper-wall",
+        "name": "Paper Wall",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "Forty lanterns swing in between: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "smoke-in-your-eyes",
+        "name": "Smoke in Your Eyes",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "flameWave",
+        "description": "It snuffs one tail and lets you walk through what is left of it: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "moth-to-it",
+        "name": "Moth to It",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "fireball",
+        "description": "You did not mean to come closer. You came closer: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "string-of-lanterns",
+        "name": "String of Lanterns",
+        "type": "attack",
+        "amount": 200,
+        "effect": "flameWave",
+        "description": "They go off one after another, all the way down the street.",
+        "estimated": true
+      },
+      {
+        "id": "last-dance-of-the-evening",
+        "name": "Last Dance of the Evening",
+        "type": "attack",
+        "amount": 200,
+        "effect": "fireball",
+        "description": "Round once, round twice, and a tail in your face.",
+        "estimated": true
+      },
+      {
+        "id": "up-it-goes",
+        "name": "Up It Goes",
+        "type": "attack",
+        "amount": 150,
+        "effect": "fireball",
+        "description": "One lantern, let go of at just the right moment.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Fanarix",
+        "series": "Original",
+        "gPower": 350
+      }
+    ]
+  },
+  {
+    "id": "vitrok",
+    "name": "Vitrok",
+    "element": "pyrus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 420,
+    "brawlG": 520,
+    "description": "A scorpion blown on a glassmaker's pipe and never put out to cool. The colours still move in its shell, its sting hangs like a drop that has not made up its mind to fall. People say glass is easily broken. Nobody says it twice.",
+    "abilities": [
+      {
+        "id": "back-in-the-furnace",
+        "name": "Back in the Furnace",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "It glows from the inside again: adds 150 G to Vitrok.",
+        "estimated": true
+      },
+      {
+        "id": "a-drop-at-the-end",
+        "name": "A Drop at the End",
+        "type": "attack",
+        "amount": 250,
+        "effect": "fireball",
+        "description": "It hangs, it stretches, it lets go.",
+        "estimated": true
+      },
+      {
+        "id": "thousand-flowers",
+        "name": "Thousand Flowers",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "flameWave",
+        "description": "Every little pattern in its shell looks at you at once: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "still-soft-inside",
+        "name": "Still Soft Inside",
+        "type": "drain",
+        "amount": 150,
+        "effect": "flameWave",
+        "description": "It drinks the heat out of the blow you just gave it: transfers 150 G from the opponent to Vitrok.",
+        "estimated": true
+      },
+      {
+        "id": "sharp-when-broken",
+        "name": "Sharp When Broken",
+        "type": "attack",
+        "amount": 200,
+        "effect": "flameWave",
+        "description": "Go on. Break it.",
+        "estimated": true
+      },
+      {
+        "id": "two-tongs",
+        "name": "Two Tongs",
+        "type": "attack",
+        "amount": 150,
+        "effect": "fireball",
+        "description": "This is how one holds a thing one is not finished with.",
+        "estimated": true
+      },
+      {
+        "id": "annealed",
+        "name": "Annealed",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "Slowly, slowly, and then nothing will crack it: cancels the opponent's last ability card.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Vitrok",
+        "series": "Original",
+        "gPower": 420
+      }
+    ]
+  },
+  {
+    "id": "nilugor",
+    "name": "Nilugor",
+    "element": "aquos",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 430,
+    "brawlG": 530,
+    "description": "The old toad of the lotus pond. Leaves have grown over its back, a flower opens there every morning, and it has sat so long in one place that the water goes round it politely. It fights the way it does everything: once, and with its whole weight.",
+    "abilities": [
+      {
+        "id": "full-breath",
+        "name": "Full Breath",
+        "type": "boost",
+        "amount": 200,
+        "effect": "aura",
+        "description": "It fills up slowly, and goes on filling up: adds 200 G to Nilugor.",
+        "estimated": true
+      },
+      {
+        "id": "sit-on-it",
+        "name": "Sit on It",
+        "type": "attack",
+        "amount": 250,
+        "effect": "waterSphere",
+        "description": "No hurry at all, and no way out from under.",
+        "estimated": true
+      },
+      {
+        "id": "lily-pad",
+        "name": "Lily Pad",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "The blow lands on a leaf and floats off: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "pond-in-the-rain",
+        "name": "Pond in the Rain",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "waterJet",
+        "description": "Every drop makes a ring, and every ring takes a little: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "quicker-than-it-looks",
+        "name": "Quicker Than It Looks",
+        "type": "attack",
+        "amount": 150,
+        "effect": "waterJet",
+        "description": "The tongue was out and back before you saw it move.",
+        "estimated": true
+      },
+      {
+        "id": "morning-lotus",
+        "name": "Morning Lotus",
+        "type": "drain",
+        "amount": 100,
+        "effect": "waterSphere",
+        "description": "The flower on its back opens and drinks: transfers 100 G from the opponent to Nilugor.",
+        "estimated": true
+      },
+      {
+        "id": "everybody-out-of-the-water",
+        "name": "Everybody Out of the Water",
+        "type": "attack",
+        "amount": 200,
+        "effect": "waterSphere",
+        "description": "It jumps in. The pond jumps out.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Nilugor",
+        "series": "Original",
+        "gPower": 430
+      }
+    ]
+  },
+  {
+    "id": "velmeris",
+    "name": "Velmeris",
+    "element": "aquos",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 360,
+    "brawlG": 460,
+    "description": "When the ballroom went down with the ship the chandelier kept burning. Something soft and very old moved in under it, put on the mask that was lying there and learned to dance. It bows before it strikes, and it expects you to bow as well.",
+    "abilities": [
+      {
+        "id": "may-i-have-this-dance",
+        "name": "May I Have This Dance",
+        "type": "drain",
+        "amount": 150,
+        "effect": "waterSphere",
+        "description": "It leads, and you find you are giving it everything: transfers 150 G from the opponent to Velmeris.",
+        "estimated": true
+      },
+      {
+        "id": "all-candles-lit",
+        "name": "All Candles Lit",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "The lights come up again at the bottom of the sea: adds 150 G to Velmeris.",
+        "estimated": true
+      },
+      {
+        "id": "behind-the-mask",
+        "name": "Behind the Mask",
+        "type": "weaken",
+        "amount": 200,
+        "effect": "waterSphere",
+        "description": "It lifts it. Only a little: subtracts 200 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "curtsy",
+        "name": "Curtsy",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It goes down so gracefully that the blow passes over: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "train-of-the-gown",
+        "name": "Train of the Gown",
+        "type": "attack",
+        "amount": 150,
+        "effect": "waterJet",
+        "description": "It is four times as long as you thought, and it stings.",
+        "estimated": true
+      },
+      {
+        "id": "the-chandelier-comes-down",
+        "name": "The Chandelier Comes Down",
+        "type": "attack",
+        "amount": 250,
+        "effect": "waterSphere",
+        "description": "The whole of it, lights and all.",
+        "estimated": true
+      },
+      {
+        "id": "string-of-pearls",
+        "name": "String of Pearls",
+        "type": "attack",
+        "amount": 150,
+        "effect": "waterJet",
+        "description": "Counted out one by one, rather hard.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Velmeris",
+        "series": "Original",
+        "gPower": 360
+      }
+    ]
+  },
+  {
+    "id": "pangrell",
+    "name": "Pangrell",
+    "element": "subterra",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 440,
+    "brawlG": 540,
+    "description": "When the hill slid, the pangolin curled round the houses, and when it was over it got up again with the whole town on its back. The lamps are still lit up there. It walks carefully, carries the key of the gate in its claws, and will not be hurried by anyone.",
+    "abilities": [
+      {
+        "id": "curl-round-them",
+        "name": "Curl Round Them",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "Tiles out, town in: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "ring-the-bell",
+        "name": "Ring the Bell",
+        "type": "boost",
+        "amount": 200,
+        "effect": "aura",
+        "description": "The bell in the tower goes, and everyone up there holds on: adds 200 G to Pangrell.",
+        "estimated": true
+      },
+      {
+        "id": "downhill",
+        "name": "Downhill",
+        "type": "attack",
+        "amount": 250,
+        "effect": "quake",
+        "description": "It rolls itself up and lets the slope do the rest.",
+        "estimated": true
+      },
+      {
+        "id": "loose-tiles",
+        "name": "Loose Tiles",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "Watch your head. And again. And again.",
+        "estimated": true
+      },
+      {
+        "id": "gate-shut",
+        "name": "Gate Shut",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "quake",
+        "description": "Turned twice in the lock: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "sweep-the-street",
+        "name": "Sweep the Street",
+        "type": "attack",
+        "amount": 200,
+        "effect": "quake",
+        "description": "One stroke of the tail, kerb to kerb.",
+        "estimated": true
+      },
+      {
+        "id": "toll-at-the-bridge",
+        "name": "Toll at the Bridge",
+        "type": "drain",
+        "amount": 100,
+        "effect": "quake",
+        "description": "Nobody goes over for nothing: transfers 100 G from the opponent to Pangrell.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Pangrell",
+        "series": "Original",
+        "gPower": 440
+      }
+    ]
+  },
+  {
+    "id": "sahrakesh",
+    "name": "Sahrakesh",
+    "element": "subterra",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 370,
+    "brawlG": 470,
+    "description": "The caravans knew the palace by its blue tiles, then the sand came and took it. The serpent that slept under the floor came up wearing them. When it spreads its hood you see the old ceiling again, star by star, and by then it is too late to look away.",
+    "abilities": [
+      {
+        "id": "counting-the-tiles",
+        "name": "Counting the Tiles",
+        "type": "weaken",
+        "amount": 200,
+        "effect": "quake",
+        "description": "You start in one corner and never reach the other: subtracts 200 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "under-the-floor",
+        "name": "Under the Floor",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "Sand, and nothing on it but a line: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "the-whole-ceiling",
+        "name": "The Whole Ceiling",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "The hood opens, star by star: adds 150 G to Sahrakesh.",
+        "estimated": true
+      },
+      {
+        "id": "noon",
+        "name": "Noon",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "aura",
+        "description": "No shadow anywhere, and no water: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "turn-upon-turn",
+        "name": "Turn upon Turn",
+        "type": "attack",
+        "amount": 200,
+        "effect": "quake",
+        "description": "Once round is a warning. It goes round four times.",
+        "estimated": true
+      },
+      {
+        "id": "dune-walks-at-night",
+        "name": "Dune Walks at Night",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "You camped beside it. It has moved.",
+        "estimated": true
+      },
+      {
+        "id": "straight-as-a-thread",
+        "name": "Straight as a Thread",
+        "type": "attack",
+        "amount": 200,
+        "effect": "quake",
+        "description": "All that coil, for one short line.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Sahrakesh",
+        "series": "Original",
+        "gPower": 370
+      }
+    ]
+  },
+  {
+    "id": "zelmantis",
+    "name": "Zelmantis",
+    "element": "ventus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 380,
+    "brawlG": 480,
+    "description": "A wanderer from the bamboo wood with a straw hat over its eyes and a saffron scarf in the wind. It has two blades of old jade that it keeps blunt, because it has never needed the edge, and it would really rather have finished its tea.",
+    "abilities": [
+      {
+        "id": "hat-down",
+        "name": "Hat Down",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It tips the brim, and the blow goes by overhead: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "blunt-is-enough",
+        "name": "Blunt Is Enough",
+        "type": "attack",
+        "amount": 250,
+        "effect": "tornado",
+        "description": "One step, one cut, and it is already walking on.",
+        "estimated": true
+      },
+      {
+        "id": "fan-and-fan-again",
+        "name": "Fan and Fan Again",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "tornado",
+        "description": "The left fan takes your balance, the right one takes your breath: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "leaf-on-the-water",
+        "name": "Leaf on the Water",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "It stands quite still, and gets better at it: adds 150 G to Zelmantis.",
+        "estimated": true
+      },
+      {
+        "id": "tea-first",
+        "name": "Tea First",
+        "type": "boost",
+        "amount": 100,
+        "effect": "aura",
+        "description": "You may wait: adds 100 G to Zelmantis.",
+        "estimated": true
+      },
+      {
+        "id": "bend-dont-break",
+        "name": "Bend, Don't Break",
+        "type": "drain",
+        "amount": 100,
+        "effect": "tornado",
+        "description": "The harder the wind, the further it swings back: transfers 100 G from the opponent to Zelmantis.",
+        "estimated": true
+      },
+      {
+        "id": "bamboo-rain",
+        "name": "Bamboo Rain",
+        "type": "attack",
+        "amount": 200,
+        "effect": "tornado",
+        "description": "It cut the grove some time ago. Now it falls.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Zelmantis",
+        "series": "Original",
+        "gPower": 380
+      }
+    ]
+  },
+  {
+    "id": "chamerune",
+    "name": "Chamerune",
+    "element": "ventus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 390,
+    "brawlG": 490,
+    "description": "The weather keeper of the drowned temple. It slept on the stair so long that the stones came away with it, each with its wind sign cut in it and lit. One of its eyes watches you, the other watches the clouds, and the clouds do as they are told.",
+    "abilities": [
+      {
+        "id": "the-third-stone",
+        "name": "The Third Stone",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "It reads the sign out loud, and the wind answers: adds 150 G to Chamerune.",
+        "estimated": true
+      },
+      {
+        "id": "not-that-green",
+        "name": "Not That Green",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "You were looking straight at it: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "one-eye-on-you",
+        "name": "One Eye on You",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "tornado",
+        "description": "The other one is on the way out you were counting on: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "change-in-the-weather",
+        "name": "Change in the Weather",
+        "type": "drain",
+        "amount": 150,
+        "effect": "tornado",
+        "description": "It was with you a moment ago: transfers 150 G from the opponent to Chamerune.",
+        "estimated": true
+      },
+      {
+        "id": "longer-than-itself",
+        "name": "Longer Than Itself",
+        "type": "attack",
+        "amount": 200,
+        "effect": "tornado",
+        "description": "The tongue. It is a good deal longer than itself.",
+        "estimated": true
+      },
+      {
+        "id": "wound-up",
+        "name": "Wound Up",
+        "type": "attack",
+        "amount": 200,
+        "effect": "tornado",
+        "description": "It has been winding that tail since the rains.",
+        "estimated": true
+      },
+      {
+        "id": "stair-of-the-temple",
+        "name": "Stair of the Temple",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "All nine steps, one after the other.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Chamerune",
+        "series": "Original",
+        "gPower": 390
+      }
+    ]
+  },
+  {
+    "id": "albasteth",
+    "name": "Albasteth",
+    "element": "haos",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 340,
+    "brawlG": 440,
+    "description": "The temple cat, cut from one block of honey-veined alabaster so thin that a lamp behind it shows through. It wears glass beads and enamel feathers, and between its wings it carries the disc of the morning. It is small, it is light, and it has never once come when it was called.",
+    "abilities": [
+      {
+        "id": "morning-between-the-wings",
+        "name": "Morning Between the Wings",
+        "type": "boost",
+        "amount": 200,
+        "effect": "lightBeam",
+        "description": "The disc clears the horizon: adds 200 G to Albasteth.",
+        "estimated": true
+      },
+      {
+        "id": "lamp-behind-the-stone",
+        "name": "Lamp Behind the Stone",
+        "type": "boost",
+        "amount": 100,
+        "effect": "aura",
+        "description": "You can see the light through it, and the light is getting nearer: adds 100 G to Albasteth.",
+        "estimated": true
+      },
+      {
+        "id": "off-the-shelf",
+        "name": "Off the Shelf",
+        "type": "attack",
+        "amount": 150,
+        "effect": "lightBeam",
+        "description": "It looks you in the eye while it pushes.",
+        "estimated": true
+      },
+      {
+        "id": "slow-blink",
+        "name": "Slow Blink",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "lightBeam",
+        "description": "It has decided you are not worth getting up for: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "not-when-called",
+        "name": "Not When Called",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It heard you perfectly well: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "every-feather-a-ray",
+        "name": "Every Feather a Ray",
+        "type": "attack",
+        "amount": 250,
+        "effect": "lightBeam",
+        "description": "It opens both wings, with the sun behind them.",
+        "estimated": true
+      },
+      {
+        "id": "warm-spot",
+        "name": "Warm Spot",
+        "type": "drain",
+        "amount": 100,
+        "effect": "aura",
+        "description": "It lies down exactly where you were getting your strength from: transfers 100 G from the opponent to Albasteth.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Albasteth",
+        "series": "Original",
+        "gPower": 340
+      }
+    ]
+  },
+  {
+    "id": "borealdur",
+    "name": "Borealdur",
+    "element": "haos",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 410,
+    "brawlG": 510,
+    "description": "When the last keeper rowed away the white bear took over the lighthouse. It wears his knitted cowl, carries the great lens on one arm for a shield and the anchor of the boat in the other paw, and no ship has gone on the rocks since.",
+    "abilities": [
+      {
+        "id": "light-the-lamp",
+        "name": "Light the Lamp",
+        "type": "boost",
+        "amount": 150,
+        "effect": "lightBeam",
+        "description": "Eight rings of glass, and one flame behind them: adds 150 G to Borealdur.",
+        "estimated": true
+      },
+      {
+        "id": "behind-the-lens",
+        "name": "Behind the Lens",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "Whatever you throw comes back as light: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "anchor-away",
+        "name": "Anchor Away",
+        "type": "attack",
+        "amount": 250,
+        "effect": "quake",
+        "description": "It was made to stop a ship.",
+        "estimated": true
+      },
+      {
+        "id": "sweep-of-the-beam",
+        "name": "Sweep of the Beam",
+        "type": "attack",
+        "amount": 200,
+        "effect": "lightBeam",
+        "description": "Round it comes. You have about nine seconds.",
+        "estimated": true
+      },
+      {
+        "id": "fog-coming-in",
+        "name": "Fog Coming In",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "aura",
+        "description": "First the horizon goes, then the hand before your face: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "thin-ice",
+        "name": "Thin Ice",
+        "type": "weaken",
+        "amount": 100,
+        "effect": "quake",
+        "description": "It knows which piece holds. You do not: subtracts 100 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "wet-bear",
+        "name": "Wet Bear",
+        "type": "attack",
+        "amount": 150,
+        "effect": "waterJet",
+        "description": "It has just come out, and it shakes itself. Right here.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Borealdur",
+        "series": "Original",
+        "gPower": 410
+      }
+    ]
+  },
+  {
+    "id": "arakhron",
+    "name": "Arakhron",
+    "element": "darkus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 330,
+    "brawlG": 430,
+    "description": "The watchmaker's shop has been shut for a hundred years, and something in it has been winding itself. Legs of blued steel, a row of loupes for eyes, and the great stopped watch it lives in held up behind. It is always a quarter to midnight. That is late enough.",
+    "abilities": [
+      {
+        "id": "quarter-to-midnight",
+        "name": "Quarter to Midnight",
+        "type": "weaken",
+        "amount": 200,
+        "effect": "shadowOrb",
+        "description": "You had more time than that. You are sure you did: subtracts 200 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "wind-it-up",
+        "name": "Wind It Up",
+        "type": "boost",
+        "amount": 150,
+        "effect": "aura",
+        "description": "Click, click, click: adds 150 G to Arakhron.",
+        "estimated": true
+      },
+      {
+        "id": "stolen-minutes",
+        "name": "Stolen Minutes",
+        "type": "drain",
+        "amount": 150,
+        "effect": "shadowOrb",
+        "description": "Only one or two. You will hardly miss them: transfers 150 G from the opponent to Arakhron.",
+        "estimated": true
+      },
+      {
+        "id": "stop-the-clock",
+        "name": "Stop the Clock",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "The blow hangs in the air, and stays there: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "eight-hands",
+        "name": "Eight Hands",
+        "type": "attack",
+        "amount": 200,
+        "effect": "shadowOrb",
+        "description": "And every one of them points at you.",
+        "estimated": true
+      },
+      {
+        "id": "the-weight-drops",
+        "name": "The Weight Drops",
+        "type": "attack",
+        "amount": 200,
+        "effect": "quake",
+        "description": "It has been on its way down since noon.",
+        "estimated": true
+      },
+      {
+        "id": "strike-one",
+        "name": "Strike One",
+        "type": "attack",
+        "amount": 150,
+        "effect": "shadowOrb",
+        "description": "It does not go on to two.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Arakhron",
+        "series": "Original",
+        "gPower": 330
+      }
+    ]
+  },
+  {
+    "id": "fenrakar",
+    "name": "Fenrakar",
+    "element": "darkus",
+    "brawler": "Game Owner",
+    "series": "Original",
+    "baseG": 400,
+    "brawlG": 500,
+    "description": "They tied the wolf up under the open sky with three chains no smith could break, and it sat so many winters looking up that its coat took the night in. It wears the collar still. The chains it pulled in two swing from its feet and ring when it runs.",
+    "abilities": [
+      {
+        "id": "no-smith-could-break-them",
+        "name": "No Smith Could Break Them",
+        "type": "boost",
+        "amount": 200,
+        "effect": "aura",
+        "description": "It did not ask a smith: adds 200 G to Fenrakar.",
+        "estimated": true
+      },
+      {
+        "id": "end-of-the-chain",
+        "name": "End of the Chain",
+        "type": "attack",
+        "amount": 200,
+        "effect": "shadowOrb",
+        "description": "You thought you were standing just outside it.",
+        "estimated": true
+      },
+      {
+        "id": "howl-for-the-lost-star",
+        "name": "Howl for the Lost Star",
+        "type": "weaken",
+        "amount": 150,
+        "effect": "shadowOrb",
+        "description": "It leaves a gap in the sky, and in you: subtracts 150 G from the opponent.",
+        "estimated": true
+      },
+      {
+        "id": "loose",
+        "name": "Loose",
+        "type": "attack",
+        "amount": 250,
+        "effect": "shadowOrb",
+        "description": "Three winters of standing still, all of them at once.",
+        "estimated": true
+      },
+      {
+        "id": "hunters-night",
+        "name": "Hunter's Night",
+        "type": "drain",
+        "amount": 100,
+        "effect": "shadowOrb",
+        "description": "It has had your scent since the edge of the wood: transfers 100 G from the opponent to Fenrakar.",
+        "estimated": true
+      },
+      {
+        "id": "dark-between-the-stars",
+        "name": "Dark Between the Stars",
+        "type": "shield",
+        "amount": 0,
+        "effect": "shieldDome",
+        "description": "It shuts its eyes, and there is only the night: cancels the opponent's last ability card.",
+        "estimated": true
+      },
+      {
+        "id": "iron-on-stone",
+        "name": "Iron on Stone",
+        "type": "attack",
+        "amount": 150,
+        "effect": "quake",
+        "description": "You hear it coming. That does not help.",
+        "estimated": true
+      }
+    ],
+    "evolutions": [
+      {
+        "name": "Fenrakar",
+        "series": "Original",
+        "gPower": 400
+      }
+    ]
+  },
 ]
 
 /** The original six Bakugan's ability cards (their other facts are in bakugan.ts). */

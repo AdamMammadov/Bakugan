@@ -14,8 +14,8 @@ def mon(name):
 # ---- how it stands
 TRUNK = [(0, 1.00, -.06), (0, 1.34, -.02), (0, 1.70, .02), (0, 1.94, .06), (0, 2.16, .12)]; TR = (.215, .185, .215, .135, .120)
 LEG = {1: [(.13, 1.02, -.04), (.27, .72, .22), (.25, .34, -.14), (.26, .10, -.04)], -1: [(.13, 1.02, -.04), (.21, .68, .14), (.20, .33, -.24), (.21, .10, -.14)]}
-ARM = {1: [(.20, 1.80, .02), (.46, 1.50, .02), (.62, 1.64, .40)], -1: [(-.20, 1.80, .02), (-.46, 1.44, .02), (-.44, 1.56, .44)]}
-PA, PB = np.array([-.52, .02, .60]), np.array([-.40, 3.66, .30]); PX = unit(PB - PA)                    # the pole
+ARM = {1: [(.20, 1.80, .02), (.46, 1.50, .02), (.62, 1.64, .40)], -1: [(-.20, 1.80, .02), (-.54, 1.42, .00), (-.775, 1.56, .437)]}
+PA, PB = np.array([-.66, .02, .56]), np.array([-1.00, 3.66, .34]); PX = unit(PB - PA)                    # the pole
 def pole_at(y): return PA + PX * ((y - PA[1]) / PX[1])
 HR, HL = pole_at(1.56), np.array(ARM[1][2]) + [.02, .05, .05]; FX = unit(np.array([.20, .92, .10]))              # right hand on the pole, the left on the fan
 def flesh(p):
@@ -71,10 +71,11 @@ def belt(p):
     return [Shape(d, lambda k: STRAW * (.82 + .20 * tw[k] + .16 * speck(p[k], 46))[:, None], lambda k: np.clip(.2 - .8 * tw[k] + .3 * speck(p[k], 60), 0, 1), (0, .82)), Shape(hs * .9, lambda k: STRAW * (.86 + .24 * h[k])[:, None], lambda k: np.clip(.5 - .6 * h[k], 0, 1), (0, .85)), Shape(np.minimum(bell, band), lambda k: beaten(p[k], BRASS, .022, .25), lambda k: dents(p[k], .022) * .25, MB)]
 # ---- the pole, its tiers of lanterns and the paper flame on top
 TIERS = [(2.50, .56, 4), (2.96, .42, 3), (3.36, .24, 2)]; TX = unit(np.cross(PX, [0, 0, 1.])); TX = -TX if TX[0] < 0 else TX
-HANG = [(pole_at(y) + TX * (L * .92 * (2 * i / (n - 1) - 1)) + [0, -.02, .055], .62) for y, L, n in TIERS for i in range(n)]
+BOW = .34                                                             # the cross-canes hang like a bow under their load
+HANG = [(pole_at(y) + TX * (L * .92 * (2 * i / (n - 1) - 1)) - PX * (BOW * (L * .92 * (2 * i / (n - 1) - 1))**2) + [0, -.02, .055], .62) for y, L, n in TIERS for i in range(n)]
 def bamboo(p):
     q = p - PA; h = q @ PX; r = np.linalg.norm(q - h[:, None] * PX, axis=1); L = np.linalg.norm(PB - PA); nd = np.abs((h / .34) % 1 - .5) * 2; ring = step(.93, .99, nd); d = np.maximum(r - .031 - .006 * ring + .004 * step(.90, .86, nd) * step(.80, .88, nd), np.abs(h - L / 2) - L / 2); s = h / .34; kn = np.full(len(p), 9.)
-    for y, l, n in TIERS: c = pole_at(y) + [0, 0, .045]; e = p - c; t = e @ TX; b = np.maximum(np.linalg.norm(e - t[:, None] * TX, axis=1) - .0175 - .003 * step(.9, .98, np.abs((t / .16) % 1 - .5) * 2), np.abs(t) - l); d = np.minimum(d, b); g = pole_at(y); kq = p - g - [0, 0, .020]; kn = np.minimum(kn, np.maximum(np.maximum(np.hypot(kq @ PX * 1.0, kq @ TX) - .052, np.abs(kq[:, 2]) - .062), -9) - .004 * np.sin(kq @ PX * 260))
+    for y, l, n in TIERS: c = pole_at(y) + [0, 0, .045]; e = p - c; t = e @ TX; b = np.maximum(np.linalg.norm(e - t[:, None] * TX + (BOW * np.clip(t, -l, l)**2)[:, None] * PX, axis=1) - .0175 - .003 * step(.9, .98, np.abs((t / .16) % 1 - .5) * 2), np.abs(t) - l); d = np.minimum(d, b); g = pole_at(y); kq = p - g - [0, 0, .020]; kn = np.minimum(kn, np.maximum(np.maximum(np.hypot(kq @ PX * 1.0, kq @ TX) - .052, np.abs(kq[:, 2]) - .062), -9) - .004 * np.sin(kq @ PX * 260))
     return [Shape(d, lambda k: lerp(ramp(np.clip(.55 + .30 * bumps(p[k], 4) + .22 * strands(p[k], np.tile(PX, (len(k), 1)), 40, 7), 0, 1), BAMD, BAMB, BAMB * 1.12), BAMD * .8, .7 * ring[k]), lambda k: .6 * step(.86, .92, nd[k]) * step(.99, .93, nd[k]), (0, .42)), Shape(kn * .8, lambda k: STRAW * (.8 + .2 * np.sin(p[k] @ PX * 260))[:, None], lambda k: .5 * (np.sin(p[k] @ PX * 260) < -.4), (0, .85))]
 def lanterns(p):
     O = np.array([o for o, s in HANG]); SZ = .62; w = cKDTree(O + [0, -.17, 0]).query(p)[1]; q = (p - O[w]) / SZ; r = np.hypot(q[:, 0], q[:, 2]); y = q[:, 1]; a = np.arctan2(q[:, 0], q[:, 2]) + .4 * np.sin(w * 2.1); rib = np.abs(((y + .13) / .0315) % 1 - .5) * 2; on = step(-.125, -.140, y) * step(-.395, -.380, y); b = spun(r, y, F.LAMP) * .9 - .0050 * (1 - rib**2) * on; cap = np.abs(y + .26) > .131; cd = np.maximum(r - .012, np.abs(y + .035) - .085); ts = np.maximum(r - np.interp(-y, [.42, .435, .455, .47, .56, .60], [.012, .024, .013, .024, .034, .032]), np.abs(y + .51) - .090) * .85; A_ = (a + np.pi / 2) % np.pi - np.pi / 2; fire, inner = flame_(A_ * .13 / .045, (y + .345) / .17, .95, w * 1.)

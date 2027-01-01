@@ -1,0 +1,57 @@
+"""
+Mirage Sahrakesh, Sahrakesh evolved: the serpent has left its courtyard and taken the carpet with it. It rides coiled in the middle of
+the flying rug, the brass lamp of the hall before it, its neck drawn up to its whole height; and behind the tiled hood seven more
+leaves of glazed tile have opened like a fan. Seen from far away over hot sand, no one can say how near it is.
+"""
+from creature import *
+HERE = os.path.dirname(os.path.abspath(__file__)); P0 = load(os.path.join(HERE, 'sahrakesh.py'), 'courtyard'); N = load(os.path.join(HERE, 'sahrakesh.py'), 'rider')
+TURQ, LAPIS, GOLD, WHITE, SANDY, OCHRE, BRICK, RUST, NIGHT, CORAL, GLAZE, GILT = (getattr(N, k) for k in ('TURQ', 'LAPIS', 'GOLD', 'WHITE', 'SANDY', 'OCHRE', 'BRICK', 'RUST', 'NIGHT', 'CORAL', 'GLAZE', 'GILT')); MADDER, INDIGO, THREAD, CREAM = np.array([156, 34, 40.]), np.array([24, 34, 78.]), np.array([224, 178, 98.]), np.array([238, 226, 196.])
+A = {}
+def mon(name):
+    if not A: L = P0.parts(); fitted(L); A.update({q.name: q for q in L})
+    return A[name]
+UPN = np.array([0, .74, .02]); K = 1.12
+def path(): return [(np.cos(a) * r, y + .34, np.sin(a) * r * .95) for a, r, y in ((-1.0, 1.10, .11), (-.3, 1.10, .14), (.4, 1.08, .18), (1.2, 1.02, .22), (2.0, .98, .25), (2.8, .96, .27), (3.6, .94, .29), (4.4, .90, .36), (5.2, .80, .52), (6.0, .70, .68), (6.8, .64, .82), (7.6, .54, .96))] + [(-.22, 1.52, -.10), (-.30, 1.88, -.42), (-.06, 2.34, -.52), (.03, 2.76, -.36), (.01, 3.10, -.12), (0, 3.32, .14)]
+SR = (.060, .110, .165, .205, .235, .255, .265, .270, .272, .270, .265, .260, .255, .250, .235, .212, .188, .170); bk = [np.array([0, 1., 0])] * 11 + [np.array([0, .9, -.4]), np.array([-.2, .4, -.9]), np.array([0, -.1, -1.]), np.array([0, 0, -1.]), np.array([0, .3, -1.]), np.array([0, .6, -.8]), np.array([0, .8, -.6])]
+SP = path(); T = N.T = Tube(SP, SR, [unit(b) for b in bk], 12); N.SR = SR; N.HO = np.array([0, 2.86, -.28]); N.VL = float(T.at(np.array([SP[-1]], float))[3][0]); N.flat = lambda p: p + N.HF * (((p - N.HO) @ N.HF) * .85 * step(-1.15, -.6, (p - N.HO) @ N.HU) * step(.60, .34, (p - N.HO) @ N.HU))[:, None]
+HM = Move(P0.HC, np.eye(3), (0, 3.36, .17), rot((1, 0, 0), .03), K); HD = Move(P0.HO, np.eye(3), N.HO, np.eye(3), K)
+# ---- the carpet
+RX, RZ, RY = 1.52, 1.98, .20
+def lie(x, z): c = np.clip(np.abs(x) / RX, 0, 1.15) * np.clip(np.abs(z) / RZ, 0, 1.15); return RY + .075 * np.sin(z * 2.3 + .7) + .035 * np.sin(x * 2.6 + z * 1.4) + .10 * np.clip(np.abs(x) / RX, 0, 1.2)**3 + .30 * np.clip(c - .42, 0, 1)**1.4 + .16 * step(1.3, 2.2, z) * 1.0
+def sheet(p): x, y, z = p.T; e = .01; h = lie(x, z); gx, gz = (lie(x + e, z) - h) / e, (lie(x, z + e) - h) / e; return (y - h) / np.sqrt(1 + gx * gx + gz * gz)
+CORN = [np.array([sx * (RX - .01), lie(np.array([RX]), np.array([RZ]))[0] if 0 else float(lie(np.array([sx * RX]), np.array([sz * RZ]))[0]), sz * (RZ - .01)]) for sx in (1, -1) for sz in (1, -1)]
+def rug(p):
+    x, y, z = p.T; f = sheet(p); ex, ez = RX - np.abs(x), RZ - np.abs(z); e = np.minimum(ex, ez); d = np.maximum(np.abs(f) - .020, -e) - .010; d = np.minimum(d, np.hypot(np.maximum(-ex, np.where(ez < 0, .05, 0)) * 0 + np.abs(e) + 9 * (e < -.05), f) - .030 + 0 * x)
+    tx = (np.round(x / .062 - .5) + .5) * .062; o = np.clip(-ez, 0, .3); wv = .012 * np.sin(o * 26 + tx * 40); fr = np.maximum(np.hypot(x - tx - wv, f + .9 * o**2) - .0185 - .006 * step(.045, .02, np.abs(o - .05)), np.maximum(-ez - .235, np.maximum(ez - .01, -ex))) * .9
+    g = .0250; q = np.stack([np.round(x / g) * g, np.round(z / g) * g], 1); X, Z = np.abs(q[:, 0]), np.abs(q[:, 1]); E = np.minimum(RX - X, RZ - Z); al = np.where(RX - X < RZ - Z, q[:, 1], q[:, 0])
+    def paint(k):
+        X_, Z_, E_, l = X[k], Z[k], E[k], al[k]; a = np.arctan2(X_, Z_); r = np.hypot(X_ / .78, Z_ / 1.08); lobe = 1 + .055 * np.cos(16 * a); med = r / lobe; c = np.tile(INDIGO * 1.05, (len(k), 1)); u, v = X_ / .27, Z_ / .27; i, j = np.round(u), np.round(v); b1 = np.hypot(u - i, v - j); pet = b1 < .30 + .07 * np.cos(6 * np.arctan2(u - i, v - j)); odd = (i + j) % 2 == 0; c = np.where((pet & odd)[:, None], np.where((b1 < .13)[:, None], MADDER, THREAD), c); vine = np.abs(np.sin(u * np.pi) * np.sin(v * np.pi)) < .055; c = np.where((vine & ~pet)[:, None], TURQ * .62, c)
+        cr = np.hypot((X_ - 1.10) / .62, (Z_ - 1.56) / .72) / (1 + .06 * np.cos(14 * np.arctan2(X_ - 1.10, Z_ - 1.56))); c = np.where((cr < 1)[:, None], MADDER, c); c = np.where((np.abs(cr - 1) < .06)[:, None], CREAM, c); c = np.where((cr < .55)[:, None], TURQ * .80, c); c = np.where((np.abs(cr - .55) < .05)[:, None], THREAD, c)
+        for R, C_ in ((1., MADDER), (.92, CREAM), (.86, MADDER * .95), (.66, THREAD), (.60, TURQ * .8), (.40, CREAM), (.35, INDIGO), (.16, THREAD)): c = np.where((med < R)[:, None], C_, c)
+        w = np.abs(((l / .40) % 1) - .5) * .40; s_ = np.abs(w) + np.abs(E_ - .215); c = np.where((E_ < .335)[:, None], MADDER, c); c = np.where(((E_ < .335) & (s_ < .115))[:, None], CREAM, c); c = np.where(((E_ < .335) & (s_ < .082))[:, None], INDIGO, c); c = np.where(((E_ < .335) & (s_ < .040))[:, None], THREAD, c); w2 = .20 - w; c = np.where(((E_ < .335) & (np.hypot(w2, E_ - .215) < .042))[:, None], TURQ * .9, c)
+        for lo_, hi_, C_ in ((.335, .365, THREAD), (.365, .425, TURQ * .62), (.425, .450, CREAM), (.085, .110, THREAD), (.0, .085, INDIGO)): c = np.where(((E_ >= lo_) & (E_ < hi_))[:, None], C_, c)
+        c = np.where(((E_ >= .365) & (E_ < .425) & (((l / .10) % 1) < .5))[:, None], CREAM, c); und = f[k] < -.012; c = np.where(und[:, None], c * .55 + 30, c); return c * (.90 + .14 * rnd(np.round(x[k] / g) * 7 + np.round(z[k] / g) * 13, 1) + .05 * bumps(p[k], 3))[:, None]
+    knot = np.maximum(np.abs(((x / g) % 1) - .5), np.abs(((z / g) % 1) - .5)) * 2
+    ta, tb = np.full(len(p), 9.), np.full(len(p), 9.); th = np.zeros(len(p))
+    for c in CORN: q_ = p - c; r = np.hypot(q_[:, 0], q_[:, 2]); a = np.arctan2(q_[:, 0], q_[:, 2]); hd = np.minimum(np.linalg.norm(q_ + [0, .02, 0], axis=1) - .062, np.hypot(np.maximum(r - .044, 0), q_[:, 1] + .095) - .018); t = np.clip(-(q_[:, 1] + .10) / .27, 0, 1); sk = np.maximum(r - .046 - .040 * t**.7 - .006 * np.sin(a * 13), np.maximum(-.37 - q_[:, 1] - .012 * np.sin(a * 7), q_[:, 1] + .09)) * .9; th = np.where(sk < tb, np.sin(a * 13), th); ta, tb = np.minimum(ta, hd), np.minimum(tb, sk)
+    return [Shape(np.minimum(d, 9), paint, lambda k: .55 * step(.70, .98, knot[k]), (0, .96)), Shape(fr, lambda k: CREAM * (.86 + .12 * rnd(np.round(tx[k] / .062 * 2), 3))[:, None], None, (0, .9)), Shape(ta, lambda k: beaten(p[k], GOLD, .02, .3, 1.), None, GILT), Shape(tb, lambda k: MADDER * (1.0 + .22 * th[k])[:, None], lambda k: np.clip(-.7 * th[k], 0, 1), (0, .7))]
+# ---- the fan of tile behind the hood
+FO = np.array([0, 2.30, -.66]); FA = [(i - 3) * .43 for i in range(7)]; FL = [1.62 - .10 * abs(i - 3)**1.2 for i in range(7)]
+def fan(p):
+    D, Q = [], []
+    for i, (a, L) in enumerate(zip(FA, FL)):
+        u = np.array([np.sin(a), np.cos(a), 0]); w = np.array([np.cos(a), -np.sin(a), 0]); q = p - FO; l, x, z = q @ u, q @ w, q[:, 2]; t = np.clip(l / L, 0, 1.1); hw = .055 + .235 * np.clip(np.sin(np.pi * np.clip(t, 0, 1)**1.55 * .80 + .02), 0, 1); end = L - .27; rr = np.where(l > end, np.hypot(x / .27, (l - end) / .27) * .27 - .27, np.abs(x) - np.interp(l, [0, .25, .7 * end, end], [.05, .09, .22, .27])); mid = -.10 * t**2 - .035 * abs(i - 3) - .10 * (x / .3)**2 * .3 + .030 * (i % 2); zz = z - mid; d = np.maximum(np.maximum(np.abs(zz) - .020, rr), -l); d = np.minimum(d, np.hypot(np.maximum(np.abs(rr + .012), 0), zz) - .027 + 9 * (l < .03)); D.append(d * .9); Q.append((x, l - end, zz, rr))
+    D = np.stack(D); w_ = D.argmin(0); i = np.arange(len(p)); x, y, zz, rr = (np.stack([q[j] for q in Q])[w_, i] for j in range(4)); j_, g, kind = N.girih(x / .135, y / .135); med = N.star(x / .185, y / .185, 8, 1.); inn = N.star(x / .185, y / .185, 8, .58); core = np.hypot(x, y) / .185; rim = rr > -.040
+    def paint(k):
+        gr = rnd(g[k] + w_[k], 1); c = np.where((kind[k] == 0)[:, None], (TURQ * (.80 + .4 * gr)[:, None]), np.where((kind[k] == 1)[:, None], LAPIS * (.8 + .4 * gr)[:, None], WHITE * (.94 + .06 * gr)[:, None])); b = med[k] < 0; cm = np.where((inn[k] < 0)[:, None], np.where((core[k] < .22)[:, None], GOLD * 1.05, LAPIS * .9), np.where((np.cos(16 * np.arctan2(y[k], x[k])) > 0)[:, None], CORAL, WHITE)); c = np.where(b[:, None], cm, c); c = np.where((np.abs(med[k]) < .09)[:, None], GOLD, c); jo = np.where(b, np.minimum(np.abs(inn[k]), np.abs(core[k] - .22)) * .185, j_[k] * .135); c = lerp(c, SANDY * .8, step(.0055, .0025, jo)); c = lerp(c, GOLD * (.94 + .08 * bumps(p[k], 20))[:, None], rim[k] * 1.); return c, .6 * (b & (core[k] < .22) & (zz[k] > 0))
+    return [Shape(D[w_, i], paint, lambda k: np.where(rim[k], .5 * step(.4, .8, np.cos(y[k] * 70)), .8 * step(.0055, .0025, j_[k] * .135)), GLAZE)]
+# ---- the lamp of the hall
+LO = np.array([.18, float(lie(np.array([.18]), np.array([1.46]))[0]) + .03, 1.46])
+def lamp(p):
+    q = (p - LO) @ rot((0, 1, 0), .5); x, y, z = q.T; b = ellipsoid(q, (0, .150, 0), (.205, .100, .150)); b = melt(b, limb(q, [(.12, .13, 0), (.27, .15, 0), (.36, .245, 0)], (.075, .050, .034), 5)[0], .04); r = np.hypot(x, z); foot = spun(r, y, [(0, 0), (.120, 0), (.115, .018), (.050, .040), (.050, .075), (0, .08)]); lid = spun(r, y, [(0, .22), (.105, .225), (.098, .252), (.045, .300), (.020, .318), (0, .32)]); knob = np.linalg.norm(q - [0, .345, 0], axis=1) - .024; h = np.maximum(np.hypot(np.hypot(x + .245, y - .180) - .078, z) - .019, x + .165); hole = np.linalg.norm(q - [.368, .262, 0], axis=1) - .024; d = np.minimum(np.minimum(np.minimum(b, foot), np.minimum(lid, knob)), h); d = -melt(-d, hole, .005); an = np.arctan2(z, x); d = d - .006 * step(.2, .8, np.cos(an * 14)) * step(.17, .15, y) * step(.05, .08, y) * (r < .2); fl = q - [.372, .285, 0]; t = np.clip(fl[:, 1] / .12, 0, 1); fire = np.maximum(np.hypot(fl[:, 0] - .012 * np.sin(t * 5), fl[:, 2]) - .030 * np.sin(np.pi * np.clip(t * .80 + .18, 0, 1)), np.maximum(-fl[:, 1] - .01, fl[:, 1] - .12)) * .7
+    return [Shape(d, lambda k: beaten(p[k], GOLD * [1, .90, .78], .024, .35, 1.), lambda k: np.maximum(dents(p[k], .024) * .3, .7 * step(.3, -.2, np.cos(an[k] * 14)) * step(.17, .15, y[k]) * step(.05, .08, y[k]) * (r[k] < .2)), GILT), Shape(fire, lambda k: (ramp(t[k], (90, 190, 255), (110, 240, 225), (220, 255, 240)), np.full(len(k), 1.2)), None, (0, .5))]
+BONES = Bones(dict(neck=(None, (-.24, 1.72, -.32), .34), head=('neck', (0, 3.14, -.04), .20), jaw=('head', (0, 3.2, .2), .0), tail=(None, SP[2], .20), tail_tip=('tail', SP[1], .20)))
+def bend(p): t = T.at(p)[1]; u = step(1.35, 1.9, p[:, 1]) * (t > .5); h = step(3.02, 3.18, p[:, 1]) * u; return dict(neck=u * (1 - h), head=h)
+def parts():
+    return [forge('body', N.body, (-1.5, .2, -1.5), (1.5, 3.5, 1.5), .0118, 56000, bend, soft=.004, detail=1., wear=(0, .08)), carry(mon('hood'), HD, 'neck', faces=25000, detail=1.5), carry(mon('head'), HM, 'head', faces=19000, detail=1.4), forge('fan', fan, (-1.9, 2.1, -1.2), (1.9, 4.1, -.3), .0092, 24000, 'neck', soft=.003, detail=1.25, wear=(0, .05)), forge('rug', rug, (-1.7, -.2, -2.4), (1.7, 1.0, 2.4), .0104, 38000, 'body', soft=.003, detail=1.25, wear=(0, .06)), forge('lamp', lamp, LO - [.5, .1, .5], LO + [.5, .55, .5], .0062, 7000, 'body', detail=1.1, wear=(.2, .2)), forge('rings', N.rings, (-1.5, .1, -1.6), (1.6, .9, 1.4), .0070, 5000, bend, detail=.9, wear=(.2, .2))]
+if __name__ == '__main__': run(parts, BONES, (), 3.6, faces=182000)

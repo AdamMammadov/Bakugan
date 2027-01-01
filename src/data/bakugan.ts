@@ -423,6 +423,52 @@ const ROSTER_MODELS: Record<string, Bakugan['models']> = {
   // head, jaw, arms, legs, wings), inked. Its ball is drawn in code too (tools/balls/vesperoth.py): closed, the bat asleep in
   // its own wings; as it opens, the wings come apart and show the sky on their inside
   vesperoth: { ball: 'models/vesperoth/ball.glb', monster: 'models/vesperoth/monster.glb', scale: 1.7 },
+  // ---- Season 1: twelve of the game's own, drawn in code (tools/monsters/<id>.py, tools/balls/<id>.py), one skin on a skeleton,
+  // inked; each ball closed and open drawn in code too
+  // Pyrus: a fox with paper lanterns lit on its tails. Its ball: closed, the fox asleep under its own tails and
+  // lanterns; as it opens, the tails go up and every lantern with them.
+  fanarix: { ball: 'models/fanarix/ball.glb', monster: 'models/fanarix/monster.glb', scale: 1.5 },
+  // Pyrus: a scorpion of blown glass, the colours still moving in it, its sting a drop that has not fallen. Its
+  // ball: closed, a glassmaker's ball of a thousand little flowers, tail and tongs folded on it; as it opens,
+  // tail and tongs come up.
+  vitrok: { ball: 'models/vitrok/ball.glb', monster: 'models/vitrok/monster.glb', scale: 1.32 },
+  // Aquos: the old toad of the lotus pond, leaves over its back and a flower open on top. Its ball: closed, a
+  // pond's leaves folded shut over the sleeping toad; as it opens, it puffs up its throat and the flower opens.
+  nilugor: { ball: 'models/nilugor/ball.glb', monster: 'models/nilugor/monster.glb', scale: 1.45 },
+  // Aquos: a jellyfish that moved in under a sunken ballroom's chandelier and put on the mask it found there.
+  // Its ball: closed, a bell of blue enamel hung with pearls; as it opens, the gown comes out and the candles
+  // stand up.
+  velmeris: { ball: 'models/velmeris/ball.glb', monster: 'models/velmeris/monster.glb', scale: 1.8 },
+  // Terra: a pangolin of roof tiles with a whole hill town on its back and the key of the gate in its claws.
+  // Its ball: closed, the pangolin rolled up round the town, key in hand; as it opens, the town is on its back
+  // again.
+  pangrell: { ball: 'models/pangrell/ball.glb', monster: 'models/pangrell/monster.glb', scale: 1.35 },
+  // Terra: a serpent that wears the tiles of the palace it slept under, its hood the painted ceiling. Its ball:
+  // closed, the serpent coiled with its hood spread over the coils; as it opens, it stands up out of them.
+  sahrakesh: { ball: 'models/sahrakesh/ball.glb', monster: 'models/sahrakesh/monster.glb', scale: 1.7 },
+  // Ventus: a wandering mantis with a straw hat, a saffron scarf and two blunt blades of old jade. Its ball:
+  // closed, a ball of woven cane under the straw hat; as it opens, the wanderer stands up and draws.
+  zelmantis: { ball: 'models/zelmantis/ball.glb', monster: 'models/zelmantis/monster.glb', scale: 1.75 },
+  // Ventus: a chameleon with the stair of a drowned temple grown along its back, a wind sign lit in every
+  // stone. Its ball: closed, the chameleon rolled up in its tail with the stones round it; as it opens, the
+  // stones stand up along its back.
+  chamerune: { ball: 'models/chamerune/ball.glb', monster: 'models/chamerune/monster.glb', scale: 1.5 },
+  // Haos: the temple cat, cut from honey-veined alabaster, wings of enamelled feathers and the disc of the
+  // morning between them. Its ball: closed, the cat behind its folded enamel wings; as it opens, the wings part
+  // and the disc rises.
+  albasteth: { ball: 'models/albasteth/ball.glb', monster: 'models/albasteth/monster.glb', scale: 1.6 },
+  // Haos: the white bear that keeps the lighthouse: a knitted cowl, the great lens on one arm, an anchor in the
+  // other paw. Its ball: closed, the bear rolled up in its knitting with its paws over the edge, the lens let
+  // into its back; as it opens, it takes lens and anchor up.
+  borealdur: { ball: 'models/borealdur/ball.glb', monster: 'models/borealdur/monster.glb', scale: 1.8 },
+  // Darkus: a spider of blued steel and brass that lives in a great stopped watch, a row of loupes for eyes.
+  // Its ball: closed, a clock made round, its hands at a quarter to midnight and its legs folded round it; as
+  // it opens, the legs step out.
+  arakhron: { ball: 'models/arakhron/ball.glb', monster: 'models/arakhron/monster.glb', scale: 1.6 },
+  // Darkus: the wolf that was chained under the open sky until its coat took the night in; it wears the collar
+  // and the broken chains. Its ball: closed, the wolf asleep in its tail, three chains round it and one lock on
+  // all three; as it opens, the chains have given.
+  fenrakar: { ball: 'models/fenrakar/ball.glb', monster: 'models/fenrakar/monster.glb', scale: 1.6 },
   // made from an anime picture (sent by the player); its wings are crystal sheets, so the outline
   // skips thin spots (inkThin); skinned and inked
   rubanoid: { monster: 'models/rubanoid/monster.glb', length: 1.6 },

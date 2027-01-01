@@ -7,10 +7,14 @@ export const SEASON_ONE_START = '2026-10-05'
 /**
  * The Bakugan each season brings and how they are obtained: 4 from the pass (slot order =
  * pass levels 10, 20, 30, 40) and 8 earned in play. Everything else is in the shop.
- * Season 1 uses launch Bakugan, spread over the attributes; later seasons add new ones.
+ * Season 1 is twelve of the game's own, two of each attribute; the ones it had before came to Season 2.
  */
 const SEASONS: Record<number, { pass: string[]; challenge: string[] }> = {
   1: {
+    pass: ['fenrakar', 'velmeris', 'albasteth', 'pangrell'],
+    challenge: ['fanarix', 'vitrok', 'nilugor', 'sahrakesh', 'zelmantis', 'chamerune', 'borealdur', 'arakhron'],
+  },
+  2: {
     pass: ['helios', 'vladitor', 'ingram', 'elico'],
     challenge: ['fourtress', 'elfin', 'wilda', 'premo-vulcan', 'altair', 'nemus', 'brontes', 'leonidas'],
   },

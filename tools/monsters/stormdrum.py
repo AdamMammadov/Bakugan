@@ -12,7 +12,7 @@ def mon(name):
     if not A: P = T.parts(); fitted(P); A.update({q.name: q for q in P})
     return A[name]
 HM = Move((0, .95, .30), np.eye(3), (0, 2.02, .12), rot((1, 0, 0), .06), 1.02)
-def headcut(p): q = HM.back(p); x, y, z = q.T; return np.maximum(.20 - z + .15 * np.clip(y - 1.1, 0, 1), .44 - y)
+def headcut(p): q = HM.back(p); x, y, z = q.T; return np.maximum(np.maximum(.20 - z + .15 * np.clip(y - 1.1, 0, 1), .44 - y), np.abs(x) - .74)
 # ---- the body it sits in
 LEG = [(.40, .66, .02), (1.00, .84, .34), (.80, .30, .16), (.86, .10, .30)]; FOOT = np.array([.88, 0, .34])
 ARM = {1: [(.56, 1.66, -.02), (1.10, 1.46, .06), (1.10, 2.02, .40)], -1: [(-.56, 1.66, -.02), (-1.08, 1.26, .10), (-.96, 1.46, .74)]}

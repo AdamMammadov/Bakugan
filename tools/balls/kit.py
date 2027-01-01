@@ -122,7 +122,7 @@ def run(f, n):
     NOW[:] = was; return r
 
 
-def solid(k):
+def solid(k, tries=0):
     part = NOW[k]
     import fast_simplification
     from skimage.measure import marching_cubes
@@ -136,9 +136,11 @@ def solid(k):
         off = (np.stack(np.meshgrid(*[np.arange(B)] * 3, indexing='ij'), -1).reshape(-1, 3) - (B - 1) / 2) * part.cell
         for i in range(0, len(near), SIZE // B**3): m = near[i:i + SIZE // B**3]; D[m] = part.sdf((mid[m][:, None] + off).reshape(-1, 3)).reshape(-1, B**3)
         D = D.reshape(*n, B, B, B).transpose(0, 3, 1, 4, 2, 5).reshape(n * B)[:dim[0], :dim[1], :dim[2]]
-        for k in range(3):  # (nothing may run out of its box: the solid would be open there)
-            for e in (0, -1):
-                if np.take(D, e, k).min() <= 0: raise ValueError(f'{part.name}: runs out of its box at axis {k} end {e}')
+        out = [(i, e) for i in range(3) for e in (0, -1) if np.take(D, e, i).min() <= 0]
+        if out:             # nothing may run out of its box, the solid would be open there: a bigger box is taken
+            if tries > 5: raise ValueError(f'{part.name}: runs out of its box at {out}')
+            for i, e in out: (hi if e else lo)[i] += (1 if e else -1) * max(16 * part.cell, .12 * (part.hi[i] - part.lo[i]))
+            part.lo, part.hi = tuple(lo), tuple(hi); print(f'   {part.name}: a bigger box, {out}', flush=True); return solid(k, tries + 1)
         V, F, _, _ = marching_cubes(D, 0, spacing=(part.cell,) * 3); V = V + lo; F = F[:, ::-1]
     if len(F) > part.faces: V, F = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int32), target_count=part.faces, agg=4)
     V = V.astype(float); F = F.astype(int); a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]

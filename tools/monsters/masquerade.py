@@ -13,7 +13,7 @@ def mon(name):
     return A[name]
 FM = Move(V.FO, np.eye(3), (0, 2.76, .16), rot((1, 0, 0), .04), 1.0)
 HAT = Move(V.BO, V.BM, (0, 3.08, .0), frame((0, 0, 0), unit(np.array([.06, .97, -.16])))[1], .70)
-SK = Move(V.BO, V.BM, (0, 1.42, -.04), frame((0, 0, 0), (0, 1., 0))[1], np.array([1.16, 1.16, 1.10])); sin_ = lambda p: SK.back(p)
+SK = Move(V.BO, V.BM, (0, 1.42, -.04), frame((0, 0, 0), (0, 1., 0))[1], np.array([1.16, 1.16, 1.10])); sin_ = lambda p: V.bin_(SK.back(p))
 def facecut(p): q = FM.back(p); return 1.24 - q[:, 1]
 # ---- the bodice, and the hoops over the skirt
 BOD = [(0, 1.98, -.03), (0, 2.16, -.01), (0, 2.34, .01), (0, 2.50, .02)]; BR = (.300, .150, .200, .105)
