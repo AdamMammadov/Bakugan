@@ -8,13 +8,13 @@ export interface CharacterInfo {
 }
 
 export const CHARACTER_INFO: Record<string, CharacterInfo> = {
-  dan: {
-    role: 'Leader of the Battle Brawlers',
+  jett: {
+    role: 'Street brawler · the crew’s spark',
     story:
-      'A hot-headed boy who started the Battle Brawlers with his friends after Bakugan cards rained from the sky. His partner Embral chose him, and the two have not turned down a brawl since.',
-    strengths: ['Never gives up, even in a losing brawl', 'Bold, all-out power plays with Ignis cards', 'Inspires the whole team'],
-    weaknesses: ['Rushes in without a plan', 'Impatient and easy to provoke', 'Weak at long-term strategy'],
-    style: 'Aggressive: power-ups and big finishing attacks.',
+      'Jett learned to brawl on rooftop courts by the harbour, where the loser carries everyone’s gear home. One night a scorched ball rolled to a stop at his feet and would not leave: Embral had picked its partner. They have been loud, late and very hard to beat ever since.',
+    strengths: ['At his best when he is behind', 'Huge single-turn Ignis boosts', 'Reads a throw faster than anyone in the crew'],
+    weaknesses: ['Says yes to every challenge', 'Spends his best cards early', 'Cannot sit still through a long battle'],
+    style: 'All-in: one big turn, played with a grin.',
   },
   runo: {
     role: 'Solis brawler · the team’s fighter',
@@ -59,13 +59,13 @@ export const CHARACTER_INFO: Record<string, CharacterInfo> = {
   klaus: {
     role: 'Maris brawler · ranked among the world’s best',
     story:
-      'A refined, wealthy German brawler who was once second in the world rankings, until Dan beat him. He treasures his partner Thalgrim like family. Brainwashed by Masquerade, he turned on the Battle Brawlers, then broke free after losing and helps them whenever he is needed.',
+      'A refined, wealthy German brawler who was once second in the world rankings, until Jett beat him. He treasures his partner Thalgrim like family. Brainwashed by Masquerade, he turned on the Battle Brawlers, then broke free after losing and helps them whenever he is needed.',
     strengths: ['Elegant, precise strategy', 'Deep bond with Thalgrim', 'Experience from the top of the rankings'],
     weaknesses: ['Proud and a little vain', 'Was easily turned by Masquerade'],
     style: 'Graceful: Maris tricks that wear the opponent down.',
   },
   shuji: {
-    role: 'Big-talking brawler from Dan’s neighbourhood',
+    role: 'Big-talking brawler from Jett’s neighbourhood',
     story:
       'A loud, stubborn brawler who keeps losing and keeps switching attributes, blaming the ones he lost with as “defective”. He started out with Terra Bakugan and never settles on one for long.',
     strengths: ['Never short of confidence', 'Tries every attribute', 'Hits hard when he gets going'],

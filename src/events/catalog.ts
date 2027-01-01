@@ -1,4 +1,4 @@
-import type { ElementId } from '../data/elements'
+import { ELEMENT_BY_ID, type ElementId } from '../data/elements'
 import { dayKey, weekKey, type Reward } from '../season/season'
 
 /**
@@ -277,7 +277,7 @@ export interface RuleEvent {
 
 const DAILY_RULES: RuleId[] = ['command-chaos', 'character-clash', 'low-g', 'sudden-death']
 const REACTOR_ORDER: ElementId[] = ['pyrus', 'aquos', 'darkus', 'subterra', 'haos', 'ventus']
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+const attribute = (e: ElementId) => ELEMENT_BY_ID[e].name
 
 const DAILY_PRIZE: Reward[] = [
   { kind: 'bp', amount: 400 },
@@ -330,9 +330,9 @@ function dailyOf(rule: RuleId, now: number): Omit<RuleEvent, 'id' | 'startsAt' |
       const el = REACTOR_ORDER[((weekIndex(now) % 6) + 6) % 6]
       return {
         rule,
-        name: `${cap(el)} Reactor Week`,
-        blurb: `The field runs on ${cap(el)} energy: only ${cap(el)} Attribute Gate Cards all week.`,
-        rules: [`Only ${cap(el)} Attribute Gate Cards (+100, +150, +200)`, `${cap(el)} Bakugan get the most out of them`],
+        name: `${attribute(el)} Reactor Week`,
+        blurb: `The field runs on ${attribute(el)} energy: only ${attribute(el)} Attribute Gate Cards all week.`,
+        rules: [`Only ${attribute(el)} Attribute Gate Cards (+100, +150, +200)`, `${attribute(el)} Bakugan get the most out of them`],
         goal: 8,
         rewards: [
           { kind: 'bp', amount: 2000 },

@@ -28,7 +28,7 @@ export const ELEMENTS: ElementInfo[] = [
     attribute: 'Fire',
     tagline: 'Burning will. Unstoppable offense.',
     lore: 'The attribute of fire and passion. Ignis Bakugan overwhelm opponents with raw power-ups and relentless attacks, and their brawlers never back down from a fight.',
-    brawler: 'Dan Kuso',
+    brawler: 'Jett Marlow',
     color: '#ff3b2f',
     glow: '#ff7a3d',
     wheelAngle: 0,

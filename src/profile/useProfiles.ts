@@ -978,10 +978,11 @@ export const useProfiles = create<ProfilesState>()(
     }),
     {
       name: 'bakugan-profiles',
-      version: 8,
+      version: 9,
       // v3 (new economy and rules): every earlier test profile is cleared so everyone starts from zero
       // v5: an evolution with cards of its own unlocks them with XP from when it was reached
       // v6: friends list (empty for existing profiles)
+      // v9: a character who left the game is swapped for the one who took their place
       // v8: the Bakugan of the series left the game: each is swapped for one of the game's own
       // v7: a photo is a portrait on top of a look; a photo-only avatar takes the series character of its attribute
       migrate: (state, version) => {
@@ -1000,7 +1001,7 @@ export const useProfiles = create<ProfilesState>()(
             })),
           }
         if (version < 6) s = { ...s, profiles: s.profiles.map((p) => ({ ...p, friends: p.friends ?? [] })) }
-        if (version < 7) s = { ...s, profiles: s.profiles.map((p) => ({ ...p, avatar: normalizeAvatar(p.avatar, p.element) })) }
+        if (version < 9) s = { ...s, profiles: s.profiles.map((p) => ({ ...p, avatar: normalizeAvatar(p.avatar, p.element) })) }
         if (version < 8) s = { ...s, profiles: s.profiles.map(swapGone) }
         return s
       },

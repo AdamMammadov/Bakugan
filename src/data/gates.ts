@@ -1,5 +1,5 @@
 import { BAKUGAN, type Entrant } from './bakugan'
-import type { ElementId } from './elements'
+import { ELEMENT_BY_ID, type ElementId } from './elements'
 
 /**
  * Gate Cards. A Gate Card is set face-down and does nothing until its
@@ -37,7 +37,7 @@ export type GateCard =
     }
 
 const ELEMENTS: ElementId[] = ['pyrus', 'aquos', 'subterra', 'ventus', 'haos', 'darkus']
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+const nameOf = (e: ElementId) => ELEMENT_BY_ID[e].name
 
 /** Attribute amounts there are cards for; a gate deck uses ATTRIBUTE_GATE_G. */
 const ATTRIBUTE_AMOUNTS = [50, 100, 150, 200]
@@ -47,10 +47,10 @@ export const ATTRIBUTE_GATES: GateCard[] = ELEMENTS.flatMap((element) =>
   ATTRIBUTE_AMOUNTS.map((amount) => ({
     id: `${element}-${amount}`,
     kind: 'attribute' as const,
-    name: `${cap(element)} +${amount}`,
+    name: `${nameOf(element)} +${amount}`,
     element,
     amount,
-    text: `Your Bakugan gains +${amount} G's if it is ${cap(element)}, +${amount / 2} G's otherwise.`,
+    text: `Your Bakugan gains +${amount} G's if it is ${nameOf(element)}, +${amount / 2} G's otherwise.`,
   })),
 )
 
@@ -153,7 +153,7 @@ export function gateElementOf(gate: GateCard): ElementId {
 
 /** Short label for a gate card, e.g. "Ignis +150", "Embral ×1.5" or "Level Down". */
 export function gateLabel(gate: GateCard) {
-  if (gate.kind === 'attribute') return `${cap(gate.element)} +${gate.amount}`
+  if (gate.kind === 'attribute') return `${nameOf(gate.element)} +${gate.amount}`
   if (gate.kind === 'character') return `${gate.name} ×1.5`
   return gate.name
 }

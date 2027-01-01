@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { asset } from '../asset'
 import { CHARACTERS } from '../profile/avatar'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { hasRig, inkAndTone, rigOf } from './brawlerRig'
 import { useSettings } from '../store/useSettings'
 
 /** One spectator's place in the stands. */
@@ -101,6 +103,7 @@ const ARMS: Record<'idle' | (typeof POSES)[number], [[number, number, number], [
 }
 
 function setPose(body: THREE.Object3D, pose: keyof typeof ARMS) {
+  if (hasRig(body)) return rigOf(body).snap(pose === 'cheer' ? 'fists' : pose)
   const r = body.getObjectByName('armR')
   const l = body.getObjectByName('armL')
   if (!r || !l) return
@@ -111,7 +114,11 @@ function setPose(body: THREE.Object3D, pose: keyof typeof ARMS) {
 
 /** A copy of a brawler model ready for the atlas: eyes drawn over the face as on the field (new materials go to `made`). */
 function figure(scene: THREE.Object3D, made: THREE.Material[]) {
-  const c = scene.clone(true)
+  const c = cloneSkinned(scene)
+  if (hasRig(c)) {
+    made.push(...inkAndTone(c, '#ffffff'))
+    return c
+  }
   c.traverse((o) => {
     const m = o as THREE.Mesh
     if (!m.isMesh) return

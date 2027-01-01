@@ -62,7 +62,7 @@ const at = (angle: number, r: number, y = 0) => new THREE.Vector3(Math.sin(angle
 const VIP_ANGLES = [-0.36, 0.36, -0.95, 0.95, -0.66, 0.66, -1.3, 1.3]
 /** Names on the banners round the top of the stands. */
 const BANNERS: [string, ElementId | null][] = [
-  ['GO DAN!', 'pyrus'],
+  ['GO JETT!', 'pyrus'],
   ['RUNO', 'haos'],
   ['MARUCHO', 'aquos'],
   ['SHUN', 'ventus'],

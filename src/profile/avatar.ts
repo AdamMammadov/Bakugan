@@ -102,20 +102,20 @@ export const DEFAULT_VOICE: Voice = { female: false, pitch: 1 }
 
 export const CHARACTERS: Character[] = [
   {
-    id: 'dan',
-    name: 'Dan Kuso',
+    id: 'jett',
+    name: 'Jett Marlow',
     element: 'pyrus',
     bakugan: 'Embral',
-    image: 'characters/dan.webp',
-    model: 'models/brawlers/dan.glb',
+    image: 'characters/jett.webp',
+    model: 'models/brawlers/jett.glb',
     voice: { female: false, pitch: 1.05, rate: 1.12 },
     parts: {
       skin: '#f6cfae',
       hair: 'spiky',
-      hairColor: '#4a2a1a',
+      hairColor: '#1a1a22',
       eyes: 'bright',
-      eyeColor: '#5a3220',
-      outfit: '#c8262b',
+      eyeColor: '#c89a20',
+      outfit: '#22252e',
       accessory: 'none',
     },
   },
@@ -272,10 +272,13 @@ export const DEFAULT_PARTS: AvatarParts = CHARACTERS[0].parts
 /** The player's own portrait photo, if they added one. */
 export const photoOf = (a: Avatar) => (a.kind === 'photo' ? a.dataUrl : a.photo)
 
+/** Characters that left the game, and who stands in for them (old saves still name them). */
+const REPLACED: Record<string, string> = { dan: 'jett' }
+
 /** The look of an avatar (an old photo-only one takes the series character of the player's attribute). */
 export function lookOf(a: Avatar, element: ElementId): Look {
   if (a.kind === 'photo') return { kind: 'preset', id: botCharacter(element).id }
-  return a.kind === 'preset' ? { kind: 'preset', id: a.id } : { kind: 'custom', parts: a.parts }
+  return a.kind === 'preset' ? { kind: 'preset', id: REPLACED[a.id] ?? a.id } : { kind: 'custom', parts: a.parts }
 }
 
 /** An avatar in the current shape: an old photo-only one becomes a series character with that photo. */
@@ -302,7 +305,7 @@ export function cropPhoto(img: HTMLImageElement, x: number, y: number, side: num
 
 /** The series character a bot brawler plays as, chosen by its lead Bakugan's attribute. */
 const BOT_FOR: Record<ElementId, string> = {
-  pyrus: 'dan',
+  pyrus: 'jett',
   aquos: 'marucho',
   subterra: 'julie',
   ventus: 'shun',

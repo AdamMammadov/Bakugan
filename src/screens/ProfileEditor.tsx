@@ -48,7 +48,7 @@ export function ProfileEditor() {
   // the look (series character or drawn avatar: how the player stands in the 3D arena) and the photo
   // (their round portrait in 2D) are chosen apart
   const [look, setLook] = useState<Look>(() =>
-    existing ? lookOf(existing.avatar, existing.element) : { kind: 'preset', id: 'dan' },
+    existing ? lookOf(existing.avatar, existing.element) : { kind: 'preset', id: 'jett' },
   )
   const [photo, setPhoto] = useState<string | undefined>(existing ? photoOf(existing.avatar) : undefined)
   const avatar: AvatarValue = photo ? { ...look, photo } : look
@@ -294,8 +294,8 @@ export function ProfileEditor() {
         {/* details */}
         <section className="rounded-xl border border-white/10 bg-black/40 p-6 backdrop-blur">
           <div className="grid grid-cols-2 gap-4">
-            <Field label="FIRST NAME" value={firstName} onChange={setFirstName} placeholder="Dan" />
-            <Field label="LAST NAME" value={lastName} onChange={setLastName} placeholder="Kuso" />
+            <Field label="FIRST NAME" value={firstName} onChange={setFirstName} placeholder="First name" />
+            <Field label="LAST NAME" value={lastName} onChange={setLastName} placeholder="Last name" />
           </div>
 
           <p className="font-display mt-6 text-xs tracking-[0.2em] text-white/40">ATTRIBUTE</p>

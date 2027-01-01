@@ -60,5 +60,6 @@ Drop files into `public/sounds/` with these names; anything missing falls back t
 ## Credits
 
 - The 24 Bakugan, their evolutions, balls, ability cards and stories are the game's own. Their models are drawn in code (`tools/monsters`, `tools/balls`) or come from the game owner's own models.
-- Dan Kuso and Masquerade brawler models and portraits: ripped from *Bakugan Battle Brawlers* (DS), via [The Models Resource](https://models.spriters-resource.com); converted with `tools/preview/convert.html`
+- Jett Marlow, his model and portrait are the game's own, drawn in code (`tools/brawlers`).
+- Masquerade brawler model and portrait: ripped from *Bakugan Battle Brawlers* (DS), via [The Models Resource](https://models.spriters-resource.com); converted with `tools/preview/convert.html`
 - Alice, Julie, Marucho, Runo, Shun, Klaus and Shuji brawler models and portraits: ripped from *Bakugan Battle Brawlers* (Wii), via [The Models Resource](https://models.spriters-resource.com)

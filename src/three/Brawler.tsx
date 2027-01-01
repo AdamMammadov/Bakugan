@@ -5,6 +5,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { AvatarParts } from '../profile/avatar'
+import { hasRig, inkAndTone, rigOf, type RigPose } from './brawlerRig'
 
 export type BrawlerGesture = 'card' | 'point' | 'flinch' | 'cheer' | 'slump' | 'throw' | null
 
@@ -31,6 +32,9 @@ interface Props {
 interface PoseState {
   r: number
   l: number
+  /** What is played now and for how long (s), for the models with a skeleton. */
+  kind: BrawlerGesture
+  t: number
 }
 
 const PANTS = '#23262f'
@@ -41,7 +45,7 @@ const THROW_LENGTH = 1.1
 
 /** A brawler standing on the field: holds up the ability card, points, cheers, throws their Bakugan. */
 export function Brawler({ parts, photo, color, gesture, model, throwKey }: Props) {
-  const pose = useRef<PoseState>({ r: -0.08, l: 0.08 })
+  const pose = useRef<PoseState>({ r: -0.08, l: 0.08, kind: null, t: 0 })
   const root = useRef<THREE.Group>(null)
   const armR = useRef<THREE.Group>(null)
   const armL = useRef<THREE.Group>(null)
@@ -95,26 +99,30 @@ export function Brawler({ parts, photo, color, gesture, model, throwKey }: Props
       nod = 0.45
       lean = 0.15
     }
+    pose.current.kind = kind
+    pose.current.t = t
+    // a skeleton leans and breathes by itself
+    const whole = !model || !root.current?.userData.rig
     pose.current.r = THREE.MathUtils.lerp(pose.current.r, r, 0.25)
     pose.current.l = THREE.MathUtils.lerp(pose.current.l, l, 0.25)
     const breathe = Math.sin(now * 2.2) * 0.012
     if (armR.current) armR.current.rotation.x = THREE.MathUtils.lerp(armR.current.rotation.x, r, 0.25)
     if (armL.current) armL.current.rotation.x = THREE.MathUtils.lerp(armL.current.rotation.x, l, 0.25)
     if (root.current) {
-      root.current.rotation.x = THREE.MathUtils.lerp(root.current.rotation.x, lean, 0.2)
-      root.current.scale.y = 1 + breathe
+      root.current.rotation.x = THREE.MathUtils.lerp(root.current.rotation.x, whole ? lean : 0, 0.2)
+      root.current.scale.y = whole ? 1 + breathe : 1
     }
     if (head.current) head.current.rotation.x = THREE.MathUtils.lerp(head.current.rotation.x, nod, 0.15)
     if (card.current) {
       card.current.visible = kind === 'card'
-      card.current.rotation.y = now * 3
+      card.current.rotation.y = whole ? now * 3 : 0
     }
   })
 
   if (model) {
     return (
       <group ref={root}>
-        <ModelBody url={model} pose={pose} color={color} cardRef={card} />
+        <ModelBody url={model} pose={pose} color={color} cardRef={card} rootRef={root} />
       </group>
     )
   }
@@ -190,11 +198,13 @@ function ModelBody({
   pose,
   color,
   cardRef,
+  rootRef,
 }: {
   url: string
   pose: React.RefObject<PoseState>
   color: string
   cardRef: React.RefObject<THREE.Mesh | null>
+  rootRef: React.RefObject<THREE.Group | null>
 }) {
   const { scene } = useGLTF(asset(url))
   const body = useMemo(() => {
@@ -217,11 +227,25 @@ function ModelBody({
     })
     return c
   }, [scene])
+  const rig = useMemo(() => (hasRig(body) ? { move: rigOf(body), made: inkAndTone(body) } : null), [body])
+  useEffect(() => {
+    if (rootRef.current) rootRef.current.userData.rig = !!rig
+    return () => rig?.made.forEach((m) => m.dispose())
+  }, [rig, rootRef])
   const armR = useMemo(() => body.getObjectByName('armR') ?? null, [body])
   const armL = useMemo(() => body.getObjectByName('armL') ?? null, [body])
 
-  useFrame(() => {
-    const { r, l } = pose.current
+  const first = useRef(true)
+  useFrame(({ clock }, dt) => {
+    const { r, l, kind, t } = pose.current
+    if (rig) {
+      const name: RigPose = kind === 'throw' ? (t < 0.3 ? 'wind' : t < 0.48 ? 'release' : t < 0.95 ? 'follow' : 'idle') : (kind ?? 'idle')
+      // a throw and a blow are quick, standing back up is not
+      const pace = name === 'release' || name === 'follow' ? 26 : name === 'flinch' ? 20 : name === 'idle' || name === 'slump' ? 6 : 13
+      rig.move.to(name, first.current ? 1 : 1 - Math.exp(-pace * Math.min(dt, 0.1)), clock.elapsedTime + 0.01)
+      first.current = false
+      return
+    }
     // arms point sideways in the model: -1.25 hangs them down, positive lifts them overhead
     if (armR) armR.rotation.z = -1.25 + (-r / 2.9) * 2.45
     if (armL) armL.rotation.z = 1.25 - (-l / 2.9) * 2.45
@@ -230,12 +254,16 @@ function ModelBody({
   // the ability card sits in the right hand
   useEffect(() => {
     // models without separate arms hold the card up above their head instead
-    const holder = armR ?? body
+    const holder = rig ? rig.move.grip : (armR ?? body)
     const card = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.34, 0.01),
       new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.2, toneMapped: false }),
     )
-    if (armR) card.position.set(0.34, 0, 0)
+    if (rig) {
+      // its foot between the fingers and the palm
+      card.scale.set(0.9, 0.9, 1)
+      card.position.set(0, 0.145, -0.012)
+    } else if (armR) card.position.set(0.34, 0, 0)
     else card.position.set(0.12, 2.05, 0.15)
     card.visible = false
     holder.add(card)
@@ -243,7 +271,7 @@ function ModelBody({
     return () => {
       holder.remove(card)
     }
-  }, [armR, body, color, cardRef])
+  }, [armR, body, color, cardRef, rig])
 
   return <primitive object={body} />
 }

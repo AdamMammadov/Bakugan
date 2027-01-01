@@ -1,5 +1,5 @@
 // Dev-only: turns ripped character models (Collada / OBJ+MTL) into a GLB plus a portrait PNG.
-// http://localhost:5199/tools/preview/convert.html?src=tmp-rip/Dan/chara00.dae
+// http://localhost:5199/tools/preview/convert.html?src=tmp-rip/model/model.dae
 import * as THREE from 'three'
 import { ColladaLoader } from 'three/examples/jsm/loaders/ColladaLoader.js'
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js'

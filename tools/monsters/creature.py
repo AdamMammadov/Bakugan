@@ -292,11 +292,12 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
     for name, (v, n, u, f) in meshes.items():
         j, w = bones.weigh(by[name].bone, v); V.append(v); N.append(n); U.append(u); F.append(f + o); J4.append(j); W4.append(w); o += len(v)
         # the outline: the part's own shape, welded and lighter, pushed out a little and turned inside out
+        if getattr(by[name], 'ink', 1) == 0: continue
         _, first, inv = np.unique(np.round(v, 6), axis=0, return_index=True, return_inverse=True); a = v[first]; g = inv.reshape(-1)[f]; g = g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]
-        if len(g) > 900: a, g = fast_simplification.simplify(a.astype(np.float32), g.astype(np.int32), target_reduction=.62); a = a.astype(float)
+        if len(g) > 900 and not getattr(by[name], 'whole', False): a, g = fast_simplification.simplify(a.astype(np.float32), g.astype(np.int32), target_reduction=.62); a = a.astype(float)
         nn = np.zeros_like(a); fn = np.cross(a[g[:, 1]] - a[g[:, 0]], a[g[:, 2]] - a[g[:, 0]])
         for c in range(3): np.add.at(nn, g[:, c], fn)
-        a = a + unit(nn) * ink * height; j, w = bones.weigh(by[name].bone, a); IV.append(a); IF.append(g[:, ::-1] + io_); IJ.append(j); IW.append(w); io_ += len(a)
+        k = getattr(by[name], 'ink', 1); k = k(a)[:, None] if callable(k) else k; a = a + unit(nn) * ink * height * k; j, w = bones.weigh(by[name].bone, a); IV.append(a); IF.append(g[:, ::-1] + io_); IJ.append(j); IW.append(w); io_ += len(a)
     V, N, U, F, J4, W4 = map(np.concatenate, (V, N, U, F, J4, W4)); IV, IF, IJ, IW = map(np.concatenate, (IV, IF, IJ, IW))
     both = np.vstack([V, IV]); lo, hi = both.min(0), both.max(0); mid = (lo + hi) / 2; k = float((hi - lo).max() / 2) * 1.0002   # nothing may round past the end of the scale
     blob = bytearray(); views = []; acc = []; J = dict(asset=dict(version='2.0'), extensionsUsed=['KHR_mesh_quantization', 'KHR_materials_unlit'], extensionsRequired=['KHR_mesh_quantization'], nodes=[], meshes=[], materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)])

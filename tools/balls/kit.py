@@ -204,6 +204,9 @@ def shade(a):
         gap = part.relief(p, nn) if part.relief else np.clip(-bend * 1.4, 0, .6)
         line = ln(p) if ln else 0
         light = np.clip(1 - .80 * occ, .25, 1) * np.clip(1 - gap, .22, 1) * (1 - .55 * line)
+        if part.wear == 'cel':   # drawn like animation: flat colours, one crisp shadow where the gaps are, clean lines
+            if getattr(part, 'clear', False): occ, gap = 0 * occ, 0 * gap   # (a face draws its own shadows)
+            dark = step(.34, .44, 1 - np.clip(1 - .80 * occ, .25, 1) * np.clip(1 - gap, .22, 1))[:, None]; c = c * (1 - dark * np.array([.30, .40, .30])); c = c * (1 - .78 * np.clip(line, 0, 1) * np.ones(len(p)))[:, None]; C[m] = c; G[m] = g; NN[m] = nn; continue
         edge = (np.clip((bend - .10) * 1.1, 0, .30) * np.clip(((fine * nn).sum(1) - .55) * 3, 0, 1))[:, None]
         scratch, stone = part.wear or (SCRATCH[0], None); tone, scr, push = worn(p, nn, stone); lit = np.clip(g.max(1) / 60, 0, 1); wave = 1 + (tone - 1) * (1 - lit); scr = (scr * (1 - lit) * scratch)[:, None]; fine = unit(fine + push * (1 - lit)[:, None])
         c = c * (light * wave)[:, None]; c = c + (255 - c) * edge * .55; C[m] = c + (np.clip(c * 1.5 + 34, 0, 255) - c) * scr; G[m] = g * np.clip(light + .15, 0, 1)[:, None]; NN[m] = fine

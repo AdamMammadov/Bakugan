@@ -1,5 +1,6 @@
 // Dev-only model preview used to compare Blender output with reference renders.
 // http://localhost:5173/tools/preview/?model=embral/ball.glb&az=-0.6&el=0.1&d=3.85&open=1
+// ?model=brawlers/jett.glb&stance=card shows a brawler in a pose (src/three/brawlerRig.ts)
 // ?bakugan=embral&open=1 shows the game's own ball of a Bakugan (with the creature rising out of a pod ball)
 import { useGLTF } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
@@ -9,6 +10,7 @@ import { createRoot } from 'react-dom/client'
 import * as THREE from 'three'
 import { BAKUGAN } from '../../src/data/bakugan'
 import { BallModel } from '../../src/three/BakuganModels'
+import { hasRig, inkAndTone, rigOf, type RigPose } from '../../src/three/brawlerRig'
 
 const q = new URLSearchParams(location.search)
 const model = q.get('model') ?? 'embral/ball.glb'
@@ -67,6 +69,11 @@ function Model() {
   const { scene } = useGLTF(`/models/${model}`)
   useMemo(() => {
     if (q.get('faces') === '1') showSides(scene)
+    // stance=card: one of the game's own people in that pose
+    if (hasRig(scene)) {
+      if (q.get('faces') !== '1') inkAndTone(scene)
+      if (q.get('stance')) rigOf(scene).snap(q.get('stance') as RigPose)
+    }
     scene.traverse((o) => {
       const u = o.userData
       if (u.openOnly || u.openSwap) o.visible = open
@@ -78,7 +85,7 @@ function Model() {
   }, [scene])
   const stand = useMemo(() => {
     if (!studio) return null
-    scene.traverse((o) => {
+    if (!hasRig(scene)) scene.traverse((o) => {
       const m = o as THREE.Mesh
       if (
         m.isMesh &&
