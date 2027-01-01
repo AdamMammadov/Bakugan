@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { asset } from '../asset'
 import { CHARACTERS } from '../profile/avatar'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { hasRig, inkAndTone, rigOf } from './brawlerRig'
+import { bringToLife, hasRig, rigOf } from './brawlerRig'
 import { useSettings } from '../store/useSettings'
 
 /** One spectator's place in the stands. */
@@ -116,7 +116,7 @@ function setPose(body: THREE.Object3D, pose: keyof typeof ARMS) {
 function figure(scene: THREE.Object3D, made: THREE.Material[]) {
   const c = cloneSkinned(scene)
   if (hasRig(c)) {
-    made.push(...inkAndTone(c, '#ffffff'))
+    made.push(...bringToLife(c, '#ffffff').made)
     return c
   }
   c.traverse((o) => {

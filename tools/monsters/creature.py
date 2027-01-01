@@ -42,7 +42,7 @@ def frame(o, z, x=(1., 0, 0)):
 
 class Shape:
     """One skin of a part: its distance, its colour (a constant, or f(which) giving colours, or colours and glow), its relief
-    (f(which), 0 to 1 deep) and its surface (metalness, roughness)."""
+    (f(which), 0 to 1 deep) and its surface (metalness, roughness: two numbers, or f(which))."""
     def __init__(s, d, col, ln=None, surf=(0, .8)): s.d, s.col, s.ln, s.surf = d, col, ln, surf
 def forge(name, shapes, lo, hi, cell, faces, bone, soft=.009, **k):
     """A Part made of Shapes; `soft` rounds the corners between them; `bone` is the bone it rides on, or f(p) giving {bone: weight}."""
@@ -69,7 +69,12 @@ def forge(name, shapes, lo, hi, cell, faces, bone, soft=.009, **k):
             m = np.flatnonzero(w == i)
             if len(m): o[m] = s.ln(m)
         return o
-    def surface(p): S, w = pick(p); return np.array([s.surf for s in S], float)[w]
+    def surface(p):
+        S, w = pick(p); o = np.empty((len(p), 2))
+        for i, s in enumerate(S):
+            m = np.flatnonzero(w == i)
+            if len(m): o[m] = s.surf(m) if callable(s.surf) else s.surf
+        return o
     q = Part(name, dist, paint, lo, hi, cell, faces, lines=lines, node=name, surface=surface, **k); q.bone = bone; return q
 def mirrored(part, name, bone):
     """The same part on the other side."""
@@ -283,12 +288,13 @@ class Bones:
 
 
 J_STRIDE = dict(POSITION=8, NORMAL=4, TEXCOORD_0=4, JOINTS_0=4, WEIGHTS_0=4)
-def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol=(.007, .0048, .0116), flames=(), quality=90):
+def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol=(.007, .0048, .0116), flames=(), quality=90, drawn=None):
     """The game's monster file: one skin on a skeleton, an ink outline round it, and places where live fire burns
-    (flames: bone, spot, height, width)."""
+    (flames: bone, spot, height, width). drawn: a face's moving features (tools/brawlers/person.py): (picture, [(name,
+    bone, points, normals, uv, faces)])."""
     from PIL import Image
     import fast_simplification
-    by = {p.node: p for p in parts}; V = []; N = []; U = []; F = []; J4 = []; W4 = []; o = 0; IV = []; IF = []; IJ = []; IW = []; io_ = 0
+    by = {p.node: p for p in parts}; V = []; N = []; U = []; F = []; J4 = []; W4 = []; o = 0; IV = []; IF = []; IJ = []; IW = []; IC = []; io_ = 0
     for name, (v, n, u, f) in meshes.items():
         j, w = bones.weigh(by[name].bone, v); V.append(v); N.append(n); U.append(u); F.append(f + o); J4.append(j); W4.append(w); o += len(v)
         # the outline: the part's own shape, welded and lighter, pushed out a little and turned inside out
@@ -297,7 +303,9 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
         if len(g) > 900 and not getattr(by[name], 'whole', False): a, g = fast_simplification.simplify(a.astype(np.float32), g.astype(np.int32), target_reduction=.62); a = a.astype(float)
         nn = np.zeros_like(a); fn = np.cross(a[g[:, 1]] - a[g[:, 0]], a[g[:, 2]] - a[g[:, 0]])
         for c in range(3): np.add.at(nn, g[:, c], fn)
-        k = getattr(by[name], 'ink', 1); k = k(a)[:, None] if callable(k) else k; a = a + unit(nn) * ink * height * k; j, w = bones.weigh(by[name].bone, a); IV.append(a); IF.append(g[:, ::-1] + io_); IJ.append(j); IW.append(w); io_ += len(a)
+        k = getattr(by[name], 'ink', 1); k = k(a)[:, None] if callable(k) else k; g = g[(k[g][:, :, 0] > .05).any(1)] if np.ndim(k) else g; a = a + unit(nn) * ink * height * k; j, w = bones.weigh(by[name].bone, a); IV.append(a); IF.append(g[:, ::-1] + io_); IJ.append(j); IW.append(w); io_ += len(a)
+        if drawn:   # each thing is outlined in a deep shade of its own colour
+            c = (by[name].paint(v[first] if len(a) == len(first) else a - unit(nn) * ink * height * k)[0] / 255)**2.2; IC.append(np.c_[np.clip(c**1.35 * [.085, .060, .075], .004, 1), np.ones(len(a))])
     V, N, U, F, J4, W4 = map(np.concatenate, (V, N, U, F, J4, W4)); IV, IF, IJ, IW = map(np.concatenate, (IV, IF, IJ, IW))
     both = np.vstack([V, IV]); lo, hi = both.min(0), both.max(0); mid = (lo + hi) / 2; k = float((hi - lo).max() / 2) * 1.0002   # nothing may round past the end of the scale
     blob = bytearray(); views = []; acc = []; J = dict(asset=dict(version='2.0'), extensionsUsed=['KHR_mesh_quantization', 'KHR_materials_unlit'], extensionsRequired=['KHR_mesh_quantization'], nodes=[], meshes=[], materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)])
@@ -310,9 +318,9 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
     def quant(v): return np.round((v - mid) / k * 32767).astype(np.int16)
     def pos(v): q = np.zeros((len(v), 4), np.int16); q[:, :3] = quant(v); return array(q, 5122, 'VEC3', stride=8, norm=True, min=q[:, :3].min(0).tolist(), max=q[:, :3].max(0).tolist())
     def index(f, n): big = n >= 65535; a = f.astype(np.uint32 if big else np.uint16).ravel(); return array(a, 5125 if big else 5123, 'SCALAR', 34963)
-    mr = image(pics['surface'], 80, .5) if 'surface' in pics else None
-    J['materials'].append(dict(name='skin', pbrMetallicRoughness=dict(baseColorTexture=image(pics['base'], quality), **(dict(metallicRoughnessTexture=mr) if mr else dict(metallicFactor=0, roughnessFactor=.7))), normalTexture=image(pics['relief'], 86, 1 if FAST else .75), emissiveTexture=image(pics['glow'], 82, .5), emissiveFactor=[1, 1, 1]))
-    J['materials'].append(dict(name='ink', pbrMetallicRoughness=dict(baseColorFactor=[*inkcol, 1], metallicFactor=0, roughnessFactor=.9), extensions=dict(KHR_materials_unlit={})))
+    mr = image(pics['surface'], 90 if drawn else 80, 1 if drawn else .5) if 'surface' in pics else None
+    J['materials'].append(dict(name='skin', pbrMetallicRoughness=dict(baseColorTexture=image(pics['base'], quality), **(dict(metallicRoughnessTexture=mr) if mr else dict(metallicFactor=0, roughnessFactor=.7))), **(dict(normalTexture=image(pics['relief'], 86, 1 if FAST else .75)) if 'relief' in pics else {}), emissiveTexture=image(pics['glow'], 82, .5), emissiveFactor=[1, 1, 1]))
+    J['materials'].append(dict(name='ink', pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, 1] if drawn else [*inkcol, 1], metallicFactor=0, roughnessFactor=.9), extensions=dict(KHR_materials_unlit={})))
     nb = np.zeros((len(N), 4), np.int8); nb[:, :3] = np.round(N * 127); uv = np.round(np.clip(U, 0, 1) * 65535).astype(np.uint16)
     A = dict(POSITION=pos(V), NORMAL=array(nb, 5120, 'VEC3', stride=4, norm=True), TEXCOORD_0=array(uv, 5123, 'VEC2', stride=4, norm=True), JOINTS_0=array(J4, 5121, 'VEC4', stride=4), WEIGHTS_0=array(W4, 5121, 'VEC4', stride=4, norm=True))
     # drawn in a few runs of parts, each small enough for short indices
@@ -329,13 +337,17 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
             acc.append(q); at[what] = len(acc) - 1
         prims.append(dict(attributes=at, indices=index(f, b - a), material=0))
     J['meshes'].append(dict(name='skin', primitives=prims))
-    J['meshes'].append(dict(name='ink', primitives=[dict(attributes=dict(POSITION=pos(IV), JOINTS_0=array(IJ, 5121, 'VEC4', stride=4), WEIGHTS_0=array(IW, 5121, 'VEC4', stride=4, norm=True)), indices=index(IF, len(IV)), material=1)]))
+    J['meshes'].append(dict(name='ink', primitives=[dict(attributes=dict(POSITION=pos(IV), JOINTS_0=array(IJ, 5121, 'VEC4', stride=4), WEIGHTS_0=array(IW, 5121, 'VEC4', stride=4, norm=True), **(dict(COLOR_0=array(np.round(np.concatenate(IC) * 255).astype(np.uint8), 5121, 'VEC4', stride=4, norm=True)) if drawn else {})), indices=index(IF, len(IV)), material=1)]))
     at = {n: np.asarray(p, float) for n, (_, p, _) in bones.b.items()}; ibm = []
     for n, (up, p, swing) in bones.b.items():
         J['nodes'].append(dict(name=n, translation=(at[n] - (at[up] if up else 0)).tolist(), **(dict(extras=dict(swing=swing)) if swing is not None else {}))); M = np.eye(4) * k; M[3, 3] = 1; M[:3, 3] = mid - at[n]; ibm.append(M.T.astype(np.float32).ravel())
     for i, (n, (up, _, _)) in enumerate(bones.b.items()):
         if up: J['nodes'][bones.names.index(up)].setdefault('children', []).append(i)
     for i, (n, spot, h, w) in enumerate(flames): J['nodes'].append(dict(name=f'fx_flame_{n}_{i}', translation=(np.asarray(spot, float) - at[n]).tolist(), extras=dict(flame=dict(height=h, width=w)))); J['nodes'][bones.names.index(n)].setdefault('children', []).append(len(J['nodes']) - 1)
+    if drawn:
+        pic, plates = drawn; o = BytesIO(); Image.fromarray(pic).save(o, 'PNG', optimize=True); J['images'].append(dict(mimeType='image/png', bufferView=view(o.getvalue()))); J['textures'].append(dict(sampler=0, source=len(J['images']) - 1)); J['materials'].append(dict(name='face', alphaMode='BLEND', pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(J['textures']) - 1), metallicFactor=0, roughnessFactor=1)))
+        for n, bone, q, nn, uv, f in plates:
+            q = (q - at[bone]).astype(np.float32); J['meshes'].append(dict(name=n, primitives=[dict(attributes=dict(POSITION=array(q, 5126, 'VEC3', min=q.min(0).tolist(), max=q.max(0).tolist()), NORMAL=array(nn.astype(np.float32), 5126, 'VEC3'), TEXCOORD_0=array(uv.astype(np.float32), 5126, 'VEC2')), indices=index(f, len(q)), material=len(J['materials']) - 1)])); J['nodes'].append(dict(name=n, mesh=len(J['meshes']) - 1)); J['nodes'][bones.names.index(bone)].setdefault('children', []).append(len(J['nodes']) - 1)
     acc.append(dict(bufferView=view(np.concatenate(ibm).tobytes()), componentType=5126, count=len(ibm), type='MAT4')); J['skins'] = [dict(joints=list(range(len(bones.names))), inverseBindMatrices=len(acc) - 1, skeleton=0)]
     s0 = len(J['nodes']); J['nodes'] += [dict(name='skin', mesh=0, skin=0), dict(name='ink', mesh=1, skin=0), dict(name='monster', children=[0, s0, s0 + 1])]
     J.update(scenes=[dict(nodes=[s0 + 2])], scene=0, accessors=acc, bufferViews=views)

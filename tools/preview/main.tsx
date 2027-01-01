@@ -10,7 +10,7 @@ import { createRoot } from 'react-dom/client'
 import * as THREE from 'three'
 import { BAKUGAN } from '../../src/data/bakugan'
 import { BallModel } from '../../src/three/BakuganModels'
-import { hasRig, inkAndTone, rigOf, type RigPose } from '../../src/three/brawlerRig'
+import { bringToLife, hasRig, rigOf, type RigPose } from '../../src/three/brawlerRig'
 
 const q = new URLSearchParams(location.search)
 const model = q.get('model') ?? 'embral/ball.glb'
@@ -71,7 +71,7 @@ function Model() {
     if (q.get('faces') === '1') showSides(scene)
     // stance=card: one of the game's own people in that pose
     if (hasRig(scene)) {
-      if (q.get('faces') !== '1') inkAndTone(scene)
+      if (q.get('faces') !== '1') bringToLife(scene)
       if (q.get('stance')) rigOf(scene).snap(q.get('stance') as RigPose)
     }
     scene.traverse((o) => {

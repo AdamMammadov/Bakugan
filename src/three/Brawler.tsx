@@ -1,11 +1,13 @@
 import { useGLTF, useTexture } from '@react-three/drei'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { asset } from '../asset'
-import { useFrame } from '@react-three/fiber'
+import { createPortal, useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { AvatarParts } from '../profile/avatar'
-import { hasRig, inkAndTone, rigOf, type RigPose } from './brawlerRig'
+import { BakuganBall } from './BakuganBall'
+import { heldCard } from './heldCard'
+import { bringToLife, hasRig, type RigPose } from './brawlerRig'
 
 export type BrawlerGesture = 'card' | 'point' | 'flinch' | 'cheer' | 'slump' | 'throw' | null
 
@@ -227,23 +229,32 @@ function ModelBody({
     })
     return c
   }, [scene])
-  const rig = useMemo(() => (hasRig(body) ? { move: rigOf(body), made: inkAndTone(body) } : null), [body])
+  const rig = useMemo(() => (hasRig(body) ? bringToLife(body) : null), [body])
   useEffect(() => {
     if (rootRef.current) rootRef.current.userData.rig = !!rig
     return () => rig?.made.forEach((m) => m.dispose())
   }, [rig, rootRef])
+  // its own ball: thrown up and caught while it waits, and in its hand as it winds up for a throw
+  const closed = useRef(false)
+  const ball = useMemo(() => {
+    const g = new THREE.Group()
+    g.scale.setScalar(0.088)
+    g.visible = false
+    return g
+  }, [])
+  useEffect(() => {
+    if (!rig) return
+    rig.rig.carry(ball)
+    return () => rig.rig.carry(null)
+  }, [rig, ball])
   const armR = useMemo(() => body.getObjectByName('armR') ?? null, [body])
   const armL = useMemo(() => body.getObjectByName('armL') ?? null, [body])
 
-  const first = useRef(true)
-  useFrame(({ clock }, dt) => {
+  useFrame((_, dt) => {
     const { r, l, kind, t } = pose.current
     if (rig) {
       const name: RigPose = kind === 'throw' ? (t < 0.3 ? 'wind' : t < 0.48 ? 'release' : t < 0.95 ? 'follow' : 'idle') : (kind ?? 'idle')
-      // a throw and a blow are quick, standing back up is not
-      const pace = name === 'release' || name === 'follow' ? 26 : name === 'flinch' ? 20 : name === 'idle' || name === 'slump' ? 6 : 13
-      rig.move.to(name, first.current ? 1 : 1 - Math.exp(-pace * Math.min(dt, 0.1)), clock.elapsedTime + 0.01)
-      first.current = false
+      rig.rig.step(name, dt)
       return
     }
     // arms point sideways in the model: -1.25 hangs them down, positive lifts them overhead
@@ -254,26 +265,37 @@ function ModelBody({
   // the ability card sits in the right hand
   useEffect(() => {
     // models without separate arms hold the card up above their head instead
-    const holder = rig ? rig.move.grip : (armR ?? body)
-    const card = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 0.34, 0.01),
-      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.2, toneMapped: false }),
-    )
+    const holder = rig ? rig.rig.grip : (armR ?? body)
+    let card: THREE.Mesh
     if (rig) {
-      // its foot between the fingers and the palm
-      card.scale.set(0.9, 0.9, 1)
-      card.position.set(0, 0.145, -0.012)
-    } else if (armR) card.position.set(0.34, 0, 0)
-    else card.position.set(0.12, 2.05, 0.15)
+      // held between the thumb and two fingers
+      card = heldCard(color)
+      card.position.set(0.004, 0.098, -0.017)
+      card.rotation.z = 0.1
+    } else {
+      card = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.34, 0.01),
+        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.2, toneMapped: false }),
+      )
+      if (armR) card.position.set(0.34, 0, 0)
+      else card.position.set(0.12, 2.05, 0.15)
+    }
     card.visible = false
     holder.add(card)
     cardRef.current = card
     return () => {
       holder.remove(card)
+      card.geometry.dispose()
+      ;(card.material as THREE.Material).dispose()
     }
   }, [armR, body, color, cardRef, rig])
 
-  return <primitive object={body} />
+  return (
+    <>
+      <primitive object={body} />
+      {rig && createPortal(<BakuganBall color={color} openRef={closed} />, ball)}
+    </>
+  )
 }
 
 function Face({ parts }: { parts: AvatarParts }) {
