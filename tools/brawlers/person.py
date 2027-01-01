@@ -14,6 +14,13 @@ from scipy.interpolate import PchipInterpolator
 
 # What a surface is, as the game's light reads it (the first number of a Shape's `surf`; the second is how open to the light it lies)
 CLOTH, SKIN_, HAIR, GLOSS = (0., 1.), (.35, 1.), (.7, 1.), (1., 1.)
+# What it is woven of (the third number; 1: nothing one could see): the game lays the weave over it, fine as it is
+CANVAS, JERSEY, NYLON, FLEECE, LEATHER = 0., .2, .4, .6, .8
+def woven(what, open_=1., n=None, kind=0.): return (kind, open_, what) if n is None else np.c_[np.full(n, kind), np.broadcast_to(open_, n), np.full(n, what)]
+def stitches(along, across, pitch=.0046, w=.0007): return (1 - step(w, w * 1.9, np.abs(across))) * (np.abs((along / pitch) % 1 - .5) < .33)
+def aged(c, p, much=1.):
+    """Cloth that has been worn and washed: no colour lies quite even."""
+    return c * (1 + much * (.030 * speck(p, 11) + .026 * speck(p, 34, 2) + .022 * speck(p, 120, 4)))[:, None]
 
 
 def cut(a, b, k):
@@ -28,10 +35,10 @@ def bake(parts, bones, height, faces, drawn):
     out = sys.argv[1]; size = int(sys.argv[2]) if len(sys.argv) > 2 else 2048; P = parts(); total = sum(p.faces for p in P if not p.mesh)
     if len(sys.argv) > 3: P = [p for p in P if any(p.name.startswith(k) for k in sys.argv[3].split(','))]
     for p in P: p.faces = p.faces if p.mesh else int(p.faces * (faces * .7 if FAST else faces) / total); p.cell *= 1.2 if FAST else 1
-    fitted(P); meshes, pics = build(P, size); by = {p.name: p for p in P}; pics.pop('relief')
+    fitted(P); meshes, pics = build(P, size); by = {p.name: p for p in P}
     for n, (v, nn, u, f) in meshes.items():
         if by[n].even: meshes[n] = (v, by[n].even(v, nn), u, f)
-    write_monster(out, P, meshes, pics, bones, height, ink=.00165, quality=93, drawn=drawn())
+    write_monster(out, P, meshes, pics, bones, height, ink=.00125, quality=90, drawn=drawn())
 
 
 class Turned:

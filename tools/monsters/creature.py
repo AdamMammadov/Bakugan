@@ -70,11 +70,11 @@ def forge(name, shapes, lo, hi, cell, faces, bone, soft=.009, **k):
             if len(m): o[m] = s.ln(m)
         return o
     def surface(p):
-        S, w = pick(p); o = np.empty((len(p), 2))
+        S, w = pick(p); o = np.ones((len(p), 3))   # (a third number, where a Shape gives one: what it is woven of)
         for i, s in enumerate(S):
             m = np.flatnonzero(w == i)
-            if len(m): o[m] = s.surf(m) if callable(s.surf) else s.surf
-        return o
+            if len(m): v = np.asarray(s.surf(m) if callable(s.surf) else s.surf); o[m, :v.shape[-1]] = v
+        return o if (o[:, 2] < 1).any() else o[:, :2]
     q = Part(name, dist, paint, lo, hi, cell, faces, lines=lines, node=name, surface=surface, **k); q.bone = bone; return q
 def mirrored(part, name, bone):
     """The same part on the other side."""
@@ -308,12 +308,12 @@ def write_monster(path, parts, meshes, pics, bones, height=2., ink=.0042, inkcol
             c = (by[name].paint(v[first] if len(a) == len(first) else a - unit(nn) * ink * height * k)[0] / 255)**2.2; IC.append(np.c_[np.clip(c**1.35 * [.085, .060, .075], .004, 1), np.ones(len(a))])
     V, N, U, F, J4, W4 = map(np.concatenate, (V, N, U, F, J4, W4)); IV, IF, IJ, IW = map(np.concatenate, (IV, IF, IJ, IW))
     both = np.vstack([V, IV]); lo, hi = both.min(0), both.max(0); mid = (lo + hi) / 2; k = float((hi - lo).max() / 2) * 1.0002   # nothing may round past the end of the scale
-    blob = bytearray(); views = []; acc = []; J = dict(asset=dict(version='2.0'), extensionsUsed=['KHR_mesh_quantization', 'KHR_materials_unlit'], extensionsRequired=['KHR_mesh_quantization'], nodes=[], meshes=[], materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)])
+    blob = bytearray(); views = []; acc = []; J = dict(asset=dict(version='2.0'), extensionsUsed=['KHR_mesh_quantization', 'KHR_materials_unlit'] + ['EXT_texture_webp'] * bool(drawn), extensionsRequired=['KHR_mesh_quantization'] + ['EXT_texture_webp'] * bool(drawn), nodes=[], meshes=[], materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)])
     def view(b, target=None, stride=None):
         while len(blob) % 4: blob.append(0)
         v = dict(buffer=0, byteOffset=len(blob), byteLength=len(b)); target and v.update(target=target); stride and v.update(byteStride=stride); blob.extend(b); views.append(v); return len(views) - 1
     def image(a, q, s=1.):
-        im = Image.fromarray(a); im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS) if s != 1 else im; o = BytesIO(); im.save(o, 'JPEG', quality=q, subsampling=0 if q > 88 else 2); J['images'].append(dict(mimeType='image/jpeg', bufferView=view(o.getvalue()))); J['textures'].append(dict(sampler=0, source=len(J['images']) - 1)); return dict(index=len(J['textures']) - 1)
+        im = Image.fromarray(a); im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS) if s != 1 else im; o = BytesIO(); im.save(o, *(('WEBP',) if drawn else ('JPEG',)), quality=q, **(dict(method=5) if drawn else dict(subsampling=0 if q > 88 else 2))); J['images'].append(dict(mimeType='image/webp' if drawn else 'image/jpeg', bufferView=view(o.getvalue()))); n = len(J['images']) - 1; J['textures'].append(dict(sampler=0, **(dict(extensions=dict(EXT_texture_webp=dict(source=n))) if drawn else dict(source=n)))); return dict(index=len(J['textures']) - 1)
     def array(a, comp, kind, target=34962, stride=None, norm=False, **x): acc.append(dict(bufferView=view(a.tobytes(), target, stride), componentType=comp, count=len(a), type=kind, **(dict(normalized=True) if norm else {}), **x)); return len(acc) - 1
     def quant(v): return np.round((v - mid) / k * 32767).astype(np.int16)
     def pos(v): q = np.zeros((len(v), 4), np.int16); q[:, :3] = quant(v); return array(q, 5122, 'VEC3', stride=8, norm=True, min=q[:, :3].min(0).tolist(), max=q[:, :3].max(0).tolist())

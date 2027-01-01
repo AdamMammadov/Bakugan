@@ -182,7 +182,7 @@ def worn(p, n, stone=None):
 
 def shade(a):
     """One block of the picture: where on which part, painted."""
-    pid, P, N, du, dv, others = a; parts = NOW; n = len(P); C = np.zeros((n, 3)); G = np.zeros((n, 3)); NN = np.empty((n, 3)); SF = np.full((n, 2), .5) if any(q.surface is not None for q in parts) else None; e = .0042
+    pid, P, N, du, dv, others = a; parts = NOW; n = len(P); C = np.zeros((n, 3)); G = np.zeros((n, 3)); NN = np.empty((n, 3)); SF = np.full((n, 3), (.5, .5, 1.)) if any(q.surface is not None for q in parts) else None; e = .0042
     for k in np.unique(pid):
         m = np.flatnonzero(pid == k); part = parts[k]; p = P[m]; nn = N[m]; ln = part.lines
         f = (lambda q: part.sdf(q) + .0075 * ln(q)) if ln else part.sdf
@@ -193,7 +193,7 @@ def shade(a):
         c = np.sqrt(c); d0 = f(p); g3 = np.empty((len(p), 3)); lap = 0
         for ax in range(3):
             o = np.zeros(3); o[ax] = e; u, v = f(p + o), f(p - o); g3[:, ax] = u - v; lap = lap + u + v
-        bend = (lap / 6 - d0) / e; fine = unit(g3); flat = .55 if part.round else .25; fine = unit(fine + np.maximum(0, flat - (fine * nn).sum(1))[:, None] * nn)
+        bend = (lap / 6 - d0) / e; fine = unit(g3); flat = .62 if part.wear == 'cel' else .55 if part.round else .25; fine = unit(fine + np.maximum(0, flat - (fine * nn).sum(1))[:, None] * nn)
         occ = 0
         for h, w in ((.035, .30), (.09, .40), (.18, .30)):
             q = p + nn * h; d = np.full(len(p), h)
@@ -206,13 +206,15 @@ def shade(a):
         light = np.clip(1 - .80 * occ, .25, 1) * np.clip(1 - gap, .22, 1) * (1 - .55 * line)
         if part.wear == 'cel':   # drawn like animation: clean colours and lines; where it lies in shade is kept apart, for the game to tone
             if getattr(part, 'clear', False): occ, gap = 0 * occ, 0 * gap   # (a face draws its own shadows)
-            kind = part.surface(p); key = np.array([-.30, .78, .55]); fold_ = np.clip((nn - fine) @ key * 2.3 - .10, 0, 1) if not getattr(part, 'clear', False) else 0
+            kind = part.surface(p); key = np.array([-.30, .78, .55]); clear = getattr(part, 'clear', False); fold_ = np.clip((nn - fine) @ key * .8 - .10, 0, 1) if not clear else 0
             dark = np.clip(1 - np.clip(1 - .80 * occ, .25, 1) * np.clip(1 - gap, .22, 1) + fold_, 0, 1)
-            C[m] = c * (1 - .80 * np.clip(line, 0, 1) * np.ones(len(p)))[:, None]; G[m] = g; NN[m] = nn; SF[m] = np.c_[kind[:, 0], np.minimum(kind[:, 1], 1 - dark)]; continue
+            C[m] = c * (1 - .80 * np.clip(line, 0, 1) * np.ones(len(p)))[:, None]; G[m] = g; NN[m] = nn if clear and not getattr(part, 'raised', False) else unit(nn + .55 * fine) if clear else fine; SF[m, 0] = kind[:, 0]; SF[m, 1] = np.minimum(kind[:, 1], 1 - dark)
+            if kind.shape[1] > 2: SF[m, 2] = kind[:, 2]
+            continue
         edge = (np.clip((bend - .10) * 1.1, 0, .30) * np.clip(((fine * nn).sum(1) - .55) * 3, 0, 1))[:, None]
         scratch, stone = part.wear or (SCRATCH[0], None); tone, scr, push = worn(p, nn, stone); lit = np.clip(g.max(1) / 60, 0, 1); wave = 1 + (tone - 1) * (1 - lit); scr = (scr * (1 - lit) * scratch)[:, None]; fine = unit(fine + push * (1 - lit)[:, None])
         c = c * (light * wave)[:, None]; c = c + (255 - c) * edge * .55; C[m] = c + (np.clip(c * 1.5 + 34, 0, 255) - c) * scr; G[m] = g * np.clip(light + .15, 0, 1)[:, None]; NN[m] = fine
-        if SF is not None and part.surface is not None: SF[m] = part.surface(p) if callable(part.surface) else part.surface
+        if SF is not None and part.surface is not None: SF[m, :2] = part.surface(p) if callable(part.surface) else part.surface
     return C, G, NN, SF
 
 
@@ -288,7 +290,7 @@ def build(parts, size=2048, pool=4, report=True):
     for c, (x, y, z, _) in zip(cut, R): C[c], G[c], NN[c] = x, y, z
     SF = None
     if R[0][3] is not None:
-        SF = np.empty((len(P), 2))
+        SF = np.empty((len(P), 3))
         for c, r_ in zip(cut, R): SF[c] = r_[3]
     # the relief as the game reads it: against each face's own directions on the picture
     t = unit(Tn[f] - N * (Tn[f] * N).sum(1, keepdims=True)); bb = unit(Bn[f] - N * (Bn[f] * N).sum(1, keepdims=True))
@@ -302,7 +304,7 @@ def build(parts, size=2048, pool=4, report=True):
         key = np.c_[F[sel].ravel(), np.round(UV[AF[sel].ravel()] * 65535).astype(int), np.round(CN[sel].reshape(-1, 3) * 60).astype(int)]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
         out[name] = (V[F[sel].ravel()][first], CN[sel].reshape(-1, 3)[first], UV[AF[sel].ravel()][first], inv.reshape(-1, 3))
     pics = dict(base=pic(C, 0), relief=pic(rel * 127.5 + 127.5, 0), glow=pic(G, 0))
-    if SF is not None: pics['surface'] = pic(np.c_[np.full(len(P), 255.), SF[:, 1] * 255, SF[:, 0] * 255], 0)
+    if SF is not None: pics['surface'] = pic(SF[:, ::-1] * 255, 0)
     return out, pics
 
 

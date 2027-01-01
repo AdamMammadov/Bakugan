@@ -8,7 +8,7 @@ import { dress, EYES, MOUTHS, type Look } from './brawlerLook'
  * to reach them. Between moves it breathes, blinks, looks about and plays with its ball.
  */
 type V3 = readonly [number, number, number]
-type Hand = 'relax' | 'fist' | 'point' | 'open' | 'hold' | 'grip' | 'splay'
+type Hand = 'hook' | 'relax' | 'fist' | 'point' | 'open' | 'hold' | 'grip' | 'splay'
 interface Arm {
   /** Which way the upper arm and the forearm point… */
   up?: V3
@@ -42,10 +42,10 @@ interface Pose {
   hop?: number
 }
 
-const REST_R: Arm = { up: [-0.34, -0.93, -0.08], fore: [-0.12, -0.92, 0.36], back: [-0.92, 0, 0.3] }
-const REST_L: Arm = { up: [0.34, -0.93, -0.08], fore: [0.12, -0.92, 0.34], back: [0.92, 0, 0.3] }
+const REST_R: Arm = { up: [-0.4, -0.91, -0.08], fore: [-0.12, -0.92, 0.36], back: [-0.92, 0, 0.3] }
+const REST_L: Arm = { up: [0.4, -0.91, -0.08], fore: [0.12, -0.92, 0.34], back: [0.92, 0, 0.3] }
 
-// the weight on one leg, the other foot out, a hand in the jacket pocket
+// the weight on one leg, the other foot out, a thumb hooked behind the belt
 const IDLE: Pose = {
   hips: [-0.03, -0.014, 0],
   turn: [0, 0.16, 0.055],
@@ -53,8 +53,7 @@ const IDLE: Pose = {
   chest: [-0.05, -0.08, -0.045],
   head: [0.03, -0.1, 0.06],
   R: REST_R,
-  // (the hand is in the trouser pocket)
-  L: { to: [0.158, 0.9, 0.016], pole: [0.8, 0.1, -0.9], back: [0.95, -0.3, 0.1], fingers: [-0.42, -0.9, 0.02] },
+  L: { to: [0.162, 0.985, 0.052], pole: [0.9, 0.1, -0.7], back: [0.78, 0.12, 0.6], fingers: [-0.4, -0.9, 0.16], hand: 'hook' },
   footR: [-0.02, 0.0, 0, 0.16],
   footL: [0.07, 0.05, 0, 0.42],
 }
@@ -75,6 +74,9 @@ export type RigPose =
   | 'head'
   | 'toss'
   | 'glove'
+  | 'nape'
+  | 'wrist'
+  | 'loosen'
 
 const POSES: Record<RigPose, Pose> = {
   idle: IDLE,
@@ -219,6 +221,37 @@ const POSES: Record<RigPose, Pose> = {
     brows: [-0.002, 0.1, 0.004, 0],
     look: [0, -0.7],
   },
+  // a hand at the back of its neck, half a grin; a look at the band on its wrist; shoulders rolled loose before the next one
+  nape: {
+    ...IDLE,
+    chest: [-0.07, -0.04, 0.02],
+    head: [0.1, 0.22, -0.1],
+    R: { to: [-0.085, 1.475, -0.115], pole: [-0.95, 0.35, 0.2], back: [-0.35, 0.2, -0.9], fingers: [0.9, 0.25, -0.3], hand: 'relax' },
+    mouth: 'smirk',
+    brows: [0.012, -0.08, 0.004, 0],
+    look: [0.7, 0.1],
+  },
+  wrist: {
+    ...IDLE,
+    chest: [0.03, 0.02, -0.03],
+    head: [0.24, 0.3, 0.05],
+    R: REST_R,
+    L: { to: [0.1, 1.17, 0.27], pole: [0.95, -0.4, -0.2], back: [0.05, 0.8, 0.5], fingers: [-0.95, 0.05, 0.2], hand: 'fist' },
+    mouth: 'talk',
+    brows: [-0.002, 0.08, 0.006, 0],
+    look: [0.1, -0.8],
+  },
+  loosen: {
+    ...IDLE,
+    turn: [0, -0.06, -0.02],
+    chest: [-0.14, 0.06, 0.05],
+    head: [-0.06, 0.1, 0.24],
+    R: { up: [-0.5, -0.84, -0.3], fore: [-0.22, -0.8, 0.5], back: [-0.9, 0.1, 0.3], hand: 'fist' },
+    L: { up: [0.46, -0.84, -0.34], fore: [0.2, -0.86, 0.4], back: [0.9, 0.1, 0.3], hand: 'fist' },
+    eyes: 'half',
+    mouth: 'pleased',
+    brows: [0.008, 0, 0.008, 0],
+  },
   // what a fan in the stands does
   clap: {
     ...IDLE,
@@ -247,6 +280,7 @@ const POSES: Record<RigPose, Pose> = {
 
 /** How far each finger bends at its two joints (thumb: under the palm, towards the fingers, its tip), and how far they spread. */
 const HANDS: Record<Hand, { thumb: V3; f: readonly [number, number][]; spread: number }> = {
+  hook: { thumb: [0.5, 0.25, 0.3], f: [[0.25, 0.4], [0.34, 0.5], [0.44, 0.58], [0.52, 0.62]], spread: 0.02 },
   relax: { thumb: [0.35, 0.15, 0.25], f: [[0.2, 0.3], [0.32, 0.42], [0.42, 0.5], [0.5, 0.55]], spread: 0 },
   fist: { thumb: [1.0, 0.55, 0.75], f: [[1.45, 1.75], [1.5, 1.75], [1.5, 1.75], [1.5, 1.7]], spread: -0.02 },
   point: { thumb: [0.95, 0.5, 0.7], f: [[-0.1, 0.0], [1.4, 1.7], [1.5, 1.75], [1.5, 1.7]], spread: 0 },
@@ -289,6 +323,9 @@ const PACE: Partial<Record<RigPose, [number, number]>> = {
   slump: [34, 11],
   toss: [80, 15],
   glove: [70, 14],
+  nape: [44, 12],
+  wrist: [56, 13],
+  loosen: [40, 11],
   wind: [210, 22],
   release: [900, 42],
   follow: [420, 32],
@@ -297,6 +334,9 @@ const PACE: Partial<Record<RigPose, [number, number]>> = {
   cheer: [230, 20],
   card: [200, 21],
 }
+
+/** What it may do while it waits, and for how long. */
+const PLAY = { toss: 4.6, glove: 2.4, nape: 2.8, wrist: 2.6, loosen: 2.2 } as const
 
 class Spring {
   v = 0
@@ -335,6 +375,7 @@ class BrawlerRig {
   private since = 0
   /** When it next does something to pass the time, and what. */
   private bored = 4 + Math.random() * 3
+  private played: RigPose | null = null
   private play: { pose: RigPose; start: number; long: number } | null = null
 
   constructor(body: THREE.Object3D) {
@@ -387,8 +428,10 @@ class BrawlerRig {
     let doing = name
     if (name === 'idle' && lively) {
       if (!this.play && this.clock > this.bored) {
-        const pose = Math.random() < 0.7 ? 'toss' : 'glove'
-        this.play = { pose, start: this.clock, long: pose === 'toss' ? 4.6 : 2.4 }
+        // (never the same thing twice running)
+        const all = (Object.keys(PLAY) as (keyof typeof PLAY)[]).filter((p) => p !== this.played)
+        const pose = (this.played = all[Math.floor(Math.random() * all.length)])
+        this.play = { pose, start: this.clock, long: PLAY[pose] }
       }
       if (this.play && this.clock > this.play.start + this.play.long) {
         this.play = null
